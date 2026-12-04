@@ -106,7 +106,7 @@ button{font:inherit;color:inherit}
 <p class="note" id="note"></p>
 <main class="wrap">
   <div class="vbar"><div class="vtabs" id="vtabs" role="tablist"><button role="tab" data-v="month">Month</button><button role="tab" data-v="week">Week</button></div>
-  <div class="wknav" id="wkNav" hidden><button id="wkPrev" aria-label="Previous week">‹</button><span id="wkLab"></span><button id="wkNext" aria-label="Next week">›</button></div></div>
+  <div class="vright"><div class="wknav" id="wkNav" hidden><button id="wkPrev" aria-label="Previous week">‹</button><span id="wkLab"></span><button id="wkNext" aria-label="Next week">›</button></div><button class="addhome" id="addHome">+ Add Event</button></div></div>
   <div class="dows" id="dows"></div>
   <div class="grid" id="grid" aria-label="December calendar"></div>
 </main>
@@ -196,6 +196,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="panel" id="panel" aria-hidden="true" role="dialog" aria-labelledby="pTitle">
+  <div class="grab" aria-hidden="true"></div>
   <div class="psc" id="psc">
   <div class="ph"><div><button class="back" id="pBack" hidden>‹ Back to day</button><h2 id="pTitle"></h2><div class="when" id="pWhen"></div></div><button class="x" id="pClose" aria-label="Close">×</button></div>
   <div class="ptop" id="pTop"></div>
@@ -246,11 +247,14 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="mvf"><a id="mvA" target="_blank" rel="noopener">Apple Maps</a><a id="mvG" target="_blank" rel="noopener">Google Maps</a></div>
 </div>
 <div class="nowv" id="now" hidden role="dialog" aria-label="Now">
+  <div class="grab" aria-hidden="true"></div>
   <div class="nh"><h3>Now</h3><button class="x" id="nowClose" aria-label="Close">×</button></div>
   <div class="nb" id="nowBody"></div>
   <div class="nf"><a class="home" id="homeBtn" target="_blank" rel="noopener">Take me home</a><a class="homeg" id="homeG" target="_blank" rel="noopener" hidden>Google Maps</a></div>
 </div>
+<div class="shscrim" id="shScrim" hidden></div>
 <div class="nowv" id="pay" hidden role="dialog" aria-label="Payments">
+  <div class="grab" aria-hidden="true"></div>
   <div class="nh"><h3>Payments</h3><button class="x" id="payClose" aria-label="Close">×</button></div>
   <div class="nb">
     <div id="budBox"></div>
@@ -274,6 +278,20 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <p class="arr" id="hotMsg" aria-live="polite"></p>
   <div class="acts"><button type="button" id="hotCancel">Cancel</button><button class="pri">Save</button></div>
 </form>
+<div class="pscrim" id="trScrim" hidden></div>
+<form class="pop" id="trd" hidden aria-labelledby="trTitle">
+  <div class="vtabs kind"><button type="button" id="trToEvent" aria-selected="false">Event</button><button type="button" aria-selected="true">Travel</button></div>
+  <h3 id="trTitle">New travel</h3>
+  <div class="modes" id="trModes" role="group" aria-label="Type of travel"></div>
+  <label>Going to<input id="trTo" autocomplete="off" autocorrect="off" placeholder="Start typing a city, station or airport"></label>
+  <div class="sug" id="trSug"></div>
+  <div class="r2"><label>Date<input type="date" id="trDate" min="2026-11-01" max="2027-01-31"></label><label>Departs<input type="time" id="trTime" step="300"></label></div>
+  <div class="r2"><label>Hours<input type="number" id="trH" min="0" max="30" inputmode="numeric"></label><label>Minutes<input type="number" id="trM" min="0" max="59" step="5" inputmode="numeric"></label></div>
+  <label>Name<input id="trName" autocomplete="off" placeholder="e.g. IC 812 or EY 41 (optional)"></label>
+  <label>Departs from<input id="trFrom" autocomplete="off" placeholder="Station, airport or address (optional)"></label>
+  <p class="arr" id="trMsg" aria-live="polite"></p>
+  <div class="acts"><button type="button" id="trCancel">Cancel</button><button class="pri" id="trSave">Add travel</button></div>
+</form>
 <div class="pscrim" id="edScrim" hidden></div>
 <form class="pop" id="ed" hidden aria-labelledby="edTitle">
   <h3 id="edTitle"></h3>
@@ -287,6 +305,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 </form>
 <div class="pscrim" id="evScrim" hidden></div>
 <form class="pop" id="evd" hidden aria-labelledby="evTitle">
+  <div class="vtabs kind" id="evKind"><button type="button" aria-selected="true">Event</button><button type="button" id="evToTravel" aria-selected="false">Travel</button></div>
   <h3 id="evTitle">New event</h3>
   <label>Name<input id="evName" placeholder="e.g. Lindt Home of Chocolate" autocomplete="off"></label>
   <div class="modes types" id="evTypes" role="group" aria-label="Type"></div>
@@ -530,6 +549,28 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 /* header buttons */
 .top .tdy{border-radius:var(--r-s)!important;min-height:42px;font-weight:700}
 .paybox .tdy.pay{border-radius:var(--r-s)!important;background:var(--blue)!important}
+</style>
+<style>
+/* bottom sheets everywhere */
+.panel,.nowv{left:0!important;right:0!important;top:auto!important;bottom:0!important;margin:0 auto;width:100%!important;max-width:640px;height:calc(100dvh - env(safe-area-inset-top) - 18px)!important;border-radius:14px 14px 0 0!important;box-shadow:0 -10px 40px #0006;padding-top:0!important;transform:translateY(105%);transition:transform .25s ease;display:flex!important;flex-direction:column}
+.panel.on,.nowv.on{transform:none}
+.nowv[hidden]{display:none!important}
+.panel:not(.on){visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+.panel .psc{flex:1;min-height:0;height:auto!important}
+.grab{flex:none;height:22px;display:flex!important;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+.grab::before{content:"";width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+.ph,.nh{touch-action:none}
+.ph{padding-top:4px!important}.nh{padding-top:4px!important}
+.shscrim{position:fixed;inset:0;z-index:940;background:#0007}.shscrim[hidden]{display:none}
+.scrim{z-index:899}
+.nowv{z-index:950}
+.vright{display:flex;align-items:center;gap:8px}
+.addhome{border:0;border-radius:var(--r-s);background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;min-height:38px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.vbar{flex-wrap:wrap}
+.kind{align-self:flex-start;margin-bottom:-4px}.kind[hidden]{display:none}
+.kind button{min-height:32px}
+#trd{left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto}
+@media(max-width:640px){#trd{left:12px!important;right:12px;top:50%!important;transform:translateY(-50%)!important;width:auto!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -892,7 +933,7 @@ function openEvent(id,date){
   const st=a?a.start:'10:00',du=a?actDur(a):60;
   $('#evStart').value=st;$('#evDH').value=Math.floor(du/60);$('#evDM').value=du%60;$('#evEnd').value=hm(toMin(st)+du);
   $('#evAddr').value=a?(a.address||a.place||''):'';$('#evAddr')._pick=null;$('#evSug').innerHTML='';$('#evNotes').value=a?(a.notes||''):'';$('#evLow').checked=!!(a&&a.priority==='low');
-  $('#evDel').hidden=!a;$('#evMsg').textContent='';
+  $('#evDel').hidden=!a;$('#evMsg').textContent='';$('#evKind').hidden=!!a;
   $('#evd').hidden=false;$('#evScrim').hidden=false;$('#evName').focus();
 }
 function closeEvent(){$('#evd').hidden=true;$('#evScrim').hidden=true;evId=null}
@@ -1050,7 +1091,7 @@ $('#hot').addEventListener('submit',async e=>{e.preventDefault();const i=hotK,st
   hist.push(JSON.stringify(DATA));st.hotel=h;closeHotel();save();draw();if(!$('#now').hidden)renderNow();else if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});
 // ---------- Now screen ----------
 function nowAbs(){const n=new Date();return dayNum(ymd(n.getFullYear(),n.getMonth()+1,n.getDate()))*1440+n.getHours()*60+n.getMinutes()}
-const inTxt=d=>{d=Math.max(0,Math.round(d));const D=Math.floor(d/1440),H=Math.floor(d%1440/60),M=d%60;return D?`${D} d ${H} h`:H?`${H} h ${M} min`:`${M} min`};
+const inTxt=d=>{d=Math.max(0,Math.round(d));const D=Math.floor(d/1440),H=Math.floor(d%1440/60),M=d%60;return D?(H?`${D} d ${H} h`:`${D} d`):H?(M?`${H} h ${M} min`:`${H} h`):`${M} min`};
 const whenTxt=t=>{const ds=dateOf(t);return `${ds===dateOf(nowAbs())?'Today':ds===dateOf(nowAbs()+1440)?'Tomorrow':longDate(ds)} ${ap(t-dayNum(ds)*1440)}`};
 function renderNow(){
   derive();const t=nowAbs(),items=[];
@@ -1076,8 +1117,8 @@ function renderNow(){
   else{hb.textContent='Take me home';hb.removeAttribute('href');hb.onclick=e=>e.preventDefault()}
   $('#homeG').hidden=!(h&&h.lat!=null);if(h&&h.lat!=null)$('#homeG').href=homeLinks(h).g;
 }
-function openNow(){fetchWx().then(()=>{if(!$('#now').hidden)renderNow()});renderNow();$('#now').hidden=false;lock(true)}
-$('#nowClose').onclick=()=>{$('#now').hidden=true;lock(false)};
+function openNow(){fetchWx().then(()=>{if(!$('#now').hidden)renderNow()});renderNow();showSheet($('#now'))}
+$('#nowClose').onclick=()=>hideSheet($('#now'));
 
 // ---------- generic place search-as-you-type (Photon) ----------
 function attachSuggest(input,box,getBias,onPick,prefer){
@@ -1094,7 +1135,7 @@ function attachSuggest(input,box,getBias,onPick,prefer){
       box._rows=rows}catch(e){if(my===req)box.innerHTML=''}
   }
   box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=box._rows[+b.dataset.i],p=r.f.properties,[x,y]=r.f.geometry.coordinates;
-    box.innerHTML='';onPick({name:p.name||'',address:fmtAddr(p),lat:+y.toFixed(5),lng:+x.toFixed(5),osm:p.osm_type&&p.osm_id?p.osm_type+p.osm_id:null})});
+    box.innerHTML='';onPick({name:p.name||'',address:fmtAddr(p),cc:p.countrycode||'',country:p.country||'',lat:+y.toFixed(5),lng:+x.toFixed(5),osm:p.osm_type&&p.osm_id?p.osm_type+p.osm_id:null})});
 }
 attachSuggest($('#evAddr'),$('#evSug'),()=>stopFor($('#evDate').value||evDate,$('#evStart').value||'12:00'),p=>{
   const full=p.name?(p.address?`${p.name}, ${p.address}`:p.name):p.address;
@@ -1115,7 +1156,7 @@ function countryNow(){const t=nowAbs(),l=L.find(l=>t>=l.s&&t<l.e);if(l)return l.
 function openPay(){
   derive();fetchRates().then(()=>{if(!$('#pay').hidden)renderPay()});
   const c=countryNow();payCur=c==='CH'?'CHF':'EUR';
-  $('#payName').value='';$('#payAmt').value='';$('#payMsg').textContent='';payType='';renderPay();$('#pay').hidden=false;lock(true);setTimeout(()=>$('#payName').focus(),50);
+  $('#payName').value='';$('#payAmt').value='';$('#payMsg').textContent='';payType='';renderPay();showSheet($('#pay'));
 }
 function renderPay(){
   $('#budBox').innerHTML=budgetHTML();{const B=DATA.budget,today=dateOf(nowAbs()),te=spentEUR(p=>p.at.slice(0,10)===today);void B&&B.daily>0&&te!=null?'· '+money(fromEUR(te,B.cur),B.cur)+' today':''}
@@ -1146,7 +1187,7 @@ $('#payForm').addEventListener('submit',e=>{setTimeout(()=>{payStrip();liveConv(
 $('#payList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete';b.classList.add('arm');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='×';b.classList.remove('arm')}},3000);return}
   const id=b.dataset.del;DATA.payments=(DATA.payments||[]).filter(p=>p.id!==id);DATA.paymentsDeleted=[...(DATA.paymentsDeleted||[]),id];save();renderPay()});
-$('#payClose').onclick=()=>{$('#pay').hidden=true;lock(false);payStrip()};
+$('#payClose').onclick=()=>{hideSheet($('#pay'));payStrip()};
 
 // ---------- weather right now ----------
 let WXNOW=null;try{WXNOW=JSON.parse(LS.get('tripWxNow')||'null')}catch(e){}
@@ -1214,6 +1255,59 @@ async function checkAllHours(force){
     await checkHours(a);a.hours&&(a.hours.for=a.date+a.start+actDur(a));changed=true;await new Promise(r=>setTimeout(r,1100))}
   hrsBusy=false;if(changed){save();draw();if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)}
 }
+
+// ---------- bottom sheets: grab handle + drag down to close ----------
+function sheetDrag(sheet,handles,close){
+  let y0=null,dy=0,t0=0,sc=null;
+  const down=e=>{if(e.button>0)return;if(e.target.closest('button,a,input,select,textarea')&&!e.target.closest('.grab'))return;y0=e.clientY;dy=0;t0=performance.now();sheet.style.transition='none';sc=null;
+    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up,{once:true});window.addEventListener('pointercancel',up,{once:true})};
+  const move=e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);sheet.style.transform=`translateY(${dy}px)`};
+  const up=()=>{window.removeEventListener('pointermove',move);const v=dy/Math.max(1,performance.now()-t0);sheet.style.transition='';
+    if(dy>110||v>0.6){sheet.style.transform='translateY(110%)';setTimeout(()=>{sheet.style.transform='';close()},220)}else sheet.style.transform='';y0=null};
+  handles.forEach(h=>h&&h.addEventListener('pointerdown',down));
+}
+sheetDrag($('#panel'),[$('#panel .grab'),$('#panel .ph')],closePanel);
+function showSheet(el){el.hidden=false;$('#shScrim').hidden=false;requestAnimationFrame(()=>el.classList.add('on'));lock(true)}
+function hideSheet(el){el.classList.remove('on');$('#shScrim').hidden=true;setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},230);lock(false)}
+$('#shScrim').onclick=()=>{if(!$('#now').hidden)hideSheet($('#now'));if(!$('#pay').hidden){hideSheet($('#pay'));payStrip()}};
+sheetDrag($('#now'),[$('#now .grab'),$('#now .nh')],()=>hideSheet($('#now')));
+sheetDrag($('#pay'),[$('#pay .grab'),$('#pay .nh')],()=>{hideSheet($('#pay'));payStrip()});
+
+// ---------- add travel (inserts a stop into the route) ----------
+let trTo=null,trMode='train';
+function openTravel(date){
+  trTo=null;trMode='train';$('#trTo').value='';$('#trSug').innerHTML='';$('#trName').value='';$('#trFrom').value='';$('#trDate').value=date;$('#trTime').value='09:00';$('#trH').value=2;$('#trM').value=0;$('#trMsg').textContent='';
+  $('#trModes').innerHTML=MODES.map(([id,n])=>`<button type="button" data-m="${id}" aria-pressed="${id===trMode}">${icon(id,16)}<span>${n}</span></button>`).join('');
+  $('#trd').hidden=false;$('#trScrim').hidden=false;trCheck();
+}
+function closeTravel(){$('#trd').hidden=true;$('#trScrim').hidden=true}
+$('#trModes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;trMode=b.dataset.m;for(const x of $('#trModes').children)x.setAttribute('aria-pressed',x===b)});
+function trPlan(){
+  derive();const at=abs(`${$('#trDate').value} ${$('#trTime').value||'00:00'}`),min=(+$('#trH').value||0)*60+(+$('#trM').value||0);
+  const l=L.find(l=>at>=l.s&&at<l.e);if(!l)return {err:'At that time you’re not in a city on your route (you’re travelling or the trip hasn’t started). Pick a time when you’re somewhere.'};
+  const next=MV[l.i+1],arr=at+min;
+  if(!(min>0))return {err:'Set how long the trip takes.'};
+  if(next&&arr>next.t)return {err:`That arrives after you leave for ${next.to} (${ap(next.t-dayNum(dateOf(next.t))*1440)} on ${shortD(dateOf(next.t))}).`};
+  return {k:l.i,at,min,arr,from:l.city,next};
+}
+function trCheck(){const p=trPlan();$('#trSave').disabled=!!p.err||!trTo;$('#trMsg').classList.toggle('bad',!!p.err);
+  $('#trMsg').textContent=p.err?p.err:`From ${p.from}${trTo?` to ${trTo.name}`:''}, arriving ${ap(p.arr-dayNum(dateOf(p.arr))*1440)}${dateOf(p.arr)!==dateOf(p.at)?' next day':''}.${p.next?` You'll stay there until you leave for ${p.next.to}.`:''}`}
+for(const id of ['#trDate','#trTime','#trH','#trM'])$(id).addEventListener('input',trCheck);
+attachSuggest($('#trTo'),$('#trSug'),()=>stopFor($('#trDate').value,$('#trTime').value||'12:00'),p=>{trTo=p;$('#trTo').value=p.name||p.address;trCheck()},new Set(['city','town','village','station','aerodrome','airport']));
+$('#trTo').addEventListener('input',()=>{trTo=null;trCheck()});
+$('#trCancel').onclick=closeTravel;$('#trScrim').onclick=closeTravel;
+$('#trd').addEventListener('submit',e=>{e.preventDefault();const p=trPlan();if(p.err||!trTo)return;
+  hist.push(JSON.stringify(DATA));
+  let cc=(trTo.cc||'').toUpperCase();if(!cc)cc=DATA.stops[p.k].country;
+  if(!DATA.countries[cc])DATA.countries[cc]={name:trTo.country||cc,color:PAL[Object.keys(DATA.countries).length%PAL.length]};
+  const stop={country:cc,city:trTo.name||trTo.address,tz:1,lat:trTo.lat,lng:trTo.lng};
+  const mv={at:fromAbs(p.at),minutes:p.min,mode:trMode,name:$('#trName').value.trim()};const fr=$('#trFrom').value.trim();if(fr)mv.fromPlace=fr;
+  const nxt=DATA.moves[p.k+1];if(nxt&&nxt.fromSuggested){delete nxt.fromPlace;delete nxt.lat;delete nxt.lng;delete nxt.fromSuggested}
+  DATA.stops.splice(p.k+1,0,stop);DATA.moves.splice(p.k+1,0,mv);
+  closeTravel();save();draw();showDay(dateOf(p.at))});
+$('#evToTravel').onclick=()=>{const d=$('#evDate').value||evDate;closeEvent();openTravel(d)};
+$('#trToEvent').onclick=()=>{const d=$('#trDate').value;closeTravel();openEvent(null,d)};
+$('#addHome').onclick=()=>{const n=nowAbs(),t=MV.length&&n>=MV[0].t&&n<MV[MV.length-1].arr?dateOf(n):(MV.length?dateOf(MV[0].arr):dateOf(n));openEvent(null,t)};
 
 // ---------- boot ----------
 window.addEventListener('error',e=>{try{setStatus('Error: '+(e.message||e)+(e.lineno?' @'+e.lineno:''))}catch(x){}});
