@@ -64,6 +64,10 @@ button{font:inherit;color:inherit}
 .note button{border:1px solid var(--line);background:var(--cell);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
 .note button[disabled]{opacity:.45;cursor:default}
 .note .st{color:var(--ink);font-weight:500}
+.keybox{display:flex;flex-direction:column;gap:10px;margin:14px max(4vw,16px) 0;padding:16px;border-radius:14px;background:var(--cell);border:2px solid var(--accent)}
+.keybox b{font-size:18px}.keybox span{color:var(--mute);font-size:15px}.keybox em{font-style:normal;color:var(--accent);font-size:14px}
+.keybox input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
+.keybox button{min-height:50px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
 .wrap{padding:12px max(4px,env(safe-area-inset-right)) 24px max(4px,env(safe-area-inset-left))}
 .grid{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dows,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -646,6 +650,18 @@ async function saveOffline(btn){
   for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(async u=>{try{if(!(await c.match(u))){const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r)}}catch(e){}done++}));btn.textContent=`Saving maps… ${Math.round(done/list.length*100)}%`}
   btn.textContent=`Maps saved for offline (${list.length} tiles)`;LS.set('tripTiles',new Date().toISOString());
 }
+function showKeyBox(){
+  setStatus('');const n=$('#note');const box=document.createElement('form');box.className='keybox';
+  box.innerHTML='<b>Connect this app to your trip</b><span>Paste your private trip link (or just the key). You only need to do this once on this phone.</span><input id="keyIn" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="https://abhishekmohan.github.io/trip/#k=…"><button>Open my trip</button><em id="keyMsg"></em>';
+  n.after(box);
+  box.addEventListener('submit',async e=>{e.preventDefault();const v=$('#keyIn').value.trim(),m=v.match(/k=([\w-]{20,})/)||v.match(/^([\w-]{20,})$/);
+    if(!m){$('#keyMsg').textContent='That doesn\u2019t look like the trip link.';return}
+    $('#keyMsg').textContent='Checking…';
+    try{const r=await rpc('get_plan',{p_key:m[1]});if(!r||!r.data){$('#keyMsg').textContent='That key wasn\u2019t recognised.';return}
+      KEY=m[1];LS.set('tripKey',KEY);DATA=r.data;lastSync=r.updated_at;LS.set('tripSynced',lastSync);cacheLocal();box.remove();draw();setStatus(`Up to date · ${DATA.stops.length} stops, ${DATA.activities.length} events`);
+      setInterval(pull,30000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+    catch(err){$('#keyMsg').textContent='No connection. Try again when you\u2019re online.'}});
+}
 // ---------- boot ----------
 window.addEventListener('error',e=>{try{setStatus('Error: '+(e.message||e)+(e.lineno?' @'+e.lineno:''))}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
@@ -654,7 +670,7 @@ window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.rea
   if(h.get('k'))LS.set('tripKey',h.get('k'));
   const cached=LS.get('tripPlan');if(cached){try{DATA=JSON.parse(cached)}catch(e){}}
   draw();
-  if(!KEY){setStatus('Open this app from your private link to load the trip');return}
+  if(!KEY){showKeyBox();return}
   if(!cached)setStatus('Loading…');
   pull();setInterval(pull,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
