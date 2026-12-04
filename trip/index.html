@@ -769,7 +769,7 @@ function draw(){
     const MAX=VIEW==='week'?12:3,ev=acts.slice(0,MAX).map(a=>`<div class="ev${a.priority==='low'?' lo':''}" data-a="${esc(a.id)}" style="--c:${esc(colorAt(date,toMin(a.start)))}${VIEW==='week'?`;top:${toMin(a.start)/14.4}%;height:${Math.min(actDur(a),1440-toMin(a.start))/14.4}%`:''}">${a.hours&&HS[a.hours.s]&&a.hours.s!=='open'&&a.hours.s!=='unknown'?`<i class="hdot" style="background:${HS[a.hours.s][1]}"></i>`:''}${ticon(a.type)}<b>${esc(a.start)}</b><span>${esc(a.title)}</span></div>`).join('');
     if(isOut&&allOff)return `<div class="day out" aria-hidden="true"><div class="inner"><span class="num">${label}</span></div></div>`;
     return `<div role="button" tabindex="0" class="day${allOff?' offd':''}${date===todayS?' today':''}" data-d="${date}" aria-label="${esc(shortD(date))}${names.length?', '+esc(names.join(' then ')):''}${acts.length?', '+acts.length+' activities':''}">
-      <div class="bands">${bh}${night}</div>${nowl}
+      <div class="bands">${bh}</div>${nowl}
       <div class="inner"><div class="hd"><span class="num">${label}</span><span class="cc">${esc(names[0]||'')}</span></div>${ev}${acts.length>MAX?`<div class="more">+${acts.length-MAX} more</div>`:''}<div class="dots">${acts.map(()=>'<i></i>').join('')}</div></div>${eh}</div>`;
   };
   const pm=M===1?12:M-1,py=M===1?Y-1:Y,nm=M===12?1:M+1,ny=M===12?Y+1:Y;
