@@ -52,7 +52,7 @@ button{font:inherit;color:inherit}
   <div class="wxnow" id="wxNow"></div>
   <div class="trip" id="tripBar"></div>
   <div class="route" id="route" hidden></div>
-  <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button></div>
+  <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy near" id="nearBtn">Something to do</button></div>
 </header>
 <h2 class="sect">Expenditure</h2>
 <div class="paybox"><div id="pstrip"></div><button class="tdy pay" id="payBtn"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.5h13" stroke="currentColor" stroke-width="2"/><path d="M4 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Payments</span></button></div>
@@ -129,6 +129,8 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 .share{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:6px;background:var(--off)}
 @media(max-width:600px){.stops span{white-space:normal}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td.n b{font-size:20px}tfoot td{border-top:0}.stack tr{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px}.stack td:not(.n){grid-column:1/-1}.stack td.n{padding:4px 0 0;text-align:left}.stack td.n::before{float:none;display:block;width:auto;margin:0 0 2px}tfoot tr{border-top:1.5px solid var(--ink)}}
 </style>
+<h2 class="sect">Route</h2>
+<div class="rmapw"><div id="routeMap" class="rmap"></div></div>
 <section class="sum" aria-labelledby="sumH">
   <h2 id="sumH" class="sect in">Where the nights go</h2>
   <p>A night counts for the place you're in at 2 am. Days count every calendar day you spend any time somewhere, so a travel day counts for both places.</p>
@@ -253,6 +255,12 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="nf"><a class="home" id="homeBtn" target="_blank" rel="noopener">Take me home</a><a class="homeg" id="homeG" target="_blank" rel="noopener" hidden>Google Maps</a></div>
 </div>
 <div class="shscrim" id="shScrim" hidden></div>
+<div class="nowv" id="near" hidden role="dialog" aria-label="Something to do">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="nh"><div><h3>Something to do</h3><p class="nsub" id="nearSub"></p></div><button class="x" id="nearClose" aria-label="Close">×</button></div>
+  <div class="nchips" id="nearChips"></div>
+  <div class="nb" id="nearBody"></div>
+</div>
 <div class="nowv" id="pay" hidden role="dialog" aria-label="Payments">
   <div class="grab" aria-hidden="true"></div>
   <div class="nh"><h3>Payments</h3><button class="x" id="payClose" aria-label="Close">×</button></div>
@@ -591,6 +599,33 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .pop.sheet h3{margin:0}
 .kind{margin-bottom:0}
 </style>
+<style>
+.nite{position:absolute;left:0;right:0;background:rgba(0,0,0,.16);pointer-events:none}
+:root[data-theme=light] .nite{background:rgba(20,30,60,.07)}@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .nite{background:rgba(20,30,60,.07)}}
+.nowl{position:absolute;left:0;right:0;height:0;border-top:2px solid #ff3b30;z-index:3;pointer-events:none}
+.nowl::before{content:"";position:absolute;left:-1px;top:-5px;width:8px;height:8px;border-radius:50%;background:#ff3b30}
+.tb .tdy.near{background:#ffffff1f!important;color:#fff!important}
+.rmapw{max-width:1240px;margin:0 auto;padding:0 max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left))}
+.rmap{height:clamp(300px,52vh,460px);border-radius:var(--r);overflow:hidden;z-index:0;background:var(--off)}
+.rstop span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:700 12px -apple-system,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+.rstop span.cur{outline:3px solid #ff3b30;outline-offset:1px}
+.rmode span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#111;box-shadow:0 1px 3px #0005}
+.rgo{margin-top:6px;border:0;border-radius:6px;background:#111;color:#fff;font-weight:600;padding:6px 10px;cursor:pointer}
+.nsub{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.nchips{flex:none;display:flex;gap:6px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none}.nchips::-webkit-scrollbar{display:none}
+.nchips button{flex:none;border:0;border-radius:var(--r-s);background:var(--fill);color:var(--ink);font:inherit;font-size:14px;font-weight:600;min-height:36px;padding:0 12px;cursor:pointer}
+.nchips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.op.y{color:#22c55e;font-weight:600}.op.s{color:#f59e0b;font-weight:600}.op.n{color:#ef4444;font-weight:600}.op.u{color:var(--mute)}
+.dirs.three{grid-template-columns:1fr 1fr 1fr}.dirs.three button{border:0;border-left:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:600;font-size:15px;min-height:46px;cursor:pointer}
+.chart{position:relative;display:flex;align-items:flex-end;gap:4px;height:150px;padding-bottom:16px}
+.chart{justify-content:flex-start}.cb{flex:0 1 26px;min-width:8px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;position:relative}
+.cs{display:flex;flex-direction:column-reverse;border-radius:2px 2px 0 0;overflow:hidden;min-height:2px}.cs i{display:block;width:100%}
+.cb span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:10px;color:var(--mute)}
+.bline{position:absolute;left:0;right:0;border-top:1.5px dashed color-mix(in srgb,var(--ink) 55%,transparent);z-index:1}
+.tbars>div{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.tb2{height:8px;border-radius:2px;background:var(--fill);overflow:hidden}.tb2 i{display:block;height:100%}
+.tbars b{font-variant-numeric:tabular-nums;font-size:14px}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -710,7 +745,7 @@ function note(){
 function draw(){
   derive();
   const Y=DATA.year||2026,M=DATA.month||12;
-  header();payStrip();nowWx();try{const B=DATA.budget,te=spentEUR(p=>p.at.slice(0,10)===dateOf(nowAbs()));void B&&B.daily>0&&te!=null&&te>0?'· '+money(fromEUR(te,B.cur),B.cur)+' today':''}catch(e){}
+  header();payStrip();nowWx();clearTimeout(window._rt);window._rt=setTimeout(drawRoute,300);try{const B=DATA.budget,te=spentEUR(p=>p.at.slice(0,10)===dateOf(nowAbs()));void B&&B.daily>0&&te!=null&&te>0?'· '+money(fromEUR(te,B.cur),B.cur)+' today':''}catch(e){}
   
   legend();note();
   const order=[...Array(7)].map((_,i)=>(i+WS)%7);
@@ -725,13 +760,16 @@ function draw(){
       if(b.kind==='c')return `<div style="${st};background:color-mix(in oklab,${esc(bandColor(b))} var(--tp),var(--cell))"></div>`;
       if(b.kind==='t'){const m=MV[b.mi];return `<div class="t" style="${st}">${m&&b.e-b.s>=150?`<i class="ti">${icon(m.mode,15)}</i>`:''}</div>`}
       return `<div style="${st};background:var(--off)"></div>`}).join('');
+    const sp=dayStop(date)||{lat:24.4539,lng:54.3773,tz:DATA.home&&DATA.home.tz||4};let night='';
+    if(sp.lat!=null){const [sr,ss]=sunTimes(sp.lat,sp.lng,date,sp.tz??1);if(sr>0&&ss<1440)night=`<i class="nite" style="top:0;height:${sr/14.4}%"></i><i class="nite" style="top:${ss/14.4}%;height:${(1440-ss)/14.4}%"></i>`}
+    const nowl=date===todayS?`<i class="nowl" style="top:${(nowAbs()-d0)/14.4}%"></i>`:'';
     const eh=MV.map(m=>dateOf(m.t)===date?`<div class="edge${drag&&drag.k===m.k?' on':''}" data-k="${m.k}" style="top:${(m.t-d0)/14.4}%" title="${esc(`${modeName(m.mode)} ${hm(m.t)} → ${m.to}${m.name?' · '+m.name:''} · ${fmtDur(m.minutes)}. Drag to move, hold 1 s to edit.`)}"><span>${icon(m.mode,12)}${esc(hm(m.t))}</span></div>`:'').join('');
     const names=[...new Set(bands.filter(b=>b.kind==='c').map(b=>legName(b.li)))];
     const acts=isOut?[]:DATA.activities.filter(a=>a.date===date).sort((a,b)=>toMin(a.start)-toMin(b.start));
     const MAX=VIEW==='week'?12:3,ev=acts.slice(0,MAX).map(a=>`<div class="ev${a.priority==='low'?' lo':''}" data-a="${esc(a.id)}" style="--c:${esc(colorAt(date,toMin(a.start)))}${VIEW==='week'?`;top:${toMin(a.start)/14.4}%;height:${Math.min(actDur(a),1440-toMin(a.start))/14.4}%`:''}">${a.hours&&HS[a.hours.s]&&a.hours.s!=='open'&&a.hours.s!=='unknown'?`<i class="hdot" style="background:${HS[a.hours.s][1]}"></i>`:''}${ticon(a.type)}<b>${esc(a.start)}</b><span>${esc(a.title)}</span></div>`).join('');
     if(isOut&&allOff)return `<div class="day out" aria-hidden="true"><div class="inner"><span class="num">${label}</span></div></div>`;
     return `<div role="button" tabindex="0" class="day${allOff?' offd':''}${date===todayS?' today':''}" data-d="${date}" aria-label="${esc(shortD(date))}${names.length?', '+esc(names.join(' then ')):''}${acts.length?', '+acts.length+' activities':''}">
-      <div class="bands">${bh}</div>
+      <div class="bands">${bh}${night}</div>${nowl}
       <div class="inner"><div class="hd"><span class="num">${label}</span><span class="cc">${esc(names[0]||'')}</span></div>${ev}${acts.length>MAX?`<div class="more">+${acts.length-MAX} more</div>`:''}<div class="dots">${acts.map(()=>'<i></i>').join('')}</div></div>${eh}</div>`;
   };
   const pm=M===1?12:M-1,py=M===1?Y-1:Y,nm=M===12?1:M+1,ny=M===12?Y+1:Y;
@@ -1190,6 +1228,7 @@ function renderPay(){
   const e=inEur(tot);
   $('#payList').innerHTML=`<div class="ptot"><span class="small">Total so far</span><b>${esc(both(tot))}</b>${e!=null&&RATES.AED?`<span class="aed">≈ ${esc(money(e*RATES.AED,'AED'))}</span>`:''}${e!=null&&tot.CHF&&tot.EUR?`<span class="small">≈ ${esc(money(e,'EUR'))} in euros</span>`:''}</div>
     ${Object.keys(byC).length?`<h4>By country</h4><div class="pcty">${Object.entries(byC).map(([k,o])=>{const ci=k==='?'?{name:'Other',color:'#8a93a3'}:cInfo(k);return `<div><i style="background:${esc(ci.color)}"></i><span>${esc(ci.name)} <em>${o.n} ${o.n===1?'payment':'payments'}</em></span><b>${esc(both(o))}</b></div>`}).join('')}</div>`:''}
+    ${chartHTML()}
     <h4>${P.length?'All payments':'No payments yet'}</h4>
     <div class="plist">${(()=>{const g={};for(const p of P)(g[p.at.slice(0,10)]=g[p.at.slice(0,10)]||[]).push(p);return Object.keys(g).sort().reverse().map(d=>{const t2={EUR:0,CHF:0};g[d].forEach(p=>t2[p.cur]+=p.amount);const de=toEUR(t2.EUR,'EUR')+(t2.CHF?(toEUR(t2.CHF,'CHF')??NaN):0);return `<div class="pday">${esc(longDate(d))}<span>${esc(both(t2))}${isNaN(de)?'':`<em>≈ ${esc(conv(de))}</em>`}</span></div>`+g[d].map(p=>`<div class="prow"><span><b>${esc(p.name)}</b><br><span class="small">${pIcon(p.type)} ${esc(pName(p.type))} · ${esc(ap(toMin(p.at.slice(11))))}${p.country?' · '+esc(cInfo(p.country).name):''}</span></span><b class="pa">${esc(money(p.amount,p.cur))}</b><button class="pdel" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">×</button></div>`).join('')}).join('')})()}</div>`;
 }
@@ -1335,6 +1374,89 @@ $('#evToTravel').onclick=()=>{const d=$('#evDate').value||evDate;closeEvent();op
 $('#trToEvent').onclick=()=>{const d=$('#trDate').value;closeTravel();openEvent(null,d)};
 $('#addHome').onclick=()=>{const n=nowAbs(),t=MV.length&&n>=MV[0].t&&n<MV[MV.length-1].arr?dateOf(n):(MV.length?dateOf(MV[0].arr):dateOf(n));openEvent(null,t)};
 
+// ---------- now line ticks every minute ----------
+setInterval(()=>{const d=document.querySelector('.day[data-d] .nowl');if(!d){return}const cell=d.closest('.day');if(dateOf(nowAbs())!==cell.dataset.d){draw();return}d.style.top=`${(nowAbs()-dayNum(cell.dataset.d)*1440)/14.4}%`},60000);
+
+// ---------- Route map ----------
+let routeMap=null;
+function drawRoute(){
+  const el=$('#routeMap');if(!el||!window.L||!window.L.map||!L.length)return;
+  if(routeMap){try{routeMap.remove()}catch(e){}routeMap=null}
+  const LF=window.L,pts=DATA.stops.map((s,i)=>({...s,i})).filter(s=>s.lat!=null);if(!pts.length)return;
+  const m=LF.map(el,{zoomControl:true,attributionControl:true,scrollWheelZoom:false,dragging:!LF.Browser.mobile,tap:false});
+  LF.tileLayer(TILE,{attribution:ATTR,subdomains:'abcd',maxZoom:18,detectRetina:true}).addTo(m);
+  const t=nowAbs(),cur=L.find(l=>t>=l.s&&t<l.e);
+  for(let k=1;k<DATA.stops.length;k++){const a=DATA.stops[k-1],b=DATA.stops[k],mv=MV[k];if(a.lat==null||b.lat==null)continue;
+    LF.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:cInfo(b.country).color,weight:4,opacity:.9,dashArray:mv&&mv.mode==='plane'?'2 8':null}).addTo(m);
+    const mid=[(a.lat+b.lat)/2,(a.lng+b.lng)/2];
+    LF.marker(mid,{icon:LF.divIcon({className:'rmode',html:`<span>${icon(mv?mv.mode:'train',12)}</span>`,iconSize:[22,22],iconAnchor:[11,11]}),interactive:false}).addTo(m)}
+  const seen={};pts.forEach(s=>{const l=L[s.i],n=(()=>{let n=0;for(let d=Math.floor(l.s/1440);d<=Math.floor(l.e/1440);d++){const x=(d+1)*1440+120;if(x>=l.s&&x<l.e)n++}return n})();
+    const key=s.lat+','+s.lng,off=seen[key]=(seen[key]||0)+1;
+    const mk=LF.marker([s.lat,s.lng],{icon:LF.divIcon({className:'rstop',html:`<span style="background:${esc(cInfo(s.country).color)}" class="${cur&&cur.i===s.i?'cur':''}">${s.i+1}</span>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(m);
+    mk.bindPopup(`<b>${esc(s.city)}</b><br>${esc(shortD(dateOf(l.s)))} – ${esc(shortD(dateOf(l.e)))} · ${n?n+(n===1?' night':' nights'):'stopover'}<br><button class="rgo" data-go="${dateOf(l.s)}">Open day</button>`)});
+  m.fitBounds(LF.latLngBounds(pts.map(s=>[s.lat,s.lng])),{padding:[24,24]});
+  routeMap=m;setTimeout(()=>m.invalidateSize(),200);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.rgo');if(b){showDay(b.dataset.go)}});
+
+// ---------- Something to do ----------
+const NEAR=[['cafe','Cafés','amenity','cafe'],['bakery','Bakeries','shop','bakery'],['food','Restaurants','amenity','restaurant'],['bar','Bars','amenity','bar|pub'],
+ ['sight','Sights','tourism','attraction|viewpoint|artwork'],['museum','Museums','tourism','museum|gallery'],['choc','Chocolate & sweets','shop','chocolate|confectionery'],['xmas','Christmas markets','amenity','marketplace']];
+function nearOrder(h){return h<10.5?['cafe','bakery','sight','museum','xmas','choc','food','bar']:h<14.5?['food','sight','museum','cafe','xmas','choc','bakery','bar']:h<17.5?['xmas','museum','sight','cafe','choc','food','bakery','bar']:h<22?['food','xmas','bar','sight','cafe','choc','museum','bakery']:['bar','food','cafe','sight','xmas','choc','museum','bakery']}
+let nearRes=[],nearCat='all',nearPos=null;
+function getPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,exact:true}),()=>res(null),{enableHighAccuracy:true,timeout:8000,maximumAge:120000})})}
+async function openNear(){
+  showSheet($('#near'));$('#nearBody').innerHTML='<p class="small">Finding where you are…</p>';$('#nearChips').innerHTML='';
+  let pos=await getPos();if(!pos){const h=herePlace();pos=h?{lat:h.lat,lng:h.lng,exact:false,name:h.name}:null}
+  if(!pos){$('#nearBody').innerHTML='<p class="small">Couldn’t get a location.</p>';return}
+  nearPos=pos;const n=new Date(),hr=n.getHours()+n.getMinutes()/60,h=herePlace();
+  $('#nearSub').textContent=`${pos.exact?'Around you':`Around ${pos.name||'here'}`} · ${n.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})}, ${ap(n.getHours()*60+n.getMinutes())}${h?` · ${h.name}`:''}`;
+  if(!navigator.onLine){$('#nearBody').innerHTML='<p class="small">You’re offline. This needs a connection.</p>';return}
+  $('#nearBody').innerHTML='<p class="small">Looking for places nearby…</p>';
+  const R=pos.exact?1200:2000,parts=NEAR.map(([,, k,v])=>`nwr["${k}"~"^(${v})$"]["name"](around:${R},${pos.lat},${pos.lng});`).join('')+`nwr["name"~"Weihnacht|Christkind|Noël|Noel|Advent|Christmas",i](around:${R*2},${pos.lat},${pos.lng});`;
+  let j;try{j=await (await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(`[out:json][timeout:20];(${parts});out center 300;`)})).json()}catch(e){$('#nearBody').innerHTML='<p class="small">Couldn’t reach the places service. Try again in a moment.</p>';return}
+  let OH=null;try{OH=await loadOH()}catch(e){}
+  const st=herePlace(),cc=(()=>{const t=nowAbs(),l=L.find(l=>t>=l.s&&t<l.e);return l?(CC[l.country]||'de'):'ae'})();
+  nearRes=(j.elements||[]).map(e=>{const t=e.tags||{},lat=e.lat??(e.center&&e.center.lat),lng=e.lon??(e.center&&e.center.lon);if(lat==null)return null;
+    let cat=null;for(const [id,,k,v] of NEAR)if(t[k]&&new RegExp(`^(${v})$`).test(t[k])){cat=id;break}
+    if(/Weihnacht|Christkind|Noël|Noel|Advent|Christmas/i.test(t.name||''))cat='xmas';if(!cat)return null;
+    let open=null,until=null;if(t.opening_hours&&OH){try{const o=new OH(t.opening_hours,{lat,lon:lng,address:{country_code:cc}}),now=new Date();open=o.getState(now);const nx=o.getNextChange(now);if(nx)until=nx}catch(x){}}
+    const d=kmBetween(pos.lat,pos.lng,lat,lng);
+    return {id:e.type[0]+e.id,name:t.name,cat,lat,lng,d,open,until,hours:t.opening_hours||'',cuisine:t.cuisine||'',addr:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ')}}).filter(Boolean);
+  const order=nearOrder(hr),seen=new Set();nearRes=nearRes.filter(r=>{const k=r.name+r.cat;if(seen.has(k))return false;seen.add(k);return true});
+  nearRes.sort((a,b)=>(b.open===true)-(a.open===true)||(a.open===false)-(b.open===false)||order.indexOf(a.cat)-order.indexOf(b.cat)||a.d-b.d);
+  nearCat='all';renderNear();
+}
+function renderNear(){
+  const order=nearOrder(new Date().getHours()+new Date().getMinutes()/60),have=new Set(nearRes.map(r=>r.cat));
+  $('#nearChips').innerHTML=[['all','Best now'],...order.filter(c=>have.has(c)).map(c=>[c,NEAR.find(x=>x[0]===c)[1]])].map(([id,n])=>`<button data-nc="${id}" aria-pressed="${id===nearCat}">${esc(n)}</button>`).join('');
+  const soon=r=>r.open===false&&r.until&&(r.until-new Date())<75*60000;const list=(nearCat==='all'?nearRes.filter(r=>r.open!==false||soon(r)).sort((a,b)=>(b.open===true)-(a.open===true)||(soon(a)?0:1)-(soon(b)?0:1)).slice(0,25):nearRes.filter(r=>r.cat===nearCat).slice(0,40));
+  $('#nearBody').innerHTML=list.length?list.map(r=>{const walk=Math.max(1,Math.round(r.d*1000/80));const p={lat:r.lat,lng:r.lng,title:r.name};
+    const st=r.open===true?`<span class="op y">Open${r.until?` until ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:r.open===false&&r.until&&(r.until-new Date())<75*60000?`<span class="op s">Opens at ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}</span>`:r.open===false?`<span class="op n">Closed${r.until?` · opens ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:'<span class="op u">Hours unknown</span>';
+    return `<div class="ncard"><div class="nt"><b>${esc(NEAR.find(x=>x[0]===r.cat)[1])}</b><span class="in">${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} · ${walk} min walk</span></div><div class="nn">${esc(r.name)}</div><div class="small">${st}${r.cuisine?' · '+esc(r.cuisine.replace(/_/g,' ').replace(/;/g,', ')):''}${r.addr?' · '+esc(r.addr):''}</div>
+      <div class="dirs three"><a href="${aLink(p)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(p)}" target="_blank" rel="noopener">Google Maps</a><button data-plan="${esc(r.id)}">Add to plan</button></div></div>`}).join('')
+    :'<p class="small">Nothing found close by. Try another category.</p>';
+}
+$('#nearChips').addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(b){nearCat=b.dataset.nc;renderNear()}});
+$('#nearBody').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;const r=nearRes.find(x=>x.id===b.dataset.plan);if(!r)return;
+  const n=new Date(),m=Math.ceil((n.getHours()*60+n.getMinutes())/15)*15,map={cafe:'food',bakery:'food',food:'food',bar:'food',sight:'sightseeing',museum:'sightseeing',choc:'shopping',xmas:'market'};
+  const a={id:'e'+Date.now().toString(36),title:r.name,date:ymd(n.getFullYear(),n.getMonth()+1,n.getDate()),start:hm(m),end:hm(m+60),address:r.addr||'',place:r.name,lat:+r.lat.toFixed(5),lng:+r.lng.toFixed(5),type:map[r.cat],osm:r.id.toUpperCase().slice(0,1)+r.id.slice(1)};
+  hist.push(JSON.stringify(DATA));DATA.activities.push(a);save();draw();b.textContent='Added ✓';b.disabled=true});
+$('#nearClose').onclick=()=>hideSheet($('#near'));
+sheetDrag($('#near'),[$('#near .grab'),$('#near .nh')],()=>hideSheet($('#near')));
+
+// ---------- spending chart ----------
+const PCOL={food:'#ef4444',travel:'#8a93a3',shopping:'#ec4899',activity:'#22c55e',other:'#6366f1'};
+function chartHTML(){
+  const P=DATA.payments||[];if(!P.length||!RATES)return '';const B=DATA.budget,cur=B&&B.cur||'AED';
+  const days={},types={};for(const p of P){const e=toEUR(p.amount,p.cur);if(e==null)continue;const v=fromEUR(e,cur),d=p.at.slice(0,10),t=p.type||'other';(days[d]=days[d]||{})[t]=((days[d]||{})[t]||0)+v;types[t]=(types[t]||0)+v}
+  const ds=Object.keys(days).sort(),tot=d=>Object.values(days[d]).reduce((a,b)=>a+b,0),mx=Math.max(B&&B.daily||0,...ds.map(tot))||1;
+  const bars=ds.map(d=>{const T=tot(d);return `<div class="cb" title="${esc(shortD(d))}: ${esc(money(T,cur))}"><div class="cs" style="height:${T/mx*100}%">${Object.entries(days[d]).map(([t,v])=>`<i style="height:${v/T*100}%;background:${PCOL[t]||PCOL.other}"></i>`).join('')}</div><span>${new Date(dayNum(d)*864e5).getUTCDate()}</span></div>`}).join('');
+  const all=Object.values(types).reduce((a,b)=>a+b,0);
+  return `<h4>Spending by day</h4><div class="chart">${B&&B.daily?`<div class="bline" style="bottom:${16+B.daily/mx*134}px"></div>`:''}${bars}</div>${B&&B.daily?`<p class="small">Line shows your daily budget (${esc(money(B.daily,cur))}).</p>`:''}
+    <h4>By type</h4><div class="tbars">${Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([t,v])=>`<div><span>${pIcon(t)} ${esc(pName(t))}</span><div class="tb2"><i style="width:${v/all*100}%;background:${PCOL[t]||PCOL.other}"></i></div><b>${esc(money(v,cur))}</b></div>`).join('')}</div>`;
+}
+
 // ---------- boot ----------
 window.addEventListener('error',e=>{try{setStatus('Error: '+(e.message||e)+(e.lineno?' @'+e.lineno:''))}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
@@ -1353,7 +1475,7 @@ window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.rea
       const go=()=>{if(busy())return setTimeout(go,3000);location.reload()};go()})}
   $('#today').onclick=()=>{const n=new Date(),d=ymd(n.getFullYear(),n.getMonth()+1,n.getDate());if(n.getMonth()+1===(DATA.month||12))showDay(d);else showDay(dateOf(MV[0]?MV[0].t:dayNum(ymd(2026,12,1))*1440))};
   setTimeout(()=>checkAllHours(false),4000);addEventListener('online',()=>checkAllHours(false));
-  $('#nowBtn').onclick=openNow;$('#payBtn').onclick=openPay;fetchRates().then(payStrip);setInterval(nowWx,10*60e3);fetchWx().then(()=>{if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});setInterval(()=>{if(!$('#now').hidden)renderNow()},60000);
+  $('#nearBtn').onclick=openNear;$('#nowBtn').onclick=openNow;$('#payBtn').onclick=openPay;fetchRates().then(payStrip);setInterval(nowWx,10*60e3);fetchWx().then(()=>{if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});setInterval(()=>{if(!$('#now').hidden)renderNow()},60000);
   $('#offl').onclick=e=>saveOffline(e.currentTarget);
   if(LS.get('tripTiles'))$('#offl').textContent='Maps saved · refresh';
 })();
