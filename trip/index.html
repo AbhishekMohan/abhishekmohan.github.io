@@ -1412,17 +1412,30 @@ async function openNear(){
   nearPos=pos;const n=new Date(),hr=n.getHours()+n.getMinutes()/60,h=herePlace();
   $('#nearSub').textContent=`${pos.exact?'Around you':`Around ${pos.name||'here'}`} · ${n.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})}, ${ap(n.getHours()*60+n.getMinutes())}${h?` · ${h.name}`:''}`;
   if(!navigator.onLine){$('#nearBody').innerHTML='<p class="small">You’re offline. This needs a connection.</p>';return}
-  $('#nearBody').innerHTML='<p class="small">Looking for places nearby…</p>';
-  const R=pos.exact?1200:2000,parts=NEAR.map(([,, k,v])=>`nwr["${k}"~"^(${v})$"]["name"](around:${R},${pos.lat},${pos.lng});`).join('')+`nwr["name"~"Weihnacht|Christkind|Noël|Noel|Advent|Christmas",i](around:${R*2},${pos.lat},${pos.lng});`;
-  let j;try{j=await (await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(`[out:json][timeout:20];(${parts});out center 300;`)})).json()}catch(e){$('#nearBody').innerHTML='<p class="small">Couldn’t reach the places service. Try again in a moment.</p>';return}
-  let OH=null;try{OH=await loadOH()}catch(e){}
-  const st=herePlace(),cc=(()=>{const t=nowAbs(),l=L.find(l=>t>=l.s&&t<l.e);return l?(CC[l.country]||'de'):'ae'})();
-  nearRes=(j.elements||[]).map(e=>{const t=e.tags||{},lat=e.lat??(e.center&&e.center.lat),lng=e.lon??(e.center&&e.center.lon);if(lat==null)return null;
+  let OH=null;loadOH().then(x=>OH=x).catch(()=>{});
+  const cc=(()=>{const t=nowAbs(),l=L.find(l=>t>=l.s&&t<l.e);return l?(CC[l.country]||'de'):'ae'})();
+  const msg=t=>{$('#nearBody').innerHTML=`<p class="small">${t}</p>`};
+  const build=(R)=>`[out:json][timeout:15];(${NEAR.map(([,,k,v])=>`nwr["${k}"~"^(${v})$"]["name"](around:${R},${pos.lat},${pos.lng});`).join('')}nwr["name"~"Weihnacht|Christkind|Noël|Noel|Christmas market",i](around:${Math.min(R*2,15000)},${pos.lat},${pos.lng}););out center 250;`;
+  const EP=window._EP||(window._EP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter']);
+  async function query(q){for(const ep of [...EP]){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),14000);
+      try{const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ac.signal});clearTimeout(to);if(r.ok){const j=await r.json();if(j&&j.elements)return j}}catch(e){clearTimeout(to)}EP.push(EP.splice(EP.indexOf(ep),1)[0])}
+    return null}
+  const toRes=(j)=>(j.elements||[]).map(e=>{const t=e.tags||{},lat=e.lat??(e.center&&e.center.lat),lng=e.lon??(e.center&&e.center.lon);if(lat==null)return null;
     let cat=null;for(const [id,,k,v] of NEAR)if(t[k]&&new RegExp(`^(${v})$`).test(t[k])){cat=id;break}
-    if(/Weihnacht|Christkind|Noël|Noel|Advent|Christmas/i.test(t.name||''))cat='xmas';if(!cat)return null;
-    let open=null,until=null;if(t.opening_hours&&OH){try{const o=new OH(t.opening_hours,{lat,lon:lng,address:{country_code:cc}}),now=new Date();open=o.getState(now);const nx=o.getNextChange(now);if(nx)until=nx}catch(x){}}
-    const d=kmBetween(pos.lat,pos.lng,lat,lng);
-    return {id:e.type[0]+e.id,name:t.name,cat,lat,lng,d,open,until,hours:t.opening_hours||'',cuisine:t.cuisine||'',addr:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ')}}).filter(Boolean);
+    if(/Weihnacht|Christkind|Noël|Noel|Christmas market/i.test(t.name||''))cat='xmas';if(!cat)return null;
+    return {id:e.type[0]+e.id,name:t.name,cat,lat,lng,d:kmBetween(pos.lat,pos.lng,lat,lng),open:null,until:null,hours:t.opening_hours||'',cuisine:t.cuisine||'',addr:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ')}}).filter(Boolean);
+  let found=[],failed=0;
+  for(const R of [1200,3000,6000,12000]){
+    msg(`Searching within ${R<1000?R+' m':R/1000+' km'}…`);
+    const j=await query(build(R));if(!j){failed++;if(failed>=2)break;continue}
+    found=toRes(j);
+    try{OH=OH||await loadOH()}catch(e){}
+    if(OH)for(const r of found){if(!r.hours)continue;try{const o=new OH(r.hours,{lat:r.lat,lon:r.lng,address:{country_code:cc}}),now=new Date();r.open=o.getState(now);r.until=o.getNextChange(now)||null}catch(x){}}
+    const openish=found.filter(r=>r.open!==false||(r.until&&(r.until-new Date())<75*60000)).length;
+    if(openish>=8||found.length>=40)break;
+  }
+  if(!found.length){$('#nearBody').innerHTML=`<p class="small">${failed?'The places service isn’t responding right now.':'Nothing found nearby, even within 12 km.'}</p><button class="addday" id="nearRetry">Try again</button>`;$('#nearRetry').onclick=openNear;return}
+  nearRes=found;
   const order=nearOrder(hr),seen=new Set();nearRes=nearRes.filter(r=>{const k=r.name+r.cat;if(seen.has(k))return false;seen.add(k);return true});
   nearRes.sort((a,b)=>(b.open===true)-(a.open===true)||(a.open===false)-(b.open===false)||order.indexOf(a.cat)-order.indexOf(b.cat)||a.d-b.d);
   nearCat='all';renderNear();
@@ -1430,12 +1443,12 @@ async function openNear(){
 function renderNear(){
   const order=nearOrder(new Date().getHours()+new Date().getMinutes()/60),have=new Set(nearRes.map(r=>r.cat));
   $('#nearChips').innerHTML=[['all','Best now'],...order.filter(c=>have.has(c)).map(c=>[c,NEAR.find(x=>x[0]===c)[1]])].map(([id,n])=>`<button data-nc="${id}" aria-pressed="${id===nearCat}">${esc(n)}</button>`).join('');
-  const soon=r=>r.open===false&&r.until&&(r.until-new Date())<75*60000;const list=(nearCat==='all'?nearRes.filter(r=>r.open!==false||soon(r)).sort((a,b)=>(b.open===true)-(a.open===true)||(soon(a)?0:1)-(soon(b)?0:1)).slice(0,25):nearRes.filter(r=>r.cat===nearCat).slice(0,40));
-  $('#nearBody').innerHTML=list.length?list.map(r=>{const walk=Math.max(1,Math.round(r.d*1000/80));const p={lat:r.lat,lng:r.lng,title:r.name};
-    const st=r.open===true?`<span class="op y">Open${r.until?` until ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:r.open===false&&r.until&&(r.until-new Date())<75*60000?`<span class="op s">Opens at ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}</span>`:r.open===false?`<span class="op n">Closed${r.until?` · opens ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:'<span class="op u">Hours unknown</span>';
+  const soon=r=>r.open===false&&r.until&&(r.until-new Date())<75*60000;let nothingOpen=false;if(nearCat==='all'&&!nearRes.some(r=>r.open!==false||soon(r)))nothingOpen=true;const list=nothingOpen?nearRes.filter(r=>r.until).sort((a,b)=>a.until-b.until).slice(0,20):(nearCat==='all'?nearRes.filter(r=>r.open!==false||soon(r)).sort((a,b)=>(b.open===true)-(a.open===true)||(soon(a)?0:1)-(soon(b)?0:1)).slice(0,25):nearRes.filter(r=>r.cat===nearCat).slice(0,40));
+  $('#nearBody').innerHTML=(nothingOpen?'<p class="small nhint">Nothing nearby is open right now. These open soonest:</p>':'')+(list.length?list.map(r=>{const walk=Math.max(1,Math.round(r.d*1000/80));const p={lat:r.lat,lng:r.lng,title:r.name};
+    const st=r.open===true?`<span class="op y">Open${r.until?` until ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:r.open===false&&r.until&&(r.until-new Date())<75*60000?`<span class="op s">Opens at ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}</span>`:r.open===false?`<span class="op n">Closed${r.until?` · opens ${esc(r.until.toDateString()===new Date().toDateString()?'':r.until.toLocaleDateString([], {weekday:'short'})+' ')}${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:'<span class="op u">Hours unknown</span>';
     return `<div class="ncard"><div class="nt"><b>${esc(NEAR.find(x=>x[0]===r.cat)[1])}</b><span class="in">${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} · ${walk} min walk</span></div><div class="nn">${esc(r.name)}</div><div class="small">${st}${r.cuisine?' · '+esc(r.cuisine.replace(/_/g,' ').replace(/;/g,', ')):''}${r.addr?' · '+esc(r.addr):''}</div>
       <div class="dirs three"><a href="${aLink(p)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(p)}" target="_blank" rel="noopener">Google Maps</a><button data-plan="${esc(r.id)}">Add to plan</button></div></div>`}).join('')
-    :'<p class="small">Nothing found close by. Try another category.</p>';
+    :'<p class="small">Nothing found close by. Try another category.</p>');
 }
 $('#nearChips').addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(b){nearCat=b.dataset.nc;renderNear()}});
 $('#nearBody').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;const r=nearRes.find(x=>x.id===b.dataset.plan);if(!r)return;
