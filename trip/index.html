@@ -54,7 +54,9 @@ button{font:inherit;color:inherit}
   <div class="route" id="route" hidden></div>
   <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button></div>
 </header>
+<h2 class="sect">Expenditure</h2>
 <div class="paybox"><div id="pstrip"></div><button class="tdy pay" id="payBtn"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.5h13" stroke="currentColor" stroke-width="2"/><path d="M4 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Payments</span></button></div>
+<h2 class="sect">Schedule</h2>
 <div class="legend" id="legend"></div>
 
 <style>
@@ -128,7 +130,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 @media(max-width:600px){.stops span{white-space:normal}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td.n b{font-size:20px}tfoot td{border-top:0}.stack tr{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px}.stack td:not(.n){grid-column:1/-1}.stack td.n{padding:4px 0 0;text-align:left}.stack td.n::before{float:none;display:block;width:auto;margin:0 0 2px}tfoot tr{border-top:1.5px solid var(--ink)}}
 </style>
 <section class="sum" aria-labelledby="sumH">
-  <h2 id="sumH">Where the nights go</h2>
+  <h2 id="sumH" class="sect in">Where the nights go</h2>
   <p>A night counts for the place you're in at 2 am. Days count every calendar day you spend any time somewhere, so a travel day counts for both places.</p>
   <table class="stack" id="sumT"></table>
   <div class="share" id="share" aria-hidden="true"></div>
@@ -278,8 +280,8 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="modes" id="edModes" role="group" aria-label="Type of travel"></div>
   <label>Name<input id="edName" placeholder="e.g. Railjet RJX 160 or EY 41" autocomplete="off"></label>
   <label>Departs from<input id="edFrom" placeholder="Station, airport or address" autocomplete="off"></label>
-  <div class="r2"><label>Departs (date)<input type="date" id="edDate" min="2026-11-01" max="2027-01-31"></label><label>Time<input type="time" id="edTime" step="900"></label></div>
-  <div class="r2"><label>Takes (hours)<input type="number" id="edH" min="0" max="30" inputmode="numeric"></label><label>Minutes<select id="edM"><option>0</option><option>15</option><option>30</option><option>45</option></select></label></div>
+  <div class="r2"><label>Date<input type="date" id="edDate" min="2026-11-01" max="2027-01-31"></label><label>Departs<input type="time" id="edTime" step="900"></label></div>
+  <div class="r2"><label>Hours<input type="number" id="edH" min="0" max="30" inputmode="numeric"></label><label>Minutes<input type="number" id="edM" min="0" max="59" step="5" inputmode="numeric"></label></div>
   <p class="arr" id="edArr" aria-live="polite"></p>
   <div class="acts"><button type="button" id="edCancel">Cancel</button><button class="pri" id="edSave">Save</button></div>
 </form>
@@ -289,7 +291,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <label>Name<input id="evName" placeholder="e.g. Lindt Home of Chocolate" autocomplete="off"></label>
   <div class="modes types" id="evTypes" role="group" aria-label="Type"></div>
   <div class="r2"><label>Date<input type="date" id="evDate" min="2026-11-01" max="2027-01-31"></label><label>Starts<input type="time" id="evStart" step="300"></label></div>
-  <div class="r3"><label>Ends<input type="time" id="evEnd" step="300"></label><label>Takes (h)<input type="number" id="evDH" min="0" max="23" inputmode="numeric"></label><label>Min<input type="number" id="evDM" min="0" max="59" step="5" inputmode="numeric"></label></div>
+  <div class="r3"><label>Ends<input type="time" id="evEnd" step="300"></label><label>Hours<input type="number" id="evDH" min="0" max="23" inputmode="numeric"></label><label>Minutes<input type="number" id="evDM" min="0" max="59" step="5" inputmode="numeric"></label></div>
   <label>Address<input id="evAddr" placeholder="Start typing a place or address" autocomplete="off" autocorrect="off"></label>
   <div class="sug" id="evSug"></div>
   <label>Notes<textarea id="evNotes" placeholder="Tickets, who's going, what to bring…"></textarea></label>
@@ -474,6 +476,60 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .nf a{flex:1;display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:10px;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;text-align:center;padding:0 14px}
 .nf a[hidden]{display:none}
 .nf .home{background:var(--ink);color:var(--bg)}.nf .homeg{flex:0 0 auto;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+</style>
+<style>
+/* ===== Consistency pass: one type scale, one button system, one radius, one accent ===== */
+:root{--r:8px;--r-s:6px;--fill:color-mix(in srgb,var(--ink) 7%,transparent);--fill2:color-mix(in srgb,var(--ink) 12%,transparent);--hair:color-mix(in srgb,var(--ink) 10%,transparent);--blue:#635bff}
+/* section titles */
+.sect{max-width:1240px;margin:26px auto 10px;padding:0 max(4vw,16px);font-size:21px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.sect.in{padding:0;margin:0 0 4px}
+.sum{padding-top:28px}
+.paybox{margin-top:0!important;border-radius:var(--r)!important;background:var(--fill)!important}
+.legend{margin-top:0!important}
+/* panel and sheet titles share one size */
+.ph h2,.nh h3{font-size:26px!important;font-weight:800!important;letter-spacing:-.01em}
+.pop h3{font-size:20px;font-weight:800}
+/* buttons: primary (solid ink), secondary (soft fill), accent (blue, money only) */
+.acts button,.edit,.bedit,.bset,.note button,.addday,.dirs.big a,.stay a.edit,.wknav button,.pdel,.x{border:0!important;background:var(--fill)!important;color:var(--ink)!important;border-radius:var(--r-s)!important;font-weight:600}
+.acts button{min-height:46px;padding:0 18px}
+.acts .pri,.pbtn,.keybox button{background:var(--ink)!important;color:var(--bg)!important;border-radius:var(--r-s)!important}
+.acts .del{background:transparent!important;color:#e5484d!important}
+.note button[disabled]{opacity:.4}
+.x{border-radius:50%!important;background:var(--fill2)!important}
+.addday{min-height:48px;font-size:16px}
+.edit{min-height:40px}
+/* choice chips (mode, type, payment type, currency, tabs): same look everywhere */
+.modes button,.ptype button,.types button{border:0!important;background:var(--fill)!important;color:var(--ink)!important;border-radius:var(--r-s)!important}
+.modes button[aria-pressed=true],.ptype button[aria-pressed=true],.types button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;font-weight:600}
+.pcur{border:0!important;background:var(--fill)!important;border-radius:var(--r-s)!important;padding:3px;gap:2px;height:48px}
+.pcur button{border-radius:5px;color:var(--mute)}
+.pcur button[aria-pressed=true]{background:var(--panel)!important;color:var(--ink)!important;box-shadow:0 1px 2px #0003}
+.vtabs{background:var(--fill)!important;border-radius:var(--r-s)!important}
+/* inputs */
+.pop input,.pop select,.pop textarea,.pform input,.bform input,.keybox input{background:var(--bg)!important;border:1px solid var(--hair)!important;border-radius:var(--r-s)!important;min-height:48px;font-size:16px!important}
+.pop textarea{min-height:72px}
+.pop label,.pform label,.bform label{font-size:13px;font-weight:500;color:var(--mute)}
+/* cards and grouped blocks */
+.card,.mv,.stay,.ncard,.bud,.pform,.bform,.sug{border-radius:var(--r)!important}
+.card,.stay,.ncard,.pform,.bud,.bform{background:var(--fill)!important}
+.mvc .mv{background:none!important}
+.pop{border-radius:12px!important;background:var(--panel)!important;box-shadow:0 20px 60px #0007}
+/* small text and dividers */
+.small,.psl,.tstat{color:var(--mute)}
+.prow,.pcty>div,.pday{border-color:var(--hair)!important}
+.nb h4,.pform~h4,#payList h4{font-size:13px;font-weight:600;color:var(--mute);margin:20px 0 6px}
+/* calendar: no orange, today shown as inverted badge */
+.today .num{background:var(--ink)!important;color:var(--bg)!important;border-radius:4px}
+.edge:hover::before,.edge.on::before,.edge.hold::before{border-color:var(--ink)!important}
+.edge:hover::after,.edge.on::after,.edge.hold::after{background:var(--ink)!important;border-color:var(--ink)!important}
+.ev.hold{box-shadow:0 0 0 2px var(--ink)!important}
+.mvf a{background:var(--fill2)!important;color:var(--ink)!important;border-radius:var(--r)!important}
+.mvf a:first-child{background:var(--ink)!important;color:var(--bg)!important}
+.nf .home{border-radius:var(--r)!important}.nf .homeg{border-radius:var(--r)!important;background:var(--fill2)!important}
+.hrs{border-radius:4px}
+/* header buttons */
+.top .tdy{border-radius:var(--r-s)!important;min-height:42px;font-weight:700}
+.paybox .tdy.pay{border-radius:var(--r-s)!important;background:var(--blue)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -697,7 +753,7 @@ function openEditor(k){
   $('#edTitle').textContent=`${m.from} → ${m.to}`;
   $('#edModes').innerHTML=MODES.map(([id,n])=>`<button type="button" data-m="${id}" aria-pressed="${id===m.mode}">${icon(id,16)}<span>${n}</span></button>`).join('');
   $('#edName').value=m.name;$('#edFrom').value=m.fromPlace;$('#edDate').value=dateOf(m.t);$('#edTime').value=hm(m.t);
-  $('#edH').value=Math.floor(m.minutes/60);$('#edM').value=String(m.minutes%60-(m.minutes%15));
+  $('#edH').value=Math.floor(m.minutes/60);$('#edM').value=m.minutes%60;
   edCheck();
   const pop=$('#ed');pop.hidden=false;
   const r=bar?bar.getBoundingClientRect():{left:innerWidth/2,bottom:innerHeight/3};
@@ -709,9 +765,9 @@ function edVals(){const at=abs(`${$('#edDate').value} ${$('#edTime').value||'00:
 function edCheck(){
   const k=edK,{at,minutes}=edVals(),fr=place(k-1),to=place(k),arr=at+minutes+60*(to.tz-fr.tz);
   const lo=k>0?MV[k-1].arr:-Infinity,hi=k<MV.length-1?MV[k+1].t:Infinity;
-  let msg=`Arrives ${hm(arr)} on ${longDate(dateOf(arr))}${to.tz!==fr.tz?' (local time)':''}`,ok=!isNaN(at)&&minutes>0;
-  if(ok&&at<lo){ok=false;msg=`That's before you reach ${fr.name} (${hm(lo)} on ${shortD(dateOf(lo))}).`}
-  else if(ok&&arr>hi){ok=false;msg=`That arrives after your next departure from ${to.name} (${hm(hi)} on ${shortD(dateOf(hi))}).`}
+  let msg=`Arrives ${ap(arr-dayNum(dateOf(arr))*1440)} on ${longDate(dateOf(arr))}${to.tz!==fr.tz?' (local time)':''}`,ok=!isNaN(at)&&minutes>0;
+  if(ok&&at<lo){ok=false;msg=`That's before you reach ${fr.name} (${ap(lo-dayNum(dateOf(lo))*1440)} on ${shortD(dateOf(lo))}).`}
+  else if(ok&&arr>hi){ok=false;msg=`That arrives after your next departure from ${to.name} (${ap(hi-dayNum(dateOf(hi))*1440)} on ${shortD(dateOf(hi))}).`}
   else if(!(minutes>0))msg='Set how long the trip takes.';
   $('#edArr').textContent=msg;$('#edArr').classList.toggle('bad',!ok);$('#edSave').disabled=!ok;
 }
@@ -792,8 +848,8 @@ function showAct(id){
    <dl class="facts">${a.place?`<dt>Place</dt><dd>${esc(a.place)}</dd>`:''}${a.address?`<dt>Address</dt><dd>${esc(a.address)}</dd>`:''}<dt>Starts</dt><dd>${esc(apS(a.start))}</dd><dt>Ends</dt><dd>${esc(ap(e))}${e>1440?' (next day)':''}</dd><dt>Where</dt><dd>${esc(placeAt(a.date,s))}</dd></dl>
    ${hoursHTML(a)}
    ${a.notes?`<div class="notes">${esc(a.notes)}</div>`:''}
-   ${a.lat!=null?`<div class="mapwrap"><div class="map" id="map"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open full map"></button></div><div class="dirs big"><a href="${aLink(a)}" target="_blank" rel="noopener">Directions · Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Directions · Google Maps</a></div>`:`<p class="small">No map pin yet. Edit the event and add an address.</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Search in Google Maps ↗</a>`}
-   ${a.lat!=null?`<span class="small">${a.approx?`Map pin is approximate (${esc(a.approx)}). The directions buttons use the exact spot once the address is found.`:`${esc(Number(a.lat).toFixed(4))}, ${esc(Number(a.lng).toFixed(4))}`}</span>`:''}`;
+   ${a.lat!=null?`<div class="mapwrap"><div class="map" id="map"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open full map"></button></div><div class="dirs big"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:`<p class="small">No map pin yet. Edit the event and add an address.</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Search in Google Maps ↗</a>`}
+   ${a.lat!=null?`<span class="small">${a.approx?`Map pin is approximate (${esc(a.approx)}). The directions buttons use the exact spot once the address is found.`:''}</span>`:''}`;
   $('#actEdit').onclick=()=>{closePanel();openEvent(a.id)};
   openPanel();
   if(a.lat!=null)mountMap($('#map'),[a],a.id,false);
