@@ -1,5 +1,5 @@
 // Europe Trip: offline support. App shell and map tiles are cached; the plan itself is kept in localStorage by the page.
-const SHELL='trip-shell-v1',TILES='trip-tiles';
+const SHELL='trip-shell-v2',TILES='trip-tiles';
 const CORE=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -13,6 +13,8 @@ self.addEventListener('fetch',e=>{
     e.respondWith(caches.open(TILES).then(async c=>{const hit=await c.match(key);if(hit)return hit;
       try{const r=await fetch(e.request);if(r.ok)c.put(key,r.clone());return r}catch(err){return new Response('',{status:504})}}));return}
   if(e.request.mode==='navigate'){
-    e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(SHELL).then(c=>c.put('index.html',cp));return r}).catch(()=>caches.match('index.html')));return}
+    // open instantly from the saved copy; refresh it in the background when there is a connection
+    const net=fetch(e.request).then(r=>{if(r.ok){const cp=r.clone();caches.open(SHELL).then(c=>c.put('index.html',cp))}return r});
+    e.respondWith(caches.match('index.html').then(hit=>{if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net.catch(()=>new Response('Offline and not saved yet. Open the app once with internet.',{status:503,headers:{'Content-Type':'text/plain'}}))}));return}
   e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{if(r.ok&&(u.origin===location.origin||u.hostname.endsWith('cdnjs.cloudflare.com')||u.hostname.includes('fonts.g'))){const cp=r.clone();caches.open(SHELL).then(c=>c.put(e.request,cp))}return r})));
 });

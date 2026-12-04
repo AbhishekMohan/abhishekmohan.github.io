@@ -481,6 +481,7 @@ let KEY=null,dirty=LS.get('tripDirty')==='1',syncing=false,lastSync=LS.get('trip
 function setStatus(s){status=s;const el=$('#st');if(el)el.textContent=s}
 async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'apikey':SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));return r.json()}
 const cacheLocal=()=>LS.set('tripPlan',JSON.stringify(DATA));
+const since=()=>{const t=lastSync?new Date(lastSync):null;return t&&!isNaN(t)?` from ${t.toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`:''};
 function save(){cacheLocal();dirty=true;LS.set('tripDirty','1');push()}
 async function push(){
   if(!KEY||syncing)return;if(!navigator.onLine){setStatus('Offline · changes saved on this phone');return}
@@ -655,7 +656,7 @@ async function saveOffline(btn){
   if(!cached)setStatus('Loading…');
   pull();setInterval(pull,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
-  addEventListener('online',()=>{dirty?push():pull()});addEventListener('offline',()=>setStatus('Offline · showing saved copy'));
+  addEventListener('online',()=>{dirty?push():pull()});addEventListener('offline',()=>setStatus(`Offline · saved copy${since()}`));
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   $('#today').onclick=()=>{const n=new Date(),d=ymd(n.getFullYear(),n.getMonth()+1,n.getDate());if(n.getMonth()+1===(DATA.month||12))showDay(d);else showDay(dateOf(MV[0]?MV[0].t:dayNum(ymd(2026,12,1))*1440))};
   $('#offl').onclick=e=>saveOffline(e.currentTarget);
