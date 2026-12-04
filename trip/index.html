@@ -244,6 +244,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <h3 id="edTitle"></h3>
   <div class="modes" id="edModes" role="group" aria-label="Type of travel"></div>
   <label>Name<input id="edName" placeholder="e.g. Railjet RJX 160 or EY 41" autocomplete="off"></label>
+  <label>Departs from<input id="edFrom" placeholder="Station, airport or address" autocomplete="off"></label>
   <div class="r2"><label>Departs (date)<input type="date" id="edDate" min="2026-11-01" max="2027-01-31"></label><label>Time<input type="time" id="edTime" step="900"></label></div>
   <div class="r2"><label>Takes (hours)<input type="number" id="edH" min="0" max="30" inputmode="numeric"></label><label>Minutes<select id="edM"><option>0</option><option>15</option><option>30</option><option>45</option></select></label></div>
   <p class="arr" id="edArr" aria-live="polite"></p>
@@ -286,11 +287,13 @@ h1,h2,h3,.ph h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","H
 .psc .ph{flex:none}
 .ptop{flex:none;padding:0 16px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.ptop:empty{display:none}
 .psc .pb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:12px}
+.psc .pb>*{flex-shrink:0}
 .tlg{display:grid;grid-template-columns:52px 1fr;column-gap:8px;align-items:center;row-gap:2px}
 .tlg .lb{font-size:12px;font-weight:600;color:var(--mute);text-align:right}
 .tlg .tle{margin-top:0}.tlg .tl{height:14px}
 .tlg .ax{grid-column:2;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
-.addday{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:8px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:700;font-size:17px;cursor:pointer}
+.addday{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,var(--panel));color:var(--ink);font-weight:600;font-size:17px;cursor:pointer}
+.mvc{border-left-color:color-mix(in srgb,var(--ink) 35%,transparent)}.mvc .mv{background:none;border-radius:0}
 body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .pb{overflow:visible}
 .ph{padding:18px 16px 8px;align-items:flex-start}
@@ -371,7 +374,7 @@ let MV=[],L=[];
 const place=k=>k<0||k>=DATA.stops.length?{name:DATA.home.name,tz:DATA.home.tz??4}:{name:DATA.stops[k].city,tz:DATA.stops[k].tz??1};
 function derive(){
   MV=DATA.moves.map((m,k)=>{const a=abs(m.at),fr=place(k-1),to=place(k);
-    return {k,t:a,arr:a+(+m.minutes||0)+60*((to.tz)-(fr.tz)),mode:m.mode||'train',name:m.name||'',minutes:+m.minutes||0,from:fr.name,to:to.name}});
+    return {k,t:a,arr:a+(+m.minutes||0)+60*((to.tz)-(fr.tz)),mode:m.mode||'train',name:m.name||'',minutes:+m.minutes||0,from:fr.name,to:to.name,fromPlace:m.fromPlace||'',lat:m.lat,lng:m.lng,sug:!!m.fromSuggested}});
   L=DATA.stops.map((s,i)=>({i,country:s.country,city:s.city,s:MV[i]?MV[i].arr:0,e:MV[i+1]?MV[i+1].t:0}));
 }
 const legName=i=>L[i]?L[i].city:'';
@@ -505,7 +508,7 @@ function openEditor(k){
   const bar=document.querySelector(`.edge[data-k="${k}"]`);
   $('#edTitle').textContent=`${m.from} → ${m.to}`;
   $('#edModes').innerHTML=MODES.map(([id,n])=>`<button type="button" data-m="${id}" aria-pressed="${id===m.mode}">${icon(id,16)}<span>${n}</span></button>`).join('');
-  $('#edName').value=m.name;$('#edDate').value=dateOf(m.t);$('#edTime').value=hm(m.t);
+  $('#edName').value=m.name;$('#edFrom').value=m.fromPlace;$('#edDate').value=dateOf(m.t);$('#edTime').value=hm(m.t);
   $('#edH').value=Math.floor(m.minutes/60);$('#edM').value=String(m.minutes%60-(m.minutes%15));
   edCheck();
   const pop=$('#ed');pop.hidden=false;
@@ -528,10 +531,14 @@ function closeEditor(){$('#ed').hidden=true;$('#edScrim').hidden=true;edK=null}
 $('#edModes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;edMode=b.dataset.m;for(const x of $('#edModes').children)x.setAttribute('aria-pressed',x===b)});
 for(const id of ['#edDate','#edTime','#edH','#edM'])$(id).addEventListener('input',edCheck);
 $('#edCancel').onclick=closeEditor;$('#edScrim').onclick=closeEditor;
-$('#ed').addEventListener('submit',e=>{e.preventDefault();if($('#edSave').disabled)return;
-  const {at,minutes}=edVals();hist.push(JSON.stringify(DATA));
-  Object.assign(DATA.moves[edK],{at:fromAbs(at),minutes,mode:edMode,name:$('#edName').value.trim()});
-  closeEditor();save();draw()});
+$('#ed').addEventListener('submit',async e=>{e.preventDefault();if($('#edSave').disabled)return;
+  const k=edK,{at,minutes}=edVals(),mv=DATA.moves[k],from=$('#edFrom').value.trim();hist.push(JSON.stringify(DATA));
+  Object.assign(mv,{at:fromAbs(at),minutes,mode:edMode,name:$('#edName').value.trim()});
+  if(from!==(mv.fromPlace||'')){mv.fromPlace=from;delete mv.lat;delete mv.lng;mv.fromSuggested=false;
+    if(from){$('#edArr').textContent='Finding the place…';const st=DATA.stops[k-1];
+      try{const q=new URLSearchParams({format:'jsonv2',limit:'1',q:from});if(st&&st.lat!=null)q.set('viewbox',[st.lng-0.6,st.lat+0.4,st.lng+0.6,st.lat-0.4].join(','));
+        const j=await (await fetch('https://nominatim.openstreetmap.org/search?'+q)).json();if(j&&j[0]){mv.lat=+(+j[0].lat).toFixed(5);mv.lng=+(+j[0].lon).toFixed(5)}}catch(err){}}}
+  closeEditor();save();draw();if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});
 
 // ---------- sync: Supabase + offline cache ----------
 const SB='https://mdpdhgwohybbffxcrxuo.supabase.co',SBK='sb_publishable_C78y8gSpZ9REkdyQHR9QEQ_PntqCUts';
@@ -574,10 +581,11 @@ function showDay(date){
   const moves=MV.filter(m=>dateOf(m.t)===date||dateOf(m.arr)===date);
   $('#pTop').innerHTML=`<div class="tlg"><span class="lb">Where</span><div class="tl" aria-hidden="true">${tl}</div><span class="lb">Plans</span><div class="tle" aria-hidden="true">${acts.map(a=>{const st=toMin(a.start),d=Math.min(actDur(a),1440-st);return `<i title="${esc(a.title)}" style="left:${st/14.4}%;width:${d/14.4}%;background:${esc(tcol(a))}"></i>`}).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>`;
   $('#pBody').innerHTML=``+
-   moves.map(m=>`<div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${esc(modeName(m.mode))}${m.name?' · '+esc(m.name):''} · ${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span></span><button class="edit" data-k="${m.k}">Edit</button></div>`).join('')+
+   moves.map(m=>`<div class="card mvc"><div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${esc(modeName(m.mode))}${m.name?' · '+esc(m.name):''} · ${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span>${m.fromPlace?`<br><span class="small">Departs from <b>${esc(m.fromPlace)}</b>${m.sug?' (suggested, check your ticket)':''}</span>`:'<br><span class="small">Departure point not set. Tap Edit to add it.</span>'}</span><button class="edit" data-k="${m.k}">Edit</button></div>${m.lat!=null&&dateOf(m.t)===date?`<div class="mapwrap"><div class="map sm" data-mmap="${m.k}"></div><button class="mapover" data-view="mv${m.k}" aria-label="Open map of departure point"></button></div><div class="dirs"><a href="${aLink({lat:m.lat,lng:m.lng,title:m.fromPlace})}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink({lat:m.lat,lng:m.lng})}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')+
    (acts.length?`<div class="cards">${acts.map(a=>`<div class="card" style="--c:${esc(tcol(a))}"><button class="ch" data-a="${esc(a.id)}"><b>${esc(apS(a.start))} – ${esc(ap(toMin(a.start)+actDur(a)))}</b><span class="ct">${esc(a.title)}${typeTag(a)}${a.priority==='low'?' <span class="tag">Low priority</span>':''}</span>${(a.place&&a.place!==a.title)||(!a.place&&a.address)?`<span class="small">${esc(a.place&&a.place!==a.title?a.place:a.address)}</span>`:''}</button>${a.lat!=null?`<div class="mapwrap"><div class="map sm" data-map="${esc(a.id)}"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open map of ${esc(a.title)}"></button></div><div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')}</div>`
    :`<p class="small">Nothing planned yet.</p>`)+`<button class="addday" data-addday="${date}">+ Add</button>`;
   openPanel();
+  for(const el of $('#pBody').querySelectorAll('[data-mmap]')){const m=MV[+el.dataset.mmap];if(m&&m.lat!=null)mountMap(el,[{id:'mv'+m.k,lat:m.lat,lng:m.lng,title:m.fromPlace}],'mv'+m.k,false)}
   for(const el of $('#pBody').querySelectorAll('[data-map]')){const a=acts.find(x=>x.id===el.dataset.map);if(a)mountMap(el,[a],a.id,false)}
 }
 function showAct(id){
@@ -684,6 +692,9 @@ function mountMap(el,acts,focusId,interactive){
 function dropMaps(){while(MAPS.length){try{MAPS.pop().remove()}catch(e){}}}
 // full-screen map viewer
 function openViewer(id){
+  if(id.startsWith('mv')){const m=MV[+id.slice(2)];if(!m||m.lat==null)return;const p={id,lat:m.lat,lng:m.lng,title:m.fromPlace||m.from};
+    $('#mvTitle').textContent=`${modeName(m.mode)} from ${p.title}`;$('#mvSub').textContent=`${longDate(dateOf(m.t))} · departs ${ap(m.t-dayNum(dateOf(m.t))*1440)}`;
+    $('#mvG').href=gLink(p);$('#mvA').href=aLink(p);$('#mv').hidden=false;const el=$('#mvMap');el.innerHTML='';const f=document.createElement('div');f.className='mvm';el.appendChild(f);mountMap(f,[p],id,true);return}
   const a=DATA.activities.find(x=>x.id===id);if(!a||a.lat==null)return;
   const same=DATA.activities.filter(x=>x.date===a.date&&x.lat!=null).sort((x,y)=>toMin(x.start)-toMin(y.start));
   $('#mvTitle').textContent=a.title;$('#mvSub').textContent=`${longDate(a.date)} · ${apS(a.start)}`;
