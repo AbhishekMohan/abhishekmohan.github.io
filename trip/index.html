@@ -494,9 +494,9 @@ async function pull(){
   if(!KEY||syncing||drag||press||!$('#evd').hidden||!$('#ed').hidden)return;
   if(dirty){push();return}
   try{const r=await rpc('get_plan',{p_key:KEY});
-    if(!r){setStatus('This link’s key wasn’t recognised');return}
+    if(!r||!r.data){setStatus('Your private link’s key wasn’t recognised. Open the exact link again.');return}
     if(r.updated_at!==lastSync){DATA=r.data;lastSync=r.updated_at;LS.set('tripSynced',lastSync);cacheLocal();draw()}
-    if(status!=='Saved')setStatus('Up to date')}
+    if(status!=='Saved')setStatus(`Up to date · ${DATA.stops.length} stops, ${DATA.activities.length} events`)}
   catch(e){setStatus(`${navigator.onLine?'No connection':'Offline'} · saved copy${since()}${dirty?' (your edits will sync later)':''}`)}
 }
 
@@ -647,6 +647,8 @@ async function saveOffline(btn){
   btn.textContent=`Maps saved for offline (${list.length} tiles)`;LS.set('tripTiles',new Date().toISOString());
 }
 // ---------- boot ----------
+window.addEventListener('error',e=>{try{setStatus('Error: '+(e.message||e)+(e.lineno?' @'+e.lineno:''))}catch(x){}});
+window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
 (function(){
   const h=new URLSearchParams(location.hash.slice(1));KEY=h.get('k')||LS.get('tripKey');
   if(h.get('k'))LS.set('tripKey',h.get('k'));
@@ -657,7 +659,9 @@ async function saveOffline(btn){
   pull();setInterval(pull,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
   addEventListener('online',()=>{dirty?push():pull()});addEventListener('offline',()=>setStatus(`Offline · saved copy${since()}`));
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.addEventListener('message',e=>{if(e.data!=='updated')return;const busy=()=>!$('#evd').hidden||!$('#ed').hidden||drag||press||dirty;
+      const go=()=>{if(busy())return setTimeout(go,3000);location.reload()};go()})}
   $('#today').onclick=()=>{const n=new Date(),d=ymd(n.getFullYear(),n.getMonth()+1,n.getDate());if(n.getMonth()+1===(DATA.month||12))showDay(d);else showDay(dateOf(MV[0]?MV[0].t:dayNum(ymd(2026,12,1))*1440))};
   $('#offl').onclick=e=>saveOffline(e.currentTarget);
   if(LS.get('tripTiles'))$('#offl').textContent='Maps saved · refresh';
