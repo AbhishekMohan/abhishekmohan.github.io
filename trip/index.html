@@ -165,7 +165,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 .map.sm{height:170px;border:0;border-top:1px solid var(--line);border-radius:0}
 .mapwrap{position:relative}.mapover{position:absolute;inset:0;z-index:500;background:transparent;border:0;cursor:pointer}
 .map{position:relative;height:300px;border-radius:12px;overflow:hidden;background:var(--sea);border:1px solid var(--line);z-index:0}
-.map.sm{height:180px;border:0;border-top:1px solid var(--line);border-radius:0}
+.map.sm{height:140px;border:0;border-top:1px solid var(--line);border-radius:0}
 .dirs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .dirs a{display:flex;align-items:center;justify-content:center;min-height:46px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none}
 .dirs a+a{border-left:1px solid var(--line)}
@@ -192,6 +192,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 <aside class="panel" id="panel" aria-hidden="true" role="dialog" aria-labelledby="pTitle">
   <div class="psc" id="psc">
   <div class="ph"><div><button class="back" id="pBack" hidden>‹ Back to day</button><h2 id="pTitle"></h2><div class="when" id="pWhen"></div></div><button class="x" id="pClose" aria-label="Close">×</button></div>
+  <div class="ptop" id="pTop"></div>
   <div class="pb" id="pBody"></div>
   </div>
 </aside>
@@ -281,7 +282,15 @@ h1,h2,h3,.ph h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","H
 .add:hover{opacity:1}
 /* fixed frame; only the inside scrolls (header included) */
 .panel{display:block;overflow:hidden;overscroll-behavior:none}
-.psc{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.psc{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.psc .ph{flex:none}
+.ptop{flex:none;padding:0 16px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.ptop:empty{display:none}
+.psc .pb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:12px}
+.tlg{display:grid;grid-template-columns:52px 1fr;column-gap:8px;align-items:center;row-gap:2px}
+.tlg .lb{font-size:12px;font-weight:600;color:var(--mute);text-align:right}
+.tlg .tle{margin-top:0}.tlg .tl{height:14px}
+.tlg .ax{grid-column:2;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.addday{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:8px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:700;font-size:17px;cursor:pointer}
 body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .pb{overflow:visible}
 .ph{padding:18px 16px 8px;align-items:flex-start}
@@ -295,7 +304,7 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .tle i{position:absolute;top:0;bottom:0;border-radius:2px;min-width:3px}
 .mv .edit{min-height:40px;padding:0 16px;font-weight:600;font-size:15px;cursor:pointer}
 .edit{border:0;border-radius:6px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
-.map{border-radius:6px;border:0}.map.sm{border-radius:0}
+.map{border-radius:6px;border:0}.map.sm{border-radius:0;height:140px}
 .dirs.big a{border:0;border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,var(--panel))}
 .pop{border-radius:12px;border:0}
 .pop input,.pop select,.pop textarea,.keybox input{border-radius:6px}
@@ -553,7 +562,7 @@ async function pull(){
 // ---------- panel ----------
 let curDay=null;
 let lockY=0;function lock(on){const b=document.body;if(on&&!b.classList.contains('locked')){lockY=scrollY;b.style.top=-lockY+'px';b.classList.add('locked')}else if(!on&&b.classList.contains('locked')){b.classList.remove('locked');b.style.top='';scrollTo(0,lockY)}}
-function openPanel(){lock(true);$('#psc').scrollTop=0;$('#panel').classList.add('on');$('#scrim').classList.add('on');$('#panel').setAttribute('aria-hidden','false');$('#pClose').focus()}
+function openPanel(){lock(true);$('#pBody').scrollTop=0;$('#panel').classList.add('on');$('#scrim').classList.add('on');$('#panel').setAttribute('aria-hidden','false');$('#pClose').focus()}
 function closePanel(){dropMaps();lock(false);$('#panel').classList.remove('on');$('#scrim').classList.remove('on');$('#panel').setAttribute('aria-hidden','true')}
 function showDay(date){
   dropMaps();curDay=date;$('#pBack').hidden=true;
@@ -563,15 +572,16 @@ function showDay(date){
   $('#pWhen').textContent=parts.length?parts.join(' · '):'Not on the trip';
   const tl=bands.map(b=>`<div style="width:${(b.e-b.s)/14.4}%;background:${b.kind==='c'?esc(bandColor(b)):b.kind==='t'?'repeating-linear-gradient(135deg,#8888 0 3px,transparent 3px 7px)':'var(--off)'}"></div>`).join('');
   const moves=MV.filter(m=>dateOf(m.t)===date||dateOf(m.arr)===date);
-  $('#pBody').innerHTML=`<div><div class="tl" aria-hidden="true">${tl}</div><div class="tle" aria-hidden="true">${acts.map(a=>{const st=toMin(a.start),d=Math.min(actDur(a),1440-st);return `<i title="${esc(a.title)}" style="left:${st/14.4}%;width:${d/14.4}%;background:${esc(tcol(a))}"></i>`}).join('')}</div><div class="small" style="display:flex;justify-content:space-between"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>`+
+  $('#pTop').innerHTML=`<div class="tlg"><span class="lb">Where</span><div class="tl" aria-hidden="true">${tl}</div><span class="lb">Plans</span><div class="tle" aria-hidden="true">${acts.map(a=>{const st=toMin(a.start),d=Math.min(actDur(a),1440-st);return `<i title="${esc(a.title)}" style="left:${st/14.4}%;width:${d/14.4}%;background:${esc(tcol(a))}"></i>`}).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>`;
+  $('#pBody').innerHTML=``+
    moves.map(m=>`<div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${esc(modeName(m.mode))}${m.name?' · '+esc(m.name):''} · ${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span></span><button class="edit" data-k="${m.k}">Edit</button></div>`).join('')+
    (acts.length?`<div class="cards">${acts.map(a=>`<div class="card" style="--c:${esc(tcol(a))}"><button class="ch" data-a="${esc(a.id)}"><b>${esc(apS(a.start))} – ${esc(ap(toMin(a.start)+actDur(a)))}</b><span class="ct">${esc(a.title)}${typeTag(a)}${a.priority==='low'?' <span class="tag">Low priority</span>':''}</span>${(a.place&&a.place!==a.title)||(!a.place&&a.address)?`<span class="small">${esc(a.place&&a.place!==a.title?a.place:a.address)}</span>`:''}</button>${a.lat!=null?`<div class="mapwrap"><div class="map sm" data-map="${esc(a.id)}"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open map of ${esc(a.title)}"></button></div><div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')}</div>`
-   :`<p class="small">Nothing planned yet. Use the + on the day to add something.</p>`);
+   :`<p class="small">Nothing planned yet.</p>`)+`<button class="addday" data-addday="${date}">+ Add</button>`;
   openPanel();
   for(const el of $('#pBody').querySelectorAll('[data-map]')){const a=acts.find(x=>x.id===el.dataset.map);if(a)mountMap(el,[a],a.id,false)}
 }
 function showAct(id){
-  dropMaps();const a=DATA.activities.find(x=>x.id===id);if(!a)return;
+  dropMaps();$('#pTop').innerHTML='';const a=DATA.activities.find(x=>x.id===id);if(!a)return;
   $('#pBack').hidden=curDay!==a.date;
   const s=toMin(a.start),dur=actDur(a),e=s+dur,c=tcol(a);
   $('#pTitle').textContent=a.title;
@@ -596,7 +606,7 @@ const evCancel=()=>{if(evHold){clearTimeout(evHold.t);evHold.el.classList.remove
 window.addEventListener('pointermove',e=>{if(evHold&&Math.hypot(e.clientX-evHold.x,e.clientY-evHold.y)>8)evCancel()});
 window.addEventListener('pointerup',evCancel);window.addEventListener('pointercancel',evCancel);
 $('#grid').addEventListener('click',e=>{const ad=e.target.closest('.add');if(ad){openEvent(null,ad.dataset.add);return}const d=e.target.closest('.day[data-d]');if(d)showDay(d.dataset.d)});
-$('#pBody').addEventListener('click',e=>{const v=e.target.closest('[data-view]');if(v){openViewer(v.dataset.view);return}const b=e.target.closest('.ch');if(b){showAct(b.dataset.a);return}const m=e.target.closest('.mv .edit');if(m){closePanel();openEditor(+m.dataset.k)}});
+$('#pBody').addEventListener('click',e=>{const ad=e.target.closest('[data-addday]');if(ad){openEvent(null,ad.dataset.addday);return}const v=e.target.closest('[data-view]');if(v){openViewer(v.dataset.view);return}const b=e.target.closest('.ch');if(b){showAct(b.dataset.a);return}const m=e.target.closest('.mv .edit');if(m){closePanel();openEditor(+m.dataset.k)}});
 $('#pBack').onclick=()=>curDay&&showDay(curDay);
 $('#pClose').onclick=closePanel;$('#scrim').onclick=closePanel;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#evd').hidden)closeEvent();else if(!$('#ed').hidden)closeEditor();else closePanel()}});
