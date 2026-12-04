@@ -249,6 +249,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="nb">
     <form id="payForm" class="pform">
       <label>What for<input id="payName" autocomplete="off" placeholder="e.g. Lunch, Lindt chocolate, tram tickets"></label>
+      <div class="ptype" id="payType" role="group" aria-label="Type"></div>
       <div class="pr"><label>Amount<input id="payAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></label><div class="pcur" id="payCur" role="group" aria-label="Currency"></div></div>
       <button class="pbtn">Add payment</button><p class="arr" id="payMsg" aria-live="polite"></p>
     </form>
@@ -364,6 +365,9 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .pbtn{min-height:52px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
 .pform .arr{margin:0;font-size:14px;color:var(--mute)}.pform .arr:empty{display:none}
 .ptot{display:flex;flex-direction:column;gap:2px;margin-top:16px}.ptot b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.ptype{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ptype button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;min-height:54px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:12px;cursor:pointer}
+.ptype button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ptot .aed{font-size:24px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
 .pday{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:14px;font-weight:700}
 .pday span{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -939,6 +943,9 @@ attachSuggest($('#evAddr'),$('#evSug'),()=>stopFor($('#evDate').value||evDate,$(
 
 // ---------- payments ----------
 const CURS=[['EUR','€ Euro'],['CHF','CHF Franc']];
+const PTYPES=[['food','Food'],['travel','Travel'],['shopping','Shopping'],['activity','Activity'],['other','Other']];let payType='';
+const pIcon=t=>t==='travel'?icon('train',14):t==='other'||!t?'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="flex:none;vertical-align:-2px"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>':ticon(t,14);
+const pName=t=>(PTYPES.find(x=>x[0]===t)||[0,'Other'])[1];
 let payCur='EUR',RATES=null;try{RATES=JSON.parse(LS.get('tripRates')||'null')}catch(e){}
 async function fetchRates(){if(!navigator.onLine||(RATES&&Date.now()-RATES.at<12*3600e3))return;
   try{const j=await (await fetch('https://open.er-api.com/v6/latest/EUR')).json();if(j&&j.rates){RATES={at:Date.now(),CHF:j.rates.CHF,AED:j.rates.AED};LS.set('tripRates',JSON.stringify(RATES))}}catch(e){}}
@@ -947,9 +954,10 @@ function countryNow(){const t=nowAbs(),l=L.find(l=>t>=l.s&&t<l.e);if(l)return l.
 function openPay(){
   derive();fetchRates().then(()=>{if(!$('#pay').hidden)renderPay()});
   const c=countryNow();payCur=c==='CH'?'CHF':'EUR';
-  $('#payName').value='';$('#payAmt').value='';$('#payMsg').textContent='';renderPay();$('#pay').hidden=false;lock(true);setTimeout(()=>$('#payName').focus(),50);
+  $('#payName').value='';$('#payAmt').value='';$('#payMsg').textContent='';payType='';renderPay();$('#pay').hidden=false;lock(true);setTimeout(()=>$('#payName').focus(),50);
 }
 function renderPay(){
+  $('#payType').innerHTML=PTYPES.map(([t,n])=>`<button type="button" data-t="${t}" aria-pressed="${t===payType}">${pIcon(t)}<span>${n}</span></button>`).join('');
   $('#payCur').innerHTML=CURS.map(([c,n])=>`<button type="button" data-c="${c}" aria-pressed="${c===payCur}">${n}</button>`).join('');
   const P=(DATA.payments||[]).slice().sort((a,b)=>b.at<a.at?-1:1);
   const tot={EUR:0,CHF:0},byC={};
@@ -960,15 +968,16 @@ function renderPay(){
   $('#payList').innerHTML=`<div class="ptot"><span class="small">Total so far</span><b>${esc(both(tot))}</b>${e!=null&&RATES.AED?`<span class="aed">≈ ${esc(money(e*RATES.AED,'AED'))}</span>`:''}${e!=null&&tot.CHF&&tot.EUR?`<span class="small">≈ ${esc(money(e,'EUR'))} in euros</span>`:''}</div>
     ${Object.keys(byC).length?`<h4>By country</h4><div class="pcty">${Object.entries(byC).map(([k,o])=>{const ci=k==='?'?{name:'Other',color:'#8a93a3'}:cInfo(k);return `<div><i style="background:${esc(ci.color)}"></i><span>${esc(ci.name)} <em>${o.n} ${o.n===1?'payment':'payments'}</em></span><b>${esc(both(o))}</b></div>`}).join('')}</div>`:''}
     <h4>${P.length?'All payments':'No payments yet'}</h4>
-    <div class="plist">${(()=>{const g={};for(const p of P)(g[p.at.slice(0,10)]=g[p.at.slice(0,10)]||[]).push(p);return Object.keys(g).sort().reverse().map(d=>{const t2={EUR:0,CHF:0};g[d].forEach(p=>t2[p.cur]+=p.amount);return `<div class="pday">${esc(longDate(d))}<span>${esc(both(t2))}</span></div>`+g[d].map(p=>`<div class="prow"><span><b>${esc(p.name)}</b><br><span class="small">${esc(ap(toMin(p.at.slice(11))))}${p.country?' · '+esc(cInfo(p.country).name):''}</span></span><b class="pa">${esc(money(p.amount,p.cur))}</b><button class="pdel" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">×</button></div>`).join('')}).join('')})()}</div>`;
+    <div class="plist">${(()=>{const g={};for(const p of P)(g[p.at.slice(0,10)]=g[p.at.slice(0,10)]||[]).push(p);return Object.keys(g).sort().reverse().map(d=>{const t2={EUR:0,CHF:0};g[d].forEach(p=>t2[p.cur]+=p.amount);return `<div class="pday">${esc(longDate(d))}<span>${esc(both(t2))}</span></div>`+g[d].map(p=>`<div class="prow"><span><b>${esc(p.name)}</b><br><span class="small">${pIcon(p.type)} ${esc(pName(p.type))} · ${esc(ap(toMin(p.at.slice(11))))}${p.country?' · '+esc(cInfo(p.country).name):''}</span></span><b class="pa">${esc(money(p.amount,p.cur))}</b><button class="pdel" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">×</button></div>`).join('')}).join('')})()}</div>`;
 }
+$('#payType').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b){payType=payType===b.dataset.t?'':b.dataset.t;renderPay()}});
 $('#payCur').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){payCur=b.dataset.c;renderPay()}});
 $('#payForm').addEventListener('submit',e=>{e.preventDefault();
   const name=$('#payName').value.trim(),amount=parseFloat(($('#payAmt').value||'').replace(',','.'));
   if(!name){$('#payMsg').textContent='What was it for?';$('#payName').focus();return}
   if(!(amount>0)){$('#payMsg').textContent='Enter the amount.';$('#payAmt').focus();return}
   const n=new Date(),at=`${ymd(n.getFullYear(),n.getMonth()+1,n.getDate())} ${pad(n.getHours())}:${pad(n.getMinutes())}`;
-  DATA.payments=DATA.payments||[];DATA.payments.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,amount:Math.round(amount*100)/100,cur:payCur,at,country:countryNow()});
+  DATA.payments=DATA.payments||[];DATA.payments.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,amount:Math.round(amount*100)/100,cur:payCur,type:payType||'other',at,country:countryNow()});payType='';
   save();$('#payName').value='';$('#payAmt').value='';$('#payMsg').textContent=`Added ${money(Math.round(amount*100)/100,payCur)} · ${name}`;renderPay();$('#payName').focus()});
 $('#payList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete';b.classList.add('arm');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='×';b.classList.remove('arm')}},3000);return}
