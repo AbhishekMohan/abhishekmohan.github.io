@@ -265,6 +265,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 </form>
 <style>
 /* De-templated look: native system type, square-ish corners, fills instead of outlines */
+html{--tp:42%}@media (prefers-color-scheme:dark){html{--tp:60%}}:root[data-theme=light]{--tp:42%}:root[data-theme=dark]{--tp:60%}
 body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.005em}
 h1,h2,h3,.ph h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em}
 .top h1{font-size:clamp(28px,6.5vw,44px);font-weight:800}
@@ -425,7 +426,7 @@ function draw(){
   const cell=(date,label,isOut)=>{
     const d0=dayNum(date)*1440,bands=dayBands(date),allOff=bands.every(b=>b.kind==='off');
     const bh=bands.map(b=>{const st=`top:${b.s/14.4}%;height:${(b.e-b.s)/14.4}%`;
-      if(b.kind==='c')return `<div style="${st};background:color-mix(in srgb,${esc(bandColor(b))} 34%,var(--cell))"></div>`;
+      if(b.kind==='c')return `<div style="${st};background:color-mix(in oklab,${esc(bandColor(b))} var(--tp),var(--cell))"></div>`;
       if(b.kind==='t'){const m=MV[b.mi];return `<div class="t" style="${st}">${m&&b.e-b.s>=150?`<i class="ti">${icon(m.mode,15)}</i>`:''}</div>`}
       return `<div style="${st};background:var(--off)"></div>`}).join('');
     const eh=MV.map(m=>dateOf(m.t)===date?`<div class="edge${drag&&drag.k===m.k?' on':''}" data-k="${m.k}" style="top:${(m.t-d0)/14.4}%" title="${esc(`${modeName(m.mode)} ${hm(m.t)} → ${m.to}${m.name?' · '+m.name:''} · ${fmtDur(m.minutes)}. Drag to move, hold 1 s to edit.`)}"><span>${icon(m.mode,12)}${esc(hm(m.t))}</span></div>`:'').join('');
@@ -435,7 +436,7 @@ function draw(){
     if(isOut&&allOff)return `<div class="day out" aria-hidden="true"><div class="inner"><span class="num">${label}</span></div></div>`;
     return `<div role="button" tabindex="0" class="day${allOff?' offd':''}${date===todayS?' today':''}" data-d="${date}" aria-label="${esc(shortD(date))}${names.length?', '+esc(names.join(' then ')):''}${acts.length?', '+acts.length+' activities':''}">
       <div class="bands">${bh}</div>
-      <div class="inner"><div class="hd"><span class="num">${label}</span><span class="cc">${esc(names.join(' · '))}</span></div>${ev}${acts.length>MAX?`<div class="more">+${acts.length-MAX} more</div>`:''}<div class="dots">${acts.map(()=>'<i></i>').join('')}</div></div>${eh}<button class="add" data-add="${date}" aria-label="Add an event on ${esc(shortD(date))}">+</button></div>`;
+      <div class="inner"><div class="hd"><span class="num">${label}</span><span class="cc">${esc(names[0]||'')}</span></div>${ev}${acts.length>MAX?`<div class="more">+${acts.length-MAX} more</div>`:''}<div class="dots">${acts.map(()=>'<i></i>').join('')}</div></div>${eh}</div>`;
   };
   const pm=M===1?12:M-1,py=M===1?Y-1:Y,nm=M===12?1:M+1,ny=M===12?Y+1:Y;
   for(let i=lead;i>0;i--)cells.push(cell(ymd(py,pm,prevDays-i+1),prevDays-i+1,true));
