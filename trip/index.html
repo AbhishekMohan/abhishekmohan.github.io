@@ -425,8 +425,8 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .pbtn{min-height:52px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
 .pform .arr{margin:0;font-size:14px;color:var(--mute)}.pform .arr:empty{display:none}
 .ptot{display:flex;flex-direction:column;gap:2px;margin-top:16px}.ptot b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
-.ptype{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.ptype button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;min-height:54px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:12px;cursor:pointer}
+.ptype{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.ptype button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 1px;letter-spacing:-.01em;min-height:54px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:12px;cursor:pointer}
 .ptype button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .bud{display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin-bottom:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,var(--panel))}
 .bl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.bl span{color:var(--mute)}.bl b{font-variant-numeric:tabular-nums}.bl em{font-style:normal;font-weight:400;color:var(--mute)}
@@ -1202,8 +1202,8 @@ attachSuggest($('#evAddr'),$('#evSug'),()=>stopFor($('#evDate').value||evDate,$(
 
 // ---------- payments ----------
 const CURS=[['EUR','€ Euro'],['CHF','CHF Franc']];
-const PTYPES=[['food','Food'],['travel','Travel'],['shopping','Shopping'],['activity','Activity'],['other','Other']];let payType='';
-const pIcon=t=>t==='travel'?icon('train',14):t==='other'||!t?'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="flex:none;vertical-align:-2px"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>':ticon(t,14);
+const PTYPES=[['food','Food'],['travel','Travel'],['stay','Stay'],['shopping','Shopping'],['activity','Activity'],['other','Other']];let payType='';
+const pIcon=t=>t==='stay'?wsvg('bed',14):t==='travel'?icon('train',14):t==='other'||!t?'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="flex:none;vertical-align:-2px"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>':ticon(t,14);
 const pName=t=>(PTYPES.find(x=>x[0]===t)||[0,'Other'])[1];
 let payCur='EUR',RATES=null;try{RATES=JSON.parse(LS.get('tripRates')||'null')}catch(e){}
 async function fetchRates(){if(!navigator.onLine||(RATES&&RATES.CAD&&Date.now()-RATES.at<12*3600e3))return;
@@ -1459,7 +1459,7 @@ $('#nearClose').onclick=()=>hideSheet($('#near'));
 sheetDrag($('#near'),[$('#near .grab'),$('#near .nh')],()=>hideSheet($('#near')));
 
 // ---------- spending chart ----------
-const PCOL={food:'#ef4444',travel:'#8a93a3',shopping:'#ec4899',activity:'#22c55e',other:'#6366f1'};
+const PCOL={food:'#ef4444',travel:'#8a93a3',stay:'#14b8a6',shopping:'#ec4899',activity:'#22c55e',other:'#6366f1'};
 function chartHTML(){
   const P=DATA.payments||[];if(!P.length||!RATES)return '';const B=DATA.budget,cur=B&&B.cur||'AED';
   const days={},types={};for(const p of P){const e=toEUR(p.amount,p.cur);if(e==null)continue;const v=fromEUR(e,cur),d=p.at.slice(0,10),t=p.type||'other';(days[d]=days[d]||{})[t]=((days[d]||{})[t]||0)+v;types[t]=(types[t]||0)+v}
