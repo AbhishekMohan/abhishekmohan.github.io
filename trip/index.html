@@ -48,12 +48,12 @@ button{font:inherit;color:inherit}
 .legend .of{background:#ffffff30}
 </style>
 <header class="top">
-  <div class="row">
-    <div><h1 id="mTitle">Ashu &amp; Isha Euro Trip</h1><div class="sub" id="tTitle">December 2026</div></div>
-    <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy pay" id="payBtn"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.5h13" stroke="currentColor" stroke-width="2"/><path d="M4 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Payments</button></div></div>
-  </div>
-  <div class="legend" id="legend"></div>
+  <div class="hrow"><h1 id="mTitle">Ashu &amp; Isha Euro Trip</h1></div>
+  <div class="trip" id="tripBar"></div>
+  <div class="route" id="route" aria-label="Stops"></div>
+  <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy pay" id="payBtn"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.5h13" stroke="currentColor" stroke-width="2"/><path d="M4 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Payments</span><em id="payToday"></em></button></div>
 </header>
+<div class="legend" id="legend"></div>
 
 <style>
 .note{max-width:1240px;margin:14px auto 0;padding:0 max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-size:14px}
@@ -247,6 +247,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 <div class="nowv" id="pay" hidden role="dialog" aria-label="Payments">
   <div class="nh"><h3>Payments</h3><button class="x" id="payClose" aria-label="Close">×</button></div>
   <div class="nb">
+    <div id="budBox"></div>
     <form id="payForm" class="pform">
       <label>What for<input id="payName" autocomplete="off" placeholder="e.g. Lunch, Lindt chocolate, tram tickets"></label>
       <div class="ptype" id="payType" role="group" aria-label="Type"></div>
@@ -292,6 +293,31 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="acts"><button type="button" class="del" id="evDel" hidden>Delete</button><button type="button" id="evCancel">Cancel</button><button class="pri">Save</button></div>
 </form>
 <style>
+
+/* header: trip-app layout */
+.top{padding-bottom:14px}
+.top>*{max-width:1240px;margin-left:auto;margin-right:auto}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.hrow h1{margin:0}
+.hdates{font-size:14px;color:#a9b7cc;white-space:nowrap;font-variant-numeric:tabular-nums}
+.trip{margin-top:12px}
+.tst{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tst b{font-size:20px;font-weight:700;color:#fff}.tst span{font-size:14px;color:#c9d4e4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tstat{font-size:12px;color:#9fb0c8;margin-top:6px}
+.tbar{position:relative;display:flex;height:8px;border-radius:2px;overflow:hidden;margin-top:8px;background:#ffffff1a}
+.tbar i{height:100%}.tbar i.tv{background:repeating-linear-gradient(135deg,#ffffff55 0 2px,transparent 2px 5px)}
+.tnow{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;box-shadow:0 0 0 2px #10233f}
+.route{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.route::-webkit-scrollbar{display:none}
+.route button{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:4px;background:#ffffff14;color:#e8eef7;padding:6px 10px;font-size:14px;cursor:pointer;min-height:34px}
+.route button i{width:8px;height:8px;border-radius:2px}.route button em{font-style:normal;color:#9fb0c8;font-size:12px;font-variant-numeric:tabular-nums}
+.route button.cur{background:#fff;color:#10233f}.route button.cur em{color:#4b5b73}
+.top .tb{margin-top:14px}
+.tb .tdy.pay em{font-style:normal;font-weight:600;opacity:.85;font-size:14px}.tb .tdy.pay em:empty{display:none}
+.legend{max-width:1240px;margin:10px auto 0!important;padding:0 max(4vw,16px);gap:6px 14px!important;font-size:12px!important;color:var(--mute)!important}
+.legend .of{background:var(--off)!important;outline:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.legend .tr{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 40%,transparent) 0 2px,transparent 2px 5px)!important;outline:1px solid color-mix(in srgb,var(--ink) 15%,transparent)!important}
+.legend i{width:10px!important;height:10px!important}
 /* De-templated look: native system type, square-ish corners, fills instead of outlines */
 html{--tp:42%}@media (prefers-color-scheme:dark){html{--tp:60%}}:root[data-theme=light]{--tp:42%}:root[data-theme=dark]{--tp:60%}
 body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.005em}
@@ -368,6 +394,20 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .ptype{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .ptype button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;min-height:54px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:12px;cursor:pointer}
 .ptype button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bud{display:flex;flex-direction:column;gap:12px;padding:12px;margin-bottom:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,var(--panel))}
+.bl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.bl span{color:var(--mute)}.bl b{font-variant-numeric:tabular-nums}.bl em{font-style:normal;font-weight:400;color:var(--mute)}
+.bt{height:10px;border-radius:2px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:6px}
+.bt i{display:block;height:100%;background:#635bff;transition:width .5s ease}.bt i.near{background:#f59e0b}.bt i.over{background:#ef4444}
+.bs{font-size:12px;color:var(--mute);margin-top:4px;text-align:right;font-variant-numeric:tabular-nums}.bs.over{color:#ef4444}
+.bedit,.bset{align-self:flex-start;border:0;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);min-height:38px;padding:0 12px;font-size:14px;cursor:pointer}
+.bset{width:100%;min-height:46px;margin-bottom:12px;font-weight:600}
+.bform{display:flex;flex-direction:column;gap:10px;padding:12px;margin-bottom:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,var(--panel))}
+.bform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.bform input{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:48px;-webkit-appearance:none}
+.bform .pcur{align-self:flex-start}
+.hrs{font-size:13px;line-height:1.35;margin-top:6px;padding:6px 8px;border-radius:4px;border-left:3px solid var(--h);background:color-mix(in srgb,var(--h) 10%,transparent)}
+.hrs b{color:var(--ink)}
+.ev .hdot{width:6px;height:6px;border-radius:50%;flex:none}
 .ptot .aed{font-size:24px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
 .pday{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:14px;font-weight:700}
 .pday span{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -484,6 +524,24 @@ const bandColor=b=>b.kind==='c'?cInfo(bandCode(b)).color:null;
 function colorAt(date,min){const b=dayBands(date).find(b=>min>=b.s&&min<b.e);return b&&b.kind==='c'?bandColor(b):'#8a909a'}
 function placeAt(date,min){const b=dayBands(date).find(b=>min>=b.s&&min<b.e);return b&&b.kind==='c'?`${legName(b.li)}, ${cInfo(bandCode(b)).name}`:(b&&b.kind==='t'?'Travelling':'—')}
 
+function header(){
+  if(!MV.length){$('#tripBar').innerHTML='';$('#route').innerHTML='';return}
+  const first=MV[0].t,last=MV[MV.length-1].arr,t=nowAbs(),span=last-first;
+  const d0=Math.floor(first/1440),d1=Math.floor((last-1)/1440),days=d1-d0+1,nights=L.reduce((a,l)=>{let n=0;for(let d=Math.floor(l.s/1440);d<=Math.floor(l.e/1440);d++){const x=(d+1)*1440+120;if(x>=l.s&&x<l.e)n++}return a+n},0);
+  let st;
+  if(t<first){const dd=Math.ceil((first-t)/1440);st=`<b>${dd<=1?'Starts tomorrow':`Starts in ${dd} days`}</b>`}
+  else if(t>=last)st='<b>Trip complete</b>';
+  else{const l=L.find(l=>t>=l.s&&t<l.e),m=MV.find(m=>t>=m.t&&t<m.arr);st=`<b>Day ${Math.floor(t/1440)-d0+1} of ${days} · ${esc(m?`On the way to ${m.to}`:l?l.city:'Travelling')}</b>`}
+  const segs=[];let cur=first;
+  for(const m of MV){if(m.t>cur&&L[m.k-1])segs.push(`<i style="width:${(m.t-cur)/span*100}%;background:${esc(cInfo(L[m.k-1].country).color)}"></i>`);segs.push(`<i class="tv" style="width:${Math.max(0,Math.min(m.arr,last)-m.t)/span*100}%"></i>`);cur=m.arr}
+  const countries=new Set(L.map(l=>l.country)).size;
+  $('#tripBar').innerHTML=`<div class="tst">${st}<span>${esc(shortD(dateOf(first)))} – ${esc(shortD(dateOf(last)))}</span></div><div class="tbar">${segs.join('')}${t>first&&t<last?`<span class="tnow" style="left:${(t-first)/span*100}%"></span>`:''}</div><div class="tstat">${days} days · ${nights} nights · ${countries} countries · ${L.length} stops</div>`;
+  const li=L.findIndex(l=>t>=l.s&&t<l.e);
+  $('#route').innerHTML=L.map((l,i)=>{let n=0;for(let d=Math.floor(l.s/1440);d<=Math.floor(l.e/1440);d++){const x=(d+1)*1440+120;if(x>=l.s&&x<l.e)n++}
+    return `<button data-go="${dateOf(l.s)}" class="${i===li?'cur':''}"><i style="background:${esc(cInfo(l.country).color)}"></i>${esc(l.city)}<em>${n?n+'n':'stop'}</em></button>`}).join('');
+  const c=$('#route .cur');if(c)c.scrollIntoView({inline:'center',block:'nearest'});
+}
+$('#route').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showDay(b.dataset.go)});
 function legend(){
   const codes=Object.keys(DATA.countries);
   $('#legend').innerHTML=codes.map(c=>{const i=cInfo(c);return `<span><i style="background:${esc(i.color)}"></i>${esc(i.name)}</span>`}).join('')+
@@ -499,7 +557,7 @@ function note(){
 function draw(){
   derive();
   const Y=DATA.year||2026,M=DATA.month||12;
-  $('#mTitle').textContent='Ashu & Isha Euro Trip';$('#tTitle').textContent=`${MON[M-1]} ${Y} · `+(DATA.title||'').replace(/^Europe trip · /,'');
+  header();try{const B=DATA.budget,te=spentEUR(p=>p.at.slice(0,10)===dateOf(nowAbs()));$('#payToday').textContent=B&&B.daily>0&&te!=null&&te>0?'· '+money(fromEUR(te,B.cur),B.cur)+' today':''}catch(e){}
   
   legend();note();
   const order=[...Array(7)].map((_,i)=>(i+WS)%7);
@@ -517,7 +575,7 @@ function draw(){
     const eh=MV.map(m=>dateOf(m.t)===date?`<div class="edge${drag&&drag.k===m.k?' on':''}" data-k="${m.k}" style="top:${(m.t-d0)/14.4}%" title="${esc(`${modeName(m.mode)} ${hm(m.t)} → ${m.to}${m.name?' · '+m.name:''} · ${fmtDur(m.minutes)}. Drag to move, hold 1 s to edit.`)}"><span>${icon(m.mode,12)}${esc(hm(m.t))}</span></div>`:'').join('');
     const names=[...new Set(bands.filter(b=>b.kind==='c').map(b=>legName(b.li)))];
     const acts=isOut?[]:DATA.activities.filter(a=>a.date===date).sort((a,b)=>toMin(a.start)-toMin(b.start));
-    const MAX=3,ev=acts.slice(0,MAX).map(a=>`<div class="ev${a.priority==='low'?' lo':''}" data-a="${esc(a.id)}" style="--c:${esc(colorAt(date,toMin(a.start)))}">${ticon(a.type)}<b>${esc(a.start)}</b><span>${esc(a.title)}</span></div>`).join('');
+    const MAX=3,ev=acts.slice(0,MAX).map(a=>`<div class="ev${a.priority==='low'?' lo':''}" data-a="${esc(a.id)}" style="--c:${esc(colorAt(date,toMin(a.start)))}">${a.hours&&HS[a.hours.s]&&a.hours.s!=='open'&&a.hours.s!=='unknown'?`<i class="hdot" style="background:${HS[a.hours.s][1]}"></i>`:''}${ticon(a.type)}<b>${esc(a.start)}</b><span>${esc(a.title)}</span></div>`).join('');
     if(isOut&&allOff)return `<div class="day out" aria-hidden="true"><div class="inner"><span class="num">${label}</span></div></div>`;
     return `<div role="button" tabindex="0" class="day${allOff?' offd':''}${date===todayS?' today':''}" data-d="${date}" aria-label="${esc(shortD(date))}${names.length?', '+esc(names.join(' then ')):''}${acts.length?', '+acts.length+' activities':''}">
       <div class="bands">${bh}</div>
@@ -671,7 +729,7 @@ function showDay(date){
   $('#pTop').innerHTML=dayInfoHTML(date)+`<div class="tlg"><span class="lb">Where</span><div class="tl" aria-hidden="true">${tl}</div><span class="lb">Plans</span><div class="tle" aria-hidden="true">${acts.map(a=>{const st=toMin(a.start),d=Math.min(actDur(a),1440-st);return `<i title="${esc(a.title)}" style="left:${st/14.4}%;width:${d/14.4}%;background:${esc(tcol(a))}"></i>`}).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>`;
   $('#pBody').innerHTML=``+
    moves.map(m=>`<div class="card mvc"><div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${esc(modeName(m.mode))}${m.name?' · '+esc(m.name):''} · ${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span>${m.fromPlace?`<br><span class="small">Departs from <b>${esc(m.fromPlace)}</b>${m.sug?' (suggested, check your ticket)':''}</span>`:'<br><span class="small">Departure point not set. Tap Edit to add it.</span>'}</span><button class="edit" data-k="${m.k}">Edit</button></div>${m.lat!=null&&dateOf(m.t)===date?`<div class="mapwrap"><div class="map sm" data-mmap="${m.k}"></div><button class="mapover" data-view="mv${m.k}" aria-label="Open map of departure point"></button></div><div class="dirs"><a href="${aLink({lat:m.lat,lng:m.lng,title:m.fromPlace})}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink({lat:m.lat,lng:m.lng})}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')+
-   (acts.length?`<div class="cards">${acts.map(a=>`<div class="card" style="--c:${esc(tcol(a))}"><button class="ch" data-a="${esc(a.id)}"><b>${esc(apS(a.start))} – ${esc(ap(toMin(a.start)+actDur(a)))}</b><span class="ct">${esc(a.title)}${typeTag(a)}${a.priority==='low'?' <span class="tag">Low priority</span>':''}</span>${(a.place&&a.place!==a.title)||(!a.place&&a.address)?`<span class="small">${esc(a.place&&a.place!==a.title?a.place:a.address)}</span>`:''}</button>${a.lat!=null?`<div class="mapwrap"><div class="map sm" data-map="${esc(a.id)}"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open map of ${esc(a.title)}"></button></div><div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')}</div>`
+   (acts.length?`<div class="cards">${acts.map(a=>`<div class="card" style="--c:${esc(tcol(a))}"><button class="ch" data-a="${esc(a.id)}"><b>${esc(apS(a.start))} – ${esc(ap(toMin(a.start)+actDur(a)))}</b><span class="ct">${esc(a.title)}${typeTag(a)}${a.priority==='low'?' <span class="tag">Low priority</span>':''}</span>${hoursHTML(a)}${(a.place&&a.place!==a.title)||(!a.place&&a.address)?`<span class="small">${esc(a.place&&a.place!==a.title?a.place:a.address)}</span>`:''}</button>${a.lat!=null?`<div class="mapwrap"><div class="map sm" data-map="${esc(a.id)}"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open map of ${esc(a.title)}"></button></div><div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')}</div>`
    :`<p class="small">Nothing planned yet.</p>`)+stayHTML(date)+`<button class="addday" data-addday="${date}">+ Add</button>`;
   openPanel();
   for(const el of $('#pBody').querySelectorAll('[data-mmap]')){const m=MV[+el.dataset.mmap];if(m&&m.lat!=null)mountMap(el,[{id:'mv'+m.k,lat:m.lat,lng:m.lng,title:m.fromPlace}],'mv'+m.k,false)}
@@ -688,6 +746,7 @@ function showAct(id){
   $('#pBody').innerHTML=`<button class="edit" id="actEdit">Edit</button><div class="dur" style="--c:${esc(c)}"><span><b>${esc(fmtDur(dur))}</b>${a.end?'':' <span class="small">(default 1 h)</span>'}</span><div class="bar" title="Position in the day"><i style="left:${s/14.4}%;width:${Math.max(1,Math.min(dur,1440-s)/14.4)}%"></i></div></div>
    ${a.suggested?'<p class="small sug">Suggested time. Tap Edit to change it.</p>':''}
    <dl class="facts">${a.place?`<dt>Place</dt><dd>${esc(a.place)}</dd>`:''}${a.address?`<dt>Address</dt><dd>${esc(a.address)}</dd>`:''}<dt>Starts</dt><dd>${esc(apS(a.start))}</dd><dt>Ends</dt><dd>${esc(ap(e))}${e>1440?' (next day)':''}</dd><dt>Where</dt><dd>${esc(placeAt(a.date,s))}</dd></dl>
+   ${hoursHTML(a)}
    ${a.notes?`<div class="notes">${esc(a.notes)}</div>`:''}
    ${a.lat!=null?`<div class="mapwrap"><div class="map" id="map"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open full map"></button></div><div class="dirs big"><a href="${aLink(a)}" target="_blank" rel="noopener">Directions · Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Directions · Google Maps</a></div>`:`<p class="small">No map pin yet. Edit the event and add an address.</p><a class="gm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Search in Google Maps ↗</a>`}
    ${a.lat!=null?`<span class="small">${a.approx?`Map pin is approximate (${esc(a.approx)}). The directions buttons use the exact spot once the address is found.`:`${esc(Number(a.lat).toFixed(4))}, ${esc(Number(a.lng).toFixed(4))}`}</span>`:''}`;
@@ -752,14 +811,15 @@ $('#evd').addEventListener('submit',async e=>{e.preventDefault();
   const a=old?{...old}:{id:'e'+Date.now().toString(36)};
   Object.assign(a,{title,date:$('#evDate').value||evDate,start,end:hm(toMin(start)+dur),notes:$('#evNotes').value.trim(),priority:$('#evLow').checked?'low':undefined,type:evType||undefined,suggested:false});
   const pk=$('#evAddr')._pick;
-  if(pk&&pk.address===addr){a.address=addr;a.lat=pk.lat;a.lng=pk.lng;delete a.approx;if(pk.place)a.place=pk.place;else delete a.place}
-  else if(!old||(old.address||old.place||'')!==addr){
+  if(pk&&pk.address===addr){a.address=addr;a.lat=pk.lat;a.lng=pk.lng;delete a.approx;if(pk.osm)a.osm=pk.osm;else delete a.osm;if(pk.place)a.place=pk.place;else delete a.place}
+  else if(!old||(old.address||old.place||'')!==addr){delete a.osm;
     a.address=addr;delete a.place;delete a.lat;delete a.lng;delete a.approx;
     if(addr){$('#evMsg').textContent='Finding the address…';const g=await geocode(addr,a.date,a.start);if(g){a.lat=+g.lat.toFixed(5);a.lng=+g.lng.toFixed(5);if(!g.exact)a.approx=g.town}}}
   if(a.priority===undefined)delete a.priority;if(a.type===undefined)delete a.type;
   hist.push(JSON.stringify(DATA));
   DATA.activities=old?DATA.activities.map(x=>x.id===a.id?a:x):[...DATA.activities,a];
-  closeEvent();save();draw();showAct(a.id)});
+  closeEvent();save();draw();showAct(a.id);
+  if(a.lat!=null&&navigator.onLine){a.hours=null;checkHours(a).then(()=>{a.hours&&(a.hours.for=a.date+a.start+actDur(a));const x=DATA.activities.find(z=>z.id===a.id);if(x){Object.assign(x,{hours:a.hours,osm:a.osm});save();draw();if(!$('#panel').hidden&&$('#pTitle').textContent===a.title)showAct(a.id);else if(curDay)showDay(curDay)}})}});
 // ---------- maps (Leaflet + street tiles) ----------
 const TILE='https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 const ATTR='&copy; OpenStreetMap contributors &copy; CARTO';
@@ -934,11 +994,11 @@ function attachSuggest(input,box,getBias,onPick,prefer){
       box._rows=rows}catch(e){if(my===req)box.innerHTML=''}
   }
   box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=box._rows[+b.dataset.i],p=r.f.properties,[x,y]=r.f.geometry.coordinates;
-    box.innerHTML='';onPick({name:p.name||'',address:fmtAddr(p),lat:+y.toFixed(5),lng:+x.toFixed(5)})});
+    box.innerHTML='';onPick({name:p.name||'',address:fmtAddr(p),lat:+y.toFixed(5),lng:+x.toFixed(5),osm:p.osm_type&&p.osm_id?p.osm_type+p.osm_id:null})});
 }
 attachSuggest($('#evAddr'),$('#evSug'),()=>stopFor($('#evDate').value||evDate,$('#evStart').value||'12:00'),p=>{
   const full=p.name?(p.address?`${p.name}, ${p.address}`:p.name):p.address;
-  $('#evAddr').value=full;$('#evAddr')._pick={address:full,lat:p.lat,lng:p.lng,place:p.name};
+  $('#evAddr').value=full;$('#evAddr')._pick={address:full,lat:p.lat,lng:p.lng,place:p.name,osm:p.osm};
   if(!$('#evName').value.trim()&&p.name)$('#evName').value=p.name;$('#evMsg').textContent='Address filled in.'});
 
 // ---------- payments ----------
@@ -957,6 +1017,7 @@ function openPay(){
   $('#payName').value='';$('#payAmt').value='';$('#payMsg').textContent='';payType='';renderPay();$('#pay').hidden=false;lock(true);setTimeout(()=>$('#payName').focus(),50);
 }
 function renderPay(){
+  $('#budBox').innerHTML=budgetHTML();{const B=DATA.budget,today=dateOf(nowAbs()),te=spentEUR(p=>p.at.slice(0,10)===today);$('#payToday').textContent=B&&B.daily>0&&te!=null?'· '+money(fromEUR(te,B.cur),B.cur)+' today':''}
   $('#payType').innerHTML=PTYPES.map(([t,n])=>`<button type="button" data-t="${t}" aria-pressed="${t===payType}">${pIcon(t)}<span>${n}</span></button>`).join('');
   $('#payCur').innerHTML=CURS.map(([c,n])=>`<button type="button" data-c="${c}" aria-pressed="${c===payCur}">${n}</button>`).join('');
   const P=(DATA.payments||[]).slice().sort((a,b)=>b.at<a.at?-1:1);
@@ -984,6 +1045,65 @@ $('#payList').addEventListener('click',e=>{const b=e.target.closest('[data-del]'
   const id=b.dataset.del;DATA.payments=(DATA.payments||[]).filter(p=>p.id!==id);DATA.paymentsDeleted=[...(DATA.paymentsDeleted||[]),id];save();renderPay()});
 $('#payClose').onclick=()=>{$('#pay').hidden=true;lock(false)};
 
+// ---------- budget ----------
+const toEUR=(v,c)=>c==='EUR'?v:RATES&&RATES[c]?v/RATES[c]:null;
+const fromEUR=(v,c)=>c==='EUR'?v:RATES&&RATES[c]?v*RATES[c]:null;
+function spentEUR(filter){let s=0;for(const p of DATA.payments||[]){if(filter&&!filter(p))continue;const e=toEUR(p.amount,p.cur);if(e==null)return null;s+=e}return s}
+function budgetHTML(){
+  const B=DATA.budget;if(!B||!(B.daily>0))return `<button type="button" class="bset" id="bSet">Set a daily budget</button>`;
+  const today=dateOf(nowAbs()),te=spentEUR(p=>p.at.slice(0,10)===today),ae=spentEUR();
+  if(te==null||ae==null)return `<div class="bud"><span class="small">Daily budget ${esc(money(B.daily,B.cur))}. Go online once to load exchange rates.</span></div>`;
+  const tb=fromEUR(te,B.cur),ab=fromEUR(ae,B.cur);let days=1;if(MV.length){const d0=Math.floor(MV[0].t/1440),d1=Math.floor((MV[MV.length-1].arr-1)/1440);days=d1-d0+1}
+  const bar=(v,max,lab)=>{const r=v/max,cls=r>1?'over':r>.8?'near':'';return `<div class="brow"><div class="bl"><span>${lab}</span><b>${esc(money(v,B.cur))} <em>of ${esc(money(max,B.cur))}</em></b></div><div class="bt"><i class="${cls}" style="width:${Math.min(100,r*100)}%"></i></div><div class="bs ${cls}">${r>1?`${esc(money(v-max,B.cur))} over`:`${esc(money(max-v,B.cur))} left`}</div></div>`};
+  return `<div class="bud">${bar(tb,B.daily,'Today')}${bar(ab,B.daily*days,`Whole trip · ${days} days`)}<button type="button" class="bedit" id="bSet">Edit budget</button></div>`;
+}
+function budgetForm(){const B=DATA.budget||{daily:'',cur:'AED'};
+  $('#budBox').innerHTML=`<form class="bform" id="bForm"><label>Daily budget<input id="bAmt" inputmode="decimal" value="${esc(B.daily||'')}" placeholder="e.g. 1500"></label><div class="pcur" id="bCur">${['AED','EUR','CHF'].map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===(B.cur||'AED')}">${c}</button>`).join('')}</div><button class="pbtn">Save budget</button></form>`;
+  $('#bAmt').focus();
+}
+$('#budBox').addEventListener('click',e=>{if(e.target.closest('#bSet')){budgetForm();return}const c=e.target.closest('#bCur button');if(c){for(const x of $('#bCur').children)x.setAttribute('aria-pressed',x===c)}});
+$('#budBox').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat(($('#bAmt').value||'').replace(',','.')),c=$('#bCur [aria-pressed=true]').dataset.c;
+  DATA.budget=v>0?{daily:Math.round(v*100)/100,cur:c}:null;save();renderPay()});
+
+// ---------- opening hours & holidays ----------
+let ohLib=null;
+function loadOH(){if(ohLib)return ohLib;const add=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  ohLib=add('https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js').then(()=>add('https://cdn.jsdelivr.net/npm/opening_hours@3.16.0/build/opening_hours.js')).then(()=>window.opening_hours).catch(e=>{ohLib=null;throw e});return ohLib}
+const CC={AT:'at',CH:'ch',DE:'de',FR:'fr'};
+const clock=d=>ap(d.getHours()*60+d.getMinutes());
+async function checkHours(a){
+  if(a.lat==null)return;const st=stopFor(a.date,a.start),cc=(st&&CC[st.country])||null;
+  let raw=null,osm=a.osm||null;
+  try{
+    if(osm){const j=await (await fetch(`https://nominatim.openstreetmap.org/lookup?format=json&extratags=1&osm_ids=${osm}`)).json();if(j&&j[0])raw=(j[0].extratags||{}).opening_hours||null}
+    else{const q=new URLSearchParams({format:'jsonv2',limit:'1',extratags:'1',q:a.place||a.title+(a.address?', '+a.address:'')});q.set('viewbox',[a.lng-0.02,a.lat+0.015,a.lng+0.02,a.lat-0.015].join(','));q.set('bounded','1');
+      const j=await (await fetch('https://nominatim.openstreetmap.org/search?'+q)).json();if(j&&j[0]){raw=(j[0].extratags||{}).opening_hours||null;osm=j[0].osm_type[0].toUpperCase()+j[0].osm_id}}
+  }catch(e){return}
+  let OH;try{OH=await loadOH()}catch(e){return}
+  const [y,m,d]=a.date.split('-').map(Number),s0=toMin(a.start),dur=actDur(a);
+  const start=new Date(y,m-1,d,Math.floor(s0/60),s0%60),end=new Date(start.getTime()+dur*60000);
+  const nom={lat:a.lat,lon:a.lng,address:{country_code:cc||'de'}};
+  let isPH=false;try{isPH=new OH('PH',nom).getState(start)}catch(e){}
+  const eve=(m===12&&(d===24||d===31));
+  let r={s:'unknown',note:'',raw,at:new Date().toISOString()};
+  if(raw){try{const oh=new OH(raw,nom),open=oh.getState(start),nx=oh.getNextChange(start);
+      if(open){r=nx&&nx<end?{...r,s:'limited',note:`closes at ${clock(nx)}, before you finish`}:{...r,s:'open',note:'for your whole visit'}}
+      else{r=nx&&nx<end?{...r,s:'limited',note:`opens at ${clock(nx)}, after you arrive`}:{...r,s:'closed',note:isPH?'on the public holiday':'at that time'}}
+    }catch(e){r.s='unknown'}}
+  if(r.s==='unknown'||r.s==='open'){if(isPH)r={...r,s:r.s==='open'?'open':'holiday',note:r.s==='open'?'for your whole visit (its listed hours cover the holiday)':'public holiday, and this place has no listed hours. Check before going'};
+    else if(eve&&r.s==='unknown')r={...r,s:'holiday',note:(d===24?'Christmas Eve':'New Year’s Eve')+', when many places close early. No listed hours, so check before going'}}
+  a.osm=osm||undefined;a.hours=r;if(!a.osm)delete a.osm;
+}
+const HS={open:['Open','#22c55e'],limited:['Limited hours:','#f59e0b'],closed:['Closed','#ef4444'],holiday:['Check hours:','#f59e0b'],unknown:['Hours unknown','#8a93a3']};
+const hoursHTML=a=>{const h=a.hours;if(!h||(h.s==='unknown'&&!h.note))return '';const [lab,c]=HS[h.s];return `<div class="hrs" style="--h:${c}"><b>${esc(lab)}</b> ${esc(h.note)}${h.raw?`<span class="small"> · Listed hours: ${esc(h.raw)}</span>`:''}<span class="small"> · From OpenStreetMap</span></div>`};
+let hrsBusy=false;
+async function checkAllHours(force){
+  if(hrsBusy||!navigator.onLine)return;hrsBusy=true;let changed=false;
+  for(const a of DATA.activities){if(a.lat==null)continue;const fresh=a.hours&&a.hours.at&&Date.now()-Date.parse(a.hours.at)<3*864e5&&a.hours.for===a.date+a.start+actDur(a);if(fresh&&!force)continue;
+    await checkHours(a);a.hours&&(a.hours.for=a.date+a.start+actDur(a));changed=true;await new Promise(r=>setTimeout(r,1100))}
+  hrsBusy=false;if(changed){save();draw();if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)}
+}
+
 // ---------- boot ----------
 window.addEventListener('error',e=>{try{setStatus('Error: '+(e.message||e)+(e.lineno?' @'+e.lineno:''))}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
@@ -1001,6 +1121,7 @@ window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.rea
     navigator.serviceWorker.addEventListener('message',e=>{if(e.data!=='updated')return;const busy=()=>!$('#evd').hidden||!$('#ed').hidden||drag||press||dirty;
       const go=()=>{if(busy())return setTimeout(go,3000);location.reload()};go()})}
   $('#today').onclick=()=>{const n=new Date(),d=ymd(n.getFullYear(),n.getMonth()+1,n.getDate());if(n.getMonth()+1===(DATA.month||12))showDay(d);else showDay(dateOf(MV[0]?MV[0].t:dayNum(ymd(2026,12,1))*1440))};
+  setTimeout(()=>checkAllHours(false),4000);addEventListener('online',()=>checkAllHours(false));
   $('#nowBtn').onclick=openNow;$('#payBtn').onclick=openPay;fetchWx().then(()=>{if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});setInterval(()=>{if(!$('#now').hidden)renderNow()},60000);
   $('#offl').onclick=e=>saveOffline(e.currentTarget);
   if(LS.get('tripTiles'))$('#offl').textContent='Maps saved · refresh';
