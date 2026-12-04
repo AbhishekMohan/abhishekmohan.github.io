@@ -50,7 +50,7 @@ button{font:inherit;color:inherit}
 <header class="top">
   <div class="row">
     <div><h1 id="mTitle">Ashu &amp; Isha Euro Trip</h1><div class="sub" id="tTitle">December 2026</div></div>
-    <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button></div></div>
+    <div class="tb"><button class="tdy pay" id="payBtn">Add payment</button><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button></div></div>
   </div>
   <div class="legend" id="legend"></div>
 </header>
@@ -244,6 +244,17 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="nb" id="nowBody"></div>
   <div class="nf"><a class="home" id="homeBtn" target="_blank" rel="noopener">Take me home</a><a class="homeg" id="homeG" target="_blank" rel="noopener" hidden>Google Maps</a></div>
 </div>
+<div class="nowv" id="pay" hidden role="dialog" aria-label="Payments">
+  <div class="nh"><h3>Payments</h3><button class="x" id="payClose" aria-label="Close">×</button></div>
+  <div class="nb">
+    <form id="payForm" class="pform">
+      <label>What for<input id="payName" autocomplete="off" placeholder="e.g. Lunch, Lindt chocolate, tram tickets"></label>
+      <div class="pr"><label>Amount<input id="payAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></label><div class="pcur" id="payCur" role="group" aria-label="Currency"></div></div>
+      <button class="pbtn">Add payment</button><p class="arr" id="payMsg" aria-live="polite"></p>
+    </form>
+    <div id="payList"></div>
+  </div>
+</div>
 <div class="pscrim" id="hotScrim" hidden></div>
 <form class="pop" id="hot" hidden aria-labelledby="hotTitle" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 24px))">
   <h3 id="hotTitle">Hotel</h3>
@@ -272,7 +283,8 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="modes types" id="evTypes" role="group" aria-label="Type"></div>
   <div class="r2"><label>Date<input type="date" id="evDate" min="2026-11-01" max="2027-01-31"></label><label>Starts<input type="time" id="evStart" step="300"></label></div>
   <div class="r3"><label>Ends<input type="time" id="evEnd" step="300"></label><label>Takes (h)<input type="number" id="evDH" min="0" max="23" inputmode="numeric"></label><label>Min<input type="number" id="evDM" min="0" max="59" step="5" inputmode="numeric"></label></div>
-  <label>Address<input id="evAddr" placeholder="Street, town" autocomplete="street-address"></label>
+  <label>Address<input id="evAddr" placeholder="Start typing a place or address" autocomplete="off" autocorrect="off"></label>
+  <div class="sug" id="evSug"></div>
   <label>Notes<textarea id="evNotes" placeholder="Tickets, who's going, what to bring…"></textarea></label>
   <label class="ck"><input type="checkbox" id="evLow"> Low priority</label>
   <p class="arr" id="evMsg" aria-live="polite"></p>
@@ -337,6 +349,25 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 </style>
 <style>
 .tb .tdy+.tdy{margin-left:0}
+.tb{flex-wrap:wrap}.tb .tdy.pay{background:var(--accent);color:#fff}
+.nh,.nf{flex:none}
+.pform{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,var(--panel))}
+.pform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.pform input{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:48px;-webkit-appearance:none;width:100%}
+.pr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+.pcur{display:flex;border-radius:6px;overflow:hidden;background:var(--bg);border:1px solid var(--line);height:48px}
+.pcur button{border:0;background:none;padding:0 12px;font-size:15px;font-weight:600;color:var(--mute);cursor:pointer}
+.pcur button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pbtn{min-height:52px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
+.pform .arr{margin:0;font-size:14px;color:var(--mute)}.pform .arr:empty{display:none}
+.ptot{display:flex;flex-direction:column;gap:2px;margin-top:16px}.ptot b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.pcty>div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.pcty i{width:12px;height:12px;border-radius:2px}.pcty em{font-style:normal;color:var(--mute);font-size:13px}.pcty b{font-variant-numeric:tabular-nums}
+.prow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.prow .pa{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pdel{min-width:40px;height:40px;border:0;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--mute);font-size:20px;cursor:pointer}
+.pdel.arm{background:#d0342c;color:#fff;font-size:14px;font-weight:600;padding:0 10px}
+
 .hd{align-items:flex-start!important}.cc{color:color-mix(in srgb,#fff 88%,var(--ink))!important;line-height:1.1;padding-top:2px}
 :root[data-theme=light] .cc{color:color-mix(in srgb,var(--ink) 85%,transparent)!important}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .cc{color:color-mix(in srgb,var(--ink) 85%,transparent)!important}}
@@ -597,7 +628,10 @@ function save(){cacheLocal();dirty=true;LS.set('tripDirty','1');push()}
 async function push(){
   if(!KEY||syncing)return;if(!navigator.onLine){setStatus('Offline · changes saved on this phone');return}
   syncing=true;setStatus('Saving…');
-  try{const t=await rpc('save_plan',{p_key:KEY,p_data:DATA});dirty=false;LS.set('tripDirty','0');lastSync=t;LS.set('tripSynced',t);setStatus('Saved')}
+  try{try{const r=await rpc('get_plan',{p_key:KEY});if(r&&r.data){const del=new Set([...(DATA.paymentsDeleted||[]),...(r.data.paymentsDeleted||[])]),seen=new Set(),all=[];
+      for(const p of [...(DATA.payments||[]),...(r.data.payments||[])])if(!seen.has(p.id)&&!del.has(p.id)){seen.add(p.id);all.push(p)}
+      DATA.payments=all;DATA.paymentsDeleted=[...del];cacheLocal()}}catch(e){}
+    const t=await rpc('save_plan',{p_key:KEY,p_data:DATA});dirty=false;LS.set('tripDirty','0');lastSync=t;LS.set('tripSynced',t);setStatus('Saved')}
   catch(e){setStatus(navigator.onLine?'Couldn’t save, will retry':'Offline · changes saved on this phone')}
   syncing=false;
 }
@@ -688,7 +722,7 @@ function openEvent(id,date){
   $('#evName').value=a?a.title:'';evType=a&&a.type||'';drawTypes();$('#evDate').value=evDate;
   const st=a?a.start:'10:00',du=a?actDur(a):60;
   $('#evStart').value=st;$('#evDH').value=Math.floor(du/60);$('#evDM').value=du%60;$('#evEnd').value=hm(toMin(st)+du);
-  $('#evAddr').value=a?(a.address||a.place||''):'';$('#evNotes').value=a?(a.notes||''):'';$('#evLow').checked=!!(a&&a.priority==='low');
+  $('#evAddr').value=a?(a.address||a.place||''):'';$('#evAddr')._pick=null;$('#evSug').innerHTML='';$('#evNotes').value=a?(a.notes||''):'';$('#evLow').checked=!!(a&&a.priority==='low');
   $('#evDel').hidden=!a;$('#evMsg').textContent='';
   $('#evd').hidden=false;$('#evScrim').hidden=false;$('#evName').focus();
 }
@@ -707,7 +741,9 @@ $('#evd').addEventListener('submit',async e=>{e.preventDefault();
   const old=evId?DATA.activities.find(x=>x.id===evId):null;
   const a=old?{...old}:{id:'e'+Date.now().toString(36)};
   Object.assign(a,{title,date:$('#evDate').value||evDate,start,end:hm(toMin(start)+dur),notes:$('#evNotes').value.trim(),priority:$('#evLow').checked?'low':undefined,type:evType||undefined,suggested:false});
-  if(!old||(old.address||old.place||'')!==addr){
+  const pk=$('#evAddr')._pick;
+  if(pk&&pk.address===addr){a.address=addr;a.lat=pk.lat;a.lng=pk.lng;delete a.approx;if(pk.place)a.place=pk.place;else delete a.place}
+  else if(!old||(old.address||old.place||'')!==addr){
     a.address=addr;delete a.place;delete a.lat;delete a.lng;delete a.approx;
     if(addr){$('#evMsg').textContent='Finding the address…';const g=await geocode(addr,a.date,a.start);if(g){a.lat=+g.lat.toFixed(5);a.lng=+g.lng.toFixed(5);if(!g.exact)a.approx=g.town}}}
   if(a.priority===undefined)delete a.priority;if(a.type===undefined)delete a.type;
@@ -851,7 +887,7 @@ function renderNow(){
   for(const a of DATA.activities){const s=dayNum(a.date)*1440+toMin(a.start);items.push({kind:'a',s,e:s+actDur(a),a})}
   for(const m of MV)items.push({kind:'m',s:m.t,e:m.arr,m});
   items.sort((x,y)=>x.s-y.s);
-  const cur=items.filter(x=>x.s<=t&&x.e>t),next=items.filter(x=>x.s>t).slice(0,3);
+  const cur=items.filter(x=>x.s<=t&&x.e>t),next=items.filter(x=>x.s>t).slice(0,6);
   let where='';
   if(!MV.length)where='No trip set up yet';
   else if(t<MV[0].t)where=`Trip starts in ${inTxt(MV[0].t-t)}`;
@@ -873,6 +909,66 @@ function renderNow(){
 function openNow(){fetchWx().then(()=>{if(!$('#now').hidden)renderNow()});renderNow();$('#now').hidden=false;lock(true)}
 $('#nowClose').onclick=()=>{$('#now').hidden=true;lock(false)};
 
+// ---------- generic place search-as-you-type (Photon) ----------
+function attachSuggest(input,box,getBias,onPick,prefer){
+  let tm=0,req=0;
+  input.addEventListener('input',()=>{clearTimeout(tm);input._pick=null;const q=input.value.trim();tm=setTimeout(()=>run(q),300)});
+  input.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement&&box.contains(document.activeElement))return;box.innerHTML=''},250));
+  async function run(q){
+    const st=getBias();if(q.length<3||!navigator.onLine){box.innerHTML='';return}const my=++req;
+    try{const u=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`+(st&&st.lat!=null?`&lat=${st.lat}&lon=${st.lng}&zoom=12&location_bias_scale=0.6`:'');
+      const j=await (await fetch(u)).json();if(my!==req)return;
+      const km=f=>{const [x,y]=f.geometry.coordinates;return st&&st.lat!=null?kmBetween(st.lat,st.lng,y,x):0};
+      const rows=(j.features||[]).filter(f=>f.properties&&(f.properties.name||f.properties.street)).map(f=>({f,h:prefer&&prefer.has(f.properties.osm_value)?0:1,d:km(f)})).filter(r=>r.d<120).sort((a,b)=>a.h-b.h||a.d-b.d).slice(0,6);
+      box.innerHTML=rows.map((r,i)=>{const p=r.f.properties;return `<button type="button" data-i="${i}"><b>${esc(p.name||[p.street,p.housenumber].filter(Boolean).join(' '))}</b><span>${esc(fmtAddr(p)||p.osm_value||'')}${r.d?` · ${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} away`:''}</span></button>`}).join('')||'<em>No matches nearby</em>';
+      box._rows=rows}catch(e){if(my===req)box.innerHTML=''}
+  }
+  box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=box._rows[+b.dataset.i],p=r.f.properties,[x,y]=r.f.geometry.coordinates;
+    box.innerHTML='';onPick({name:p.name||'',address:fmtAddr(p),lat:+y.toFixed(5),lng:+x.toFixed(5)})});
+}
+attachSuggest($('#evAddr'),$('#evSug'),()=>stopFor($('#evDate').value||evDate,$('#evStart').value||'12:00'),p=>{
+  const full=p.name?(p.address?`${p.name}, ${p.address}`:p.name):p.address;
+  $('#evAddr').value=full;$('#evAddr')._pick={address:full,lat:p.lat,lng:p.lng,place:p.name};
+  if(!$('#evName').value.trim()&&p.name)$('#evName').value=p.name;$('#evMsg').textContent='Address filled in.'});
+
+// ---------- payments ----------
+const CURS=[['EUR','€ Euro'],['CHF','CHF Franc']];
+let payCur='EUR',RATES=null;try{RATES=JSON.parse(LS.get('tripRates')||'null')}catch(e){}
+async function fetchRates(){if(!navigator.onLine||(RATES&&Date.now()-RATES.at<12*3600e3))return;
+  try{const j=await (await fetch('https://open.er-api.com/v6/latest/EUR')).json();if(j&&j.rates){RATES={at:Date.now(),CHF:j.rates.CHF,AED:j.rates.AED};LS.set('tripRates',JSON.stringify(RATES))}}catch(e){}}
+const money=(v,c)=>c==='CHF'?`CHF ${v.toFixed(2)}`:c==='AED'?`AED ${Math.round(v).toLocaleString()}`:`€${v.toFixed(2)}`;
+function countryNow(){const t=nowAbs(),l=L.find(l=>t>=l.s&&t<l.e);if(l)return l.country;const m=MV.find(m=>t>=m.t&&t<m.arr);if(m&&DATA.stops[m.k])return DATA.stops[m.k].country;return null}
+function openPay(){
+  derive();fetchRates().then(()=>{if(!$('#pay').hidden)renderPay()});
+  const c=countryNow();payCur=c==='CH'?'CHF':'EUR';
+  $('#payName').value='';$('#payAmt').value='';$('#payMsg').textContent='';renderPay();$('#pay').hidden=false;lock(true);setTimeout(()=>$('#payName').focus(),50);
+}
+function renderPay(){
+  $('#payCur').innerHTML=CURS.map(([c,n])=>`<button type="button" data-c="${c}" aria-pressed="${c===payCur}">${n}</button>`).join('');
+  const P=(DATA.payments||[]).slice().sort((a,b)=>b.at<a.at?-1:1);
+  const tot={EUR:0,CHF:0},byC={};
+  for(const p of P){tot[p.cur]=(tot[p.cur]||0)+p.amount;const k=p.country||'?';(byC[k]=byC[k]||{EUR:0,CHF:0,n:0})[p.cur]+=p.amount;byC[k].n++}
+  const both=(o)=>[o.EUR?money(o.EUR,'EUR'):'',o.CHF?money(o.CHF,'CHF'):''].filter(Boolean).join(' + ')||'€0.00';
+  const inEur=o=>RATES&&RATES.CHF?(o.EUR||0)+(o.CHF||0)/RATES.CHF:null;
+  const e=inEur(tot);
+  $('#payList').innerHTML=`<div class="ptot"><span class="small">Total so far</span><b>${esc(both(tot))}</b>${e!=null&&tot.CHF&&tot.EUR?`<span class="small">≈ ${esc(money(e,'EUR'))}</span>`:''}${e!=null&&RATES.AED?`<span class="small">≈ ${esc(money(e*RATES.AED,'AED'))}</span>`:''}</div>
+    ${Object.keys(byC).length?`<h4>By country</h4><div class="pcty">${Object.entries(byC).map(([k,o])=>{const ci=k==='?'?{name:'Other',color:'#8a93a3'}:cInfo(k);return `<div><i style="background:${esc(ci.color)}"></i><span>${esc(ci.name)} <em>${o.n} ${o.n===1?'payment':'payments'}</em></span><b>${esc(both(o))}</b></div>`}).join('')}</div>`:''}
+    <h4>${P.length?'All payments':'No payments yet'}</h4>
+    <div class="plist">${P.map(p=>`<div class="prow"><span><b>${esc(p.name)}</b><br><span class="small">${esc(whenTxt(abs(p.at)))}${p.country?' · '+esc(cInfo(p.country).name):''}</span></span><b class="pa">${esc(money(p.amount,p.cur))}</b><button class="pdel" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">×</button></div>`).join('')}</div>`;
+}
+$('#payCur').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){payCur=b.dataset.c;renderPay()}});
+$('#payForm').addEventListener('submit',e=>{e.preventDefault();
+  const name=$('#payName').value.trim(),amount=parseFloat(($('#payAmt').value||'').replace(',','.'));
+  if(!name){$('#payMsg').textContent='What was it for?';$('#payName').focus();return}
+  if(!(amount>0)){$('#payMsg').textContent='Enter the amount.';$('#payAmt').focus();return}
+  const n=new Date(),at=`${ymd(n.getFullYear(),n.getMonth()+1,n.getDate())} ${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  DATA.payments=DATA.payments||[];DATA.payments.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,amount:Math.round(amount*100)/100,cur:payCur,at,country:countryNow()});
+  save();$('#payName').value='';$('#payAmt').value='';$('#payMsg').textContent=`Added ${money(Math.round(amount*100)/100,payCur)} · ${name}`;renderPay();$('#payName').focus()});
+$('#payList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete';b.classList.add('arm');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='×';b.classList.remove('arm')}},3000);return}
+  const id=b.dataset.del;DATA.payments=(DATA.payments||[]).filter(p=>p.id!==id);DATA.paymentsDeleted=[...(DATA.paymentsDeleted||[]),id];save();renderPay()});
+$('#payClose').onclick=()=>{$('#pay').hidden=true;lock(false)};
+
 // ---------- boot ----------
 window.addEventListener('error',e=>{try{setStatus('Error: '+(e.message||e)+(e.lineno?' @'+e.lineno:''))}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
@@ -890,7 +986,7 @@ window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.rea
     navigator.serviceWorker.addEventListener('message',e=>{if(e.data!=='updated')return;const busy=()=>!$('#evd').hidden||!$('#ed').hidden||drag||press||dirty;
       const go=()=>{if(busy())return setTimeout(go,3000);location.reload()};go()})}
   $('#today').onclick=()=>{const n=new Date(),d=ymd(n.getFullYear(),n.getMonth()+1,n.getDate());if(n.getMonth()+1===(DATA.month||12))showDay(d);else showDay(dateOf(MV[0]?MV[0].t:dayNum(ymd(2026,12,1))*1440))};
-  $('#nowBtn').onclick=openNow;fetchWx().then(()=>{if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});setInterval(()=>{if(!$('#now').hidden)renderNow()},60000);
+  $('#nowBtn').onclick=openNow;$('#payBtn').onclick=openPay;fetchWx().then(()=>{if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});setInterval(()=>{if(!$('#now').hidden)renderNow()},60000);
   $('#offl').onclick=e=>saveOffline(e.currentTarget);
   if(LS.get('tripTiles'))$('#offl').textContent='Maps saved · refresh';
 })();
