@@ -552,7 +552,7 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 </style>
 <style>
 /* bottom sheets everywhere */
-.panel,.nowv{left:0!important;right:0!important;top:auto!important;bottom:0!important;margin:0 auto;width:100%!important;max-width:640px;height:calc(100dvh - env(safe-area-inset-top) - 18px)!important;border-radius:14px 14px 0 0!important;box-shadow:0 -10px 40px #0006;padding-top:0!important;transform:translateY(105%);transition:transform .25s ease;display:flex!important;flex-direction:column}
+.panel,.nowv{left:0!important;right:0!important;top:auto!important;bottom:var(--kb,0px)!important;max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 12px);margin:0 auto;width:100%!important;max-width:640px;height:calc(100dvh - env(safe-area-inset-top) - 18px)!important;border-radius:14px 14px 0 0!important;box-shadow:0 -10px 40px #0006;padding-top:0!important;transform:translateY(105%);transition:transform .25s ease;display:flex!important;flex-direction:column}
 .panel.on,.nowv.on{transform:none}
 .nowv[hidden]{display:none!important}
 .panel:not(.on){visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
@@ -581,7 +581,7 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 #evd.sheet,#trd.sheet,#ed.sheet,#hot.sheet,.pop.sheet{left:0!important;right:0!important;top:auto!important;bottom:0!important;margin:0 auto;width:100%!important;max-width:640px;transform:translateY(var(--dy,0px))!important;transition:transform .22s ease;border-radius:14px 14px 0 0!important;max-height:calc(100dvh - env(safe-area-inset-top) - 18px)!important;overflow-y:auto;overscroll-behavior:contain;padding:0 18px calc(18px + env(safe-area-inset-bottom))!important;gap:12px;animation:sheetUp .25s ease}
 .pop.sheet>.grab{position:sticky;top:0;z-index:2;margin:0 -18px;background:var(--panel)}
 .pop.sheet[style*="--dy"]{animation:none}
-#evd.sheet,#trd.sheet,#ed.sheet,#hot.sheet{top:auto!important;bottom:0!important;transform:translateY(var(--dy,0px))!important;width:100%!important;max-width:640px!important}
+#evd.sheet,#trd.sheet,#ed.sheet,#hot.sheet{top:auto!important;bottom:var(--kb,0px)!important;max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 12px)!important;transform:translateY(var(--dy,0px))!important;width:100%!important;max-width:640px!important}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.pop.sheet{animation:none}}
 /* tighter space under the grab handle */
@@ -820,7 +820,7 @@ function openEditor(k){
   const r=bar?bar.getBoundingClientRect():{left:innerWidth/2,bottom:innerHeight/3};
   const w=pop.offsetWidth,h=pop.offsetHeight;
   let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,(r.top||y)-h-8);
-  if(innerWidth<=640){pop.style.left='';pop.style.top=''}else{pop.style.left=x+'px';pop.style.top=y+'px'}$('#edScrim').hidden=false;$('#edName').focus();
+  if(innerWidth<=640){pop.style.left='';pop.style.top=''}else{pop.style.left=x+'px';pop.style.top=y+'px'}$('#edScrim').hidden=false;
 }
 function edVals(){const at=abs(`${$('#edDate').value} ${$('#edTime').value||'00:00'}`);const minutes=(+$('#edH').value||0)*60+(+$('#edM').value||0);return {at,minutes}}
 function edCheck(){
@@ -954,7 +954,7 @@ function openEvent(id,date){
   $('#evStart').value=st;$('#evDH').value=Math.floor(du/60);$('#evDM').value=du%60;$('#evEnd').value=hm(toMin(st)+du);
   $('#evAddr').value=a?(a.address||a.place||''):'';$('#evAddr')._pick=null;$('#evSug').innerHTML='';$('#evNotes').value=a?(a.notes||''):'';$('#evLow').checked=!!(a&&a.priority==='low');
   $('#evDel').hidden=!a;$('#evMsg').textContent='';$('#evKind').hidden=!!a;
-  $('#evd').hidden=false;$('#evScrim').hidden=false;$('#evName').focus();
+  $('#evd').hidden=false;$('#evScrim').hidden=false;
 }
 function closeEvent(){$('#evd').hidden=true;$('#evScrim').hidden=true;evId=null}
 const evDur=()=>Math.max(5,(+$('#evDH').value||0)*60+(+$('#evDM').value||0));
@@ -1097,8 +1097,8 @@ async function suggestHotels(q){
 }
 $('#hotName').addEventListener('input',e=>{hotPick=null;clearTimeout(sugT);const v=e.target.value.trim();sugT=setTimeout(()=>suggestHotels(v),300)});
 $('#hotSug').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=$('#hotSug')._rows[+b.dataset.i],p=r.f.properties,[x,y]=r.f.geometry.coordinates;
-  const addr=fmtAddr(p);$('#hotName').value=p.name;$('#hotAddr').value=addr;hotPick={address:addr,lat:+y.toFixed(5),lng:+x.toFixed(5)};$('#hotSug').innerHTML='';$('#hotMsg').textContent='Address filled in. Add a phone number if you have it.';$('#hotPhone').focus()});
-function openHotel(i){hotK=i;hotPick=null;$('#hotSug').innerHTML='';const st=DATA.stops[i],h=st.hotel||{};$('#hotTitle').textContent=`Hotel in ${st.city}`;$('#hotName').value=h.name||'';$('#hotAddr').value=h.address||'';$('#hotPhone').value=h.phone||'';$('#hotMsg').textContent='';$('#hot').hidden=false;$('#hotScrim').hidden=false;$('#hotName').focus()}
+  const addr=fmtAddr(p);$('#hotName').value=p.name;$('#hotAddr').value=addr;hotPick={address:addr,lat:+y.toFixed(5),lng:+x.toFixed(5)};$('#hotSug').innerHTML='';$('#hotMsg').textContent='Address filled in. Add a phone number if you have it.'});
+function openHotel(i){hotK=i;hotPick=null;$('#hotSug').innerHTML='';const st=DATA.stops[i],h=st.hotel||{};$('#hotTitle').textContent=`Hotel in ${st.city}`;$('#hotName').value=h.name||'';$('#hotAddr').value=h.address||'';$('#hotPhone').value=h.phone||'';$('#hotMsg').textContent='';$('#hot').hidden=false;$('#hotScrim').hidden=false}
 function closeHotel(){$('#hot').hidden=true;$('#hotScrim').hidden=true;hotK=null}
 $('#hotCancel').onclick=closeHotel;$('#hotScrim').onclick=closeHotel;
 $('#hot').addEventListener('submit',async e=>{e.preventDefault();const i=hotK,st=DATA.stops[i],old=st.hotel||{};
@@ -1203,7 +1203,7 @@ $('#payForm').addEventListener('submit',e=>{setTimeout(()=>{payStrip();liveConv(
   if(!(amount>0)){$('#payMsg').textContent='Enter the amount.';$('#payAmt').focus();return}
   const n=new Date(),at=`${ymd(n.getFullYear(),n.getMonth()+1,n.getDate())} ${pad(n.getHours())}:${pad(n.getMinutes())}`;
   DATA.payments=DATA.payments||[];DATA.payments.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,amount:Math.round(amount*100)/100,cur:payCur,type:payType||'other',at,country:countryNow()});payType='';
-  save();$('#payName').value='';$('#payAmt').value='';$('#payMsg').textContent=`Added ${money(Math.round(amount*100)/100,payCur)} · ${name}`;renderPay();$('#payName').focus()});
+  save();$('#payName').value='';$('#payAmt').value='';$('#payMsg').textContent=`Added ${money(Math.round(amount*100)/100,payCur)} · ${name}`;renderPay();document.activeElement&&document.activeElement.blur()});
 $('#payList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete';b.classList.add('arm');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='×';b.classList.remove('arm')}},3000);return}
   const id=b.dataset.del;DATA.payments=(DATA.payments||[]).filter(p=>p.id!==id);DATA.paymentsDeleted=[...(DATA.paymentsDeleted||[]),id];save();renderPay()});
@@ -1294,6 +1294,11 @@ sheetDrag($('#now'),[$('#now .grab'),$('#now .nh')],()=>hideSheet($('#now')));
 sheetDrag($('#pay'),[$('#pay .grab'),$('#pay .nh')],()=>{hideSheet($('#pay'));payStrip()});
 
 for(const [f,close] of [['#evd',()=>closeEvent()],['#trd',()=>closeTravel()],['#ed',()=>closeEditor()],['#hot',()=>closeHotel()]]){const el=$(f);el.classList.add('sheet');const g=document.createElement('div');g.className='grab';g.setAttribute('aria-hidden','true');el.prepend(g);sheetDrag(el,[g],close)}
+(function(){const vv=window.visualViewport;if(!vv)return;
+  const fit=()=>{const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--kb',kb+'px');document.documentElement.style.setProperty('--vvh',vv.height+'px')};
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();
+  document.addEventListener('focusin',e=>{const f=e.target.closest('.pop.sheet,.nowv,.panel');if(f&&e.target.matches('input,textarea,select'))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300)});
+})();
 // ---------- add travel (inserts a stop into the route) ----------
 let trTo=null,trMode='train';
 function openTravel(date){
