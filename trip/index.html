@@ -50,7 +50,7 @@ button{font:inherit;color:inherit}
 <header class="top">
   <div class="row">
     <div><h1 id="mTitle">Ashu &amp; Isha Euro Trip</h1><div class="sub" id="tTitle">December 2026</div></div>
-    <div class="tb"><button class="tdy" id="today">Today</button></div></div>
+    <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button></div></div>
   </div>
   <div class="legend" id="legend"></div>
 </header>
@@ -239,6 +239,20 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div id="mvMap"></div>
   <div class="mvf"><a id="mvA" target="_blank" rel="noopener">Apple Maps</a><a id="mvG" target="_blank" rel="noopener">Google Maps</a></div>
 </div>
+<div class="nowv" id="now" hidden role="dialog" aria-label="Now">
+  <div class="nh"><h3>Now</h3><button class="x" id="nowClose" aria-label="Close">×</button></div>
+  <div class="nb" id="nowBody"></div>
+  <div class="nf"><a class="home" id="homeBtn" target="_blank" rel="noopener">Take me home</a><a class="homeg" id="homeG" target="_blank" rel="noopener" hidden>Google Maps</a></div>
+</div>
+<div class="pscrim" id="hotScrim" hidden></div>
+<form class="pop" id="hot" hidden aria-labelledby="hotTitle" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 24px))">
+  <h3 id="hotTitle">Hotel</h3>
+  <label>Name<input id="hotName" autocomplete="off" placeholder="e.g. Hotel Sacher"></label>
+  <label>Address<input id="hotAddr" autocomplete="off" placeholder="Street, town"></label>
+  <label>Phone<input id="hotPhone" type="tel" autocomplete="off" placeholder="+43 …"></label>
+  <p class="arr" id="hotMsg" aria-live="polite"></p>
+  <div class="acts"><button type="button" id="hotCancel">Cancel</button><button class="pri">Save</button></div>
+</form>
 <div class="pscrim" id="edScrim" hidden></div>
 <form class="pop" id="ed" hidden aria-labelledby="edTitle">
   <h3 id="edTitle"></h3>
@@ -319,6 +333,30 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .mvf a{border-radius:10px}
 .share{border-radius:2px}
 @media(max-width:640px){.dows,.grid{gap:2px}.day{border-radius:2px}.add{width:24px;height:24px;font-size:18px;padding:0 3px 1px 0;opacity:.75}.x{width:48px;height:48px}.panel{border-radius:12px 12px 0 0}}
+</style>
+<style>
+.tb .tdy+.tdy{margin-left:0}
+.hd{align-items:flex-start!important}.cc{color:color-mix(in srgb,#fff 88%,var(--ink))!important;line-height:1.1;padding-top:2px}
+:root[data-theme=light] .cc{color:color-mix(in srgb,var(--ink) 85%,transparent)!important}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .cc{color:color-mix(in srgb,var(--ink) 85%,transparent)!important}}
+.wx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--ink);margin:0 0 10px}.wx .dot,.wx .dim{color:var(--mute)}
+.stay{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 5%,var(--panel))}
+.stay .si{color:var(--mute)}.stay .sb{display:flex;gap:6px}.stay a.edit{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);min-height:40px;padding:0 14px;font-weight:600}
+.stay .tel{color:var(--ink)}
+.nowv{position:fixed;inset:0;z-index:950;background:var(--panel);display:flex;flex-direction:column}.nowv[hidden]{display:none}
+.nh{display:flex;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 16px 6px}.nh h3{margin:0;font-size:28px;font-weight:800}.nh .x{margin-left:auto}
+.nb{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 16px 16px}
+.nwhere{font-size:22px;font-weight:700;margin:2px 0 8px;line-height:1.2}
+.nb h4{margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--mute)}
+.ncard{border-left:4px solid var(--c,color-mix(in srgb,var(--ink) 35%,transparent));border-radius:6px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));padding:12px 12px 0;margin-bottom:10px;overflow:hidden}
+.ncard .nt{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}.ncard .nt b{color:var(--ink);font-weight:600}
+.ncard .in{margin-left:auto;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.ncard .in.live{color:#22c55e}
+.ncard .nn{font-size:18px;font-weight:700;margin:4px 0 2px}.ncard .small{margin-bottom:10px}.ncard>.nn:last-child,.ncard>.small:last-child{margin-bottom:12px}
+.ncard .dirs{margin:0 -12px}
+.nf{display:flex;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.nf a{flex:1;display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:10px;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer;text-align:center;padding:0 14px}
+.nf a[hidden]{display:none}
+.nf .home{background:var(--ink);color:var(--bg)}.nf .homeg{flex:0 0 auto;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -580,11 +618,11 @@ function showDay(date){
   $('#pWhen').textContent=parts.length?parts.join(' · '):'Not on the trip';
   const tl=bands.map(b=>`<div style="width:${(b.e-b.s)/14.4}%;background:${b.kind==='c'?esc(bandColor(b)):b.kind==='t'?'repeating-linear-gradient(135deg,#8888 0 3px,transparent 3px 7px)':'var(--off)'}"></div>`).join('');
   const moves=MV.filter(m=>dateOf(m.t)===date||dateOf(m.arr)===date);
-  $('#pTop').innerHTML=`<div class="tlg"><span class="lb">Where</span><div class="tl" aria-hidden="true">${tl}</div><span class="lb">Plans</span><div class="tle" aria-hidden="true">${acts.map(a=>{const st=toMin(a.start),d=Math.min(actDur(a),1440-st);return `<i title="${esc(a.title)}" style="left:${st/14.4}%;width:${d/14.4}%;background:${esc(tcol(a))}"></i>`}).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>`;
+  $('#pTop').innerHTML=dayInfoHTML(date)+`<div class="tlg"><span class="lb">Where</span><div class="tl" aria-hidden="true">${tl}</div><span class="lb">Plans</span><div class="tle" aria-hidden="true">${acts.map(a=>{const st=toMin(a.start),d=Math.min(actDur(a),1440-st);return `<i title="${esc(a.title)}" style="left:${st/14.4}%;width:${d/14.4}%;background:${esc(tcol(a))}"></i>`}).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>`;
   $('#pBody').innerHTML=``+
    moves.map(m=>`<div class="card mvc"><div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${esc(modeName(m.mode))}${m.name?' · '+esc(m.name):''} · ${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span>${m.fromPlace?`<br><span class="small">Departs from <b>${esc(m.fromPlace)}</b>${m.sug?' (suggested, check your ticket)':''}</span>`:'<br><span class="small">Departure point not set. Tap Edit to add it.</span>'}</span><button class="edit" data-k="${m.k}">Edit</button></div>${m.lat!=null&&dateOf(m.t)===date?`<div class="mapwrap"><div class="map sm" data-mmap="${m.k}"></div><button class="mapover" data-view="mv${m.k}" aria-label="Open map of departure point"></button></div><div class="dirs"><a href="${aLink({lat:m.lat,lng:m.lng,title:m.fromPlace})}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink({lat:m.lat,lng:m.lng})}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')+
    (acts.length?`<div class="cards">${acts.map(a=>`<div class="card" style="--c:${esc(tcol(a))}"><button class="ch" data-a="${esc(a.id)}"><b>${esc(apS(a.start))} – ${esc(ap(toMin(a.start)+actDur(a)))}</b><span class="ct">${esc(a.title)}${typeTag(a)}${a.priority==='low'?' <span class="tag">Low priority</span>':''}</span>${(a.place&&a.place!==a.title)||(!a.place&&a.address)?`<span class="small">${esc(a.place&&a.place!==a.title?a.place:a.address)}</span>`:''}</button>${a.lat!=null?`<div class="mapwrap"><div class="map sm" data-map="${esc(a.id)}"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open map of ${esc(a.title)}"></button></div><div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')}</div>`
-   :`<p class="small">Nothing planned yet.</p>`)+`<button class="addday" data-addday="${date}">+ Add</button>`;
+   :`<p class="small">Nothing planned yet.</p>`)+stayHTML(date)+`<button class="addday" data-addday="${date}">+ Add</button>`;
   openPanel();
   for(const el of $('#pBody').querySelectorAll('[data-mmap]')){const m=MV[+el.dataset.mmap];if(m&&m.lat!=null)mountMap(el,[{id:'mv'+m.k,lat:m.lat,lng:m.lng,title:m.fromPlace}],'mv'+m.k,false)}
   for(const el of $('#pBody').querySelectorAll('[data-map]')){const a=acts.find(x=>x.id===el.dataset.map);if(a)mountMap(el,[a],a.id,false)}
@@ -615,10 +653,10 @@ const evCancel=()=>{if(evHold){clearTimeout(evHold.t);evHold.el.classList.remove
 window.addEventListener('pointermove',e=>{if(evHold&&Math.hypot(e.clientX-evHold.x,e.clientY-evHold.y)>8)evCancel()});
 window.addEventListener('pointerup',evCancel);window.addEventListener('pointercancel',evCancel);
 $('#grid').addEventListener('click',e=>{const ad=e.target.closest('.add');if(ad){openEvent(null,ad.dataset.add);return}const d=e.target.closest('.day[data-d]');if(d)showDay(d.dataset.d)});
-$('#pBody').addEventListener('click',e=>{const ad=e.target.closest('[data-addday]');if(ad){openEvent(null,ad.dataset.addday);return}const v=e.target.closest('[data-view]');if(v){openViewer(v.dataset.view);return}const b=e.target.closest('.ch');if(b){showAct(b.dataset.a);return}const m=e.target.closest('.mv .edit');if(m){closePanel();openEditor(+m.dataset.k)}});
+$('#pBody').addEventListener('click',e=>{const ho=e.target.closest('[data-hotel]');if(ho){openHotel(+ho.dataset.hotel);return}const ad=e.target.closest('[data-addday]');if(ad){openEvent(null,ad.dataset.addday);return}const v=e.target.closest('[data-view]');if(v){openViewer(v.dataset.view);return}const b=e.target.closest('.ch');if(b){showAct(b.dataset.a);return}const m=e.target.closest('.mv .edit');if(m){closePanel();openEditor(+m.dataset.k)}});
 $('#pBack').onclick=()=>curDay&&showDay(curDay);
 $('#pClose').onclick=closePanel;$('#scrim').onclick=closePanel;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#evd').hidden)closeEvent();else if(!$('#ed').hidden)closeEditor();else closePanel()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#hot').hidden){closeHotel();return}if(!$('#evd').hidden)closeEvent();else if(!$('#ed').hidden)closeEditor();else closePanel()}});
 
 
 // ---------- planned events: add / edit ----------
@@ -729,6 +767,89 @@ function showKeyBox(){
       setInterval(pull,30000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
     catch(err){$('#keyMsg').textContent='No connection. Try again when you\u2019re online.'}});
 }
+// ---------- weather & daylight ----------
+const WXI={sun:'<circle cx="8" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+ cloud:'<path d="M4.5 12.5h7a3 3 0 0 0 .3-6 4 4 0 0 0-7.6 1A2.5 2.5 0 0 0 4.5 12.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+ rain:'<path d="M4.5 9.5h7a2.7 2.7 0 0 0 .3-5.4 3.6 3.6 0 0 0-6.9.9A2.3 2.3 0 0 0 4.5 9.5zM5.5 11.5l-1 2.5M8.5 11.5l-1 2.5M11.5 11.5l-1 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+ snow:'<path d="M4.5 9.5h7a2.7 2.7 0 0 0 .3-5.4 3.6 3.6 0 0 0-6.9.9A2.3 2.3 0 0 0 4.5 9.5z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5" cy="12.5" r=".9" fill="currentColor"/><circle cx="8" cy="14" r=".9" fill="currentColor"/><circle cx="11" cy="12.5" r=".9" fill="currentColor"/>',
+ fog:'<path d="M2 6h12M3 9h10M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+ storm:'<path d="M4.5 9h7a2.7 2.7 0 0 0 .3-5.4 3.6 3.6 0 0 0-6.9.9A2.3 2.3 0 0 0 4.5 9zM8.5 9.5 6.5 12.5h3l-2 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+ bed:'<path d="M1.5 3v10.5M1.5 10.5h13v3M14.5 10.5V8.5a2 2 0 0 0-2-2h-5v4M4.5 8.2a1.5 1.5 0 1 0 0-.01" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'};
+const wsvg=(k,sz=14)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 16 16" aria-hidden="true" style="flex:none;vertical-align:-2px">${WXI[k]}</svg>`;
+const wkind=c=>c==null?null:c===0||c===1?'sun':c<=3?'cloud':c<=48?'fog':(c>=71&&c<=77)||c===85||c===86?'snow':c>=95?'storm':'rain';
+const wword=c=>({0:'clear',1:'mostly clear',2:'partly cloudy',3:'overcast',45:'fog',48:'fog',51:'drizzle',53:'drizzle',55:'drizzle',61:'light rain',63:'rain',65:'heavy rain',66:'freezing rain',67:'freezing rain',71:'light snow',73:'snow',75:'heavy snow',77:'snow',80:'showers',81:'showers',82:'heavy showers',85:'snow showers',86:'snow showers',95:'thunderstorm'})[c]||'';
+function sunTimes(lat,lng,dateStr,tz){
+  const [y,m,d]=dateStr.split('-').map(Number),N=Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/864e5),r=Math.PI/180,g=2*Math.PI/365*(N-1);
+  const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  const dc=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(dc))-Math.tan(lat*r)*Math.tan(dc))/r,noon=720-4*lng-eq;
+  return [Math.round(noon-4*ha+tz*60),Math.round(noon+4*ha+tz*60)];
+}
+let WX={};try{WX=JSON.parse(LS.get('tripWx')||'{}')}catch(e){}
+async function fetchWx(){
+  if(!navigator.onLine)return;const seen={};
+  for(const st of DATA.stops){if(st.lat==null||seen[st.city])continue;seen[st.city]=1;const w=WX[st.city];if(w&&Date.now()-w.at<3*3600e3)continue;
+    try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${st.lat}&longitude=${st.lng}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=16`);const j=await r.json();
+      const days={};(j.daily.time||[]).forEach((t,i)=>days[t]={c:j.daily.weather_code[i],hi:Math.round(j.daily.temperature_2m_max[i]),lo:Math.round(j.daily.temperature_2m_min[i])});
+      WX[st.city]={at:Date.now(),days:{...(w&&w.days||{}),...days}}}catch(e){}}
+  LS.set('tripWx',JSON.stringify(WX));
+}
+// where are we on a day (city at midday, else first city of the day)
+function dayStop(date){const bs=dayBands(date).filter(b=>b.kind==='c');if(!bs.length)return null;const b=bs.find(b=>720>=b.s&&720<b.e)||bs[0];return {...DATA.stops[b.li],i:b.li}}
+function dayInfoHTML(date){
+  const st=dayStop(date);if(!st||st.lat==null)return '';const tz=st.tz??1,[sr,ss]=sunTimes(st.lat,st.lng,date,tz),w=WX[st.city]&&WX[st.city].days[date];
+  return `<div class="wx">${w?`<span>${wsvg(wkind(w.c))} ${w.lo}° / ${w.hi}° ${esc(wword(w.c))}</span><span class="dot">·</span>`:''}<span>${wsvg('sun')} ${esc(ap(sr))} – ${esc(ap(ss))}</span><span class="dim">${Math.floor((ss-sr)/60)} h ${(ss-sr)%60} m daylight${st.city?` · ${esc(st.city)}`:''}</span></div>`;
+}
+// ---------- hotels ----------
+function nightStop(date){const t=dayNum(date)*1440+1440+120;const l=L.find(l=>t>=l.s&&t<l.e);return l?{...DATA.stops[l.i],i:l.i}:null}
+function nowStopIndex(){const t=nowAbs();const l=L.find(l=>t>=l.s&&t<l.e);if(l)return l.i;const m=MV.find(m=>t>=m.t&&t<m.arr);if(m)return m.k<DATA.stops.length?m.k:null;if(MV.length&&t<MV[0].t)return 0;return null}
+const homeLinks=h=>({a:`https://maps.apple.com/?daddr=${h.lat},${h.lng}&q=${encodeURIComponent(h.name||'Hotel')}`,g:`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`});
+function stayHTML(date){
+  const st=nightStop(date);if(!st)return '';const h=st.hotel||{};
+  return `<div class="stay"><span class="si">${wsvg('bed',18)}</span><span><b>Tonight in ${esc(st.city)}</b><br><span class="small">${h.name?esc(h.name)+(h.address?' · '+esc(h.address):''):'No hotel saved yet'}</span>${h.phone?`<br><a class="small tel" href="tel:${esc(h.phone.replace(/[^+\d]/g,''))}">${esc(h.phone)}</a>`:''}</span><span class="sb">${h.lat!=null?`<a class="edit" href="${homeLinks(h).a}" target="_blank" rel="noopener">Go</a>`:''}<button class="edit" data-hotel="${st.i}">${h.name?'Edit':'Add'}</button></span></div>`;
+}
+let hotK=null;
+function openHotel(i){hotK=i;const st=DATA.stops[i],h=st.hotel||{};$('#hotTitle').textContent=`Hotel in ${st.city}`;$('#hotName').value=h.name||'';$('#hotAddr').value=h.address||'';$('#hotPhone').value=h.phone||'';$('#hotMsg').textContent='';$('#hot').hidden=false;$('#hotScrim').hidden=false;$('#hotName').focus()}
+function closeHotel(){$('#hot').hidden=true;$('#hotScrim').hidden=true;hotK=null}
+$('#hotCancel').onclick=closeHotel;$('#hotScrim').onclick=closeHotel;
+$('#hot').addEventListener('submit',async e=>{e.preventDefault();const i=hotK,st=DATA.stops[i],old=st.hotel||{};
+  const h={name:$('#hotName').value.trim(),address:$('#hotAddr').value.trim(),phone:$('#hotPhone').value.trim()};
+  if(h.address&&h.address===old.address&&old.lat!=null){h.lat=old.lat;h.lng=old.lng}
+  else if(h.address||h.name){$('#hotMsg').textContent='Finding the address…';
+    try{const q=new URLSearchParams({format:'jsonv2',limit:'1',q:h.address||`${h.name}, ${st.city}`});if(st.lat!=null)q.set('viewbox',[st.lng-0.5,st.lat+0.3,st.lng+0.5,st.lat-0.3].join(','));
+      const j=await (await fetch('https://nominatim.openstreetmap.org/search?'+q)).json();if(j&&j[0]){h.lat=+(+j[0].lat).toFixed(5);h.lng=+(+j[0].lon).toFixed(5)}}catch(err){}}
+  hist.push(JSON.stringify(DATA));st.hotel=h;closeHotel();save();draw();if(!$('#now').hidden)renderNow();else if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});
+// ---------- Now screen ----------
+function nowAbs(){const n=new Date();return dayNum(ymd(n.getFullYear(),n.getMonth()+1,n.getDate()))*1440+n.getHours()*60+n.getMinutes()}
+const inTxt=d=>{d=Math.max(0,Math.round(d));const D=Math.floor(d/1440),H=Math.floor(d%1440/60),M=d%60;return D?`${D} d ${H} h`:H?`${H} h ${M} min`:`${M} min`};
+const whenTxt=t=>{const ds=dateOf(t);return `${ds===dateOf(nowAbs())?'Today':ds===dateOf(nowAbs()+1440)?'Tomorrow':longDate(ds)} ${ap(t-dayNum(ds)*1440)}`};
+function renderNow(){
+  derive();const t=nowAbs(),items=[];
+  for(const a of DATA.activities){const s=dayNum(a.date)*1440+toMin(a.start);items.push({kind:'a',s,e:s+actDur(a),a})}
+  for(const m of MV)items.push({kind:'m',s:m.t,e:m.arr,m});
+  items.sort((x,y)=>x.s-y.s);
+  const cur=items.filter(x=>x.s<=t&&x.e>t),next=items.filter(x=>x.s>t).slice(0,3);
+  let where='';
+  if(!MV.length)where='No trip set up yet';
+  else if(t<MV[0].t)where=`Trip starts in ${inTxt(MV[0].t-t)}`;
+  else if(t>=MV[MV.length-1].arr)where='Trip finished. Welcome home!';
+  else{const l=L.find(l=>t>=l.s&&t<l.e),m=MV.find(m=>t>=m.t&&t<m.arr);where=m?`On the way to ${m.to}`:l?`In ${l.city}, ${cInfo(l.country).name}`:'Travelling'}
+  const card=x=>{if(x.kind==='m'){const m=x.m,p={lat:m.lat,lng:m.lng,title:m.fromPlace||m.from};
+      return `<div class="ncard"><div class="nt">${icon(m.mode,16)} <b>${esc(whenTxt(m.t))}</b>${x.s>t?`<span class="in">in ${esc(inTxt(x.s-t))}</span>`:'<span class="in live">now</span>'}</div><div class="nn">${esc(modeName(m.mode))} to ${esc(m.to)}${m.name?` · ${esc(m.name)}`:''}</div>${m.fromPlace?`<div class="small">From ${esc(m.fromPlace)}</div>`:''}${m.lat!=null?`<div class="dirs"><a href="${aLink(p)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(p)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`}
+    const a=x.a;return `<div class="ncard" style="--c:${esc(tcol(a))}"><div class="nt">${ticon(a.type,14)} <b>${esc(whenTxt(x.s))}</b>${x.s>t?`<span class="in">in ${esc(inTxt(x.s-t))}</span>`:'<span class="in live">now</span>'}</div><div class="nn">${esc(a.title)}</div>${a.place||a.address?`<div class="small">${esc(a.place||a.address)}</div>`:''}${a.lat!=null?`<div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`};
+  const today=dateOf(t),si=nowStopIndex(),st=si!=null?DATA.stops[si]:null,h=st&&st.hotel;
+  $('#nowBody').innerHTML=`<div class="nwhere">${esc(where)}</div>${dayInfoHTML(today)}
+    ${cur.length?`<h4>Happening now</h4>${cur.map(card).join('')}`:''}
+    <h4>Next up</h4>${next.length?next.map(card).join(''):'<p class="small">Nothing else planned.</p>'}`;
+  const hb=$('#homeBtn');
+  if(h&&h.lat!=null){hb.textContent=`Take me home · ${h.name||st.city}`;hb.onclick=null;hb.href=homeLinks(h).a;hb.removeAttribute('data-set')}
+  else if(st){hb.textContent=`Add your ${st.city} hotel for “Take me home”`;hb.removeAttribute('href');hb.onclick=e=>{e.preventDefault();openHotel(si)}}
+  else{hb.textContent='Take me home';hb.removeAttribute('href');hb.onclick=e=>e.preventDefault()}
+  $('#homeG').hidden=!(h&&h.lat!=null);if(h&&h.lat!=null)$('#homeG').href=homeLinks(h).g;
+}
+function openNow(){fetchWx().then(()=>{if(!$('#now').hidden)renderNow()});renderNow();$('#now').hidden=false;lock(true)}
+$('#nowClose').onclick=()=>{$('#now').hidden=true;lock(false)};
+
 // ---------- boot ----------
 window.addEventListener('error',e=>{try{setStatus('Error: '+(e.message||e)+(e.lineno?' @'+e.lineno:''))}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
@@ -746,6 +867,7 @@ window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.rea
     navigator.serviceWorker.addEventListener('message',e=>{if(e.data!=='updated')return;const busy=()=>!$('#evd').hidden||!$('#ed').hidden||drag||press||dirty;
       const go=()=>{if(busy())return setTimeout(go,3000);location.reload()};go()})}
   $('#today').onclick=()=>{const n=new Date(),d=ymd(n.getFullYear(),n.getMonth()+1,n.getDate());if(n.getMonth()+1===(DATA.month||12))showDay(d);else showDay(dateOf(MV[0]?MV[0].t:dayNum(ymd(2026,12,1))*1440))};
+  $('#nowBtn').onclick=openNow;fetchWx().then(()=>{if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});setInterval(()=>{if(!$('#now').hidden)renderNow()},60000);
   $('#offl').onclick=e=>saveOffline(e.currentTarget);
   if(LS.get('tripTiles'))$('#offl').textContent='Maps saved · refresh';
 })();
