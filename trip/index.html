@@ -497,7 +497,7 @@ async function pull(){
     if(!r){setStatus('This link’s key wasn’t recognised');return}
     if(r.updated_at!==lastSync){DATA=r.data;lastSync=r.updated_at;LS.set('tripSynced',lastSync);cacheLocal();draw()}
     if(status!=='Saved')setStatus('Up to date')}
-  catch(e){setStatus(navigator.onLine?'Can’t reach the server':'Offline · showing saved copy')}
+  catch(e){setStatus(`${navigator.onLine?'No connection':'Offline'} · saved copy${since()}${dirty?' (your edits will sync later)':''}`)}
 }
 
 // ---------- panel ----------
