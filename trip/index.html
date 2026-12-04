@@ -247,7 +247,8 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 <div class="pscrim" id="hotScrim" hidden></div>
 <form class="pop" id="hot" hidden aria-labelledby="hotTitle" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 24px))">
   <h3 id="hotTitle">Hotel</h3>
-  <label>Name<input id="hotName" autocomplete="off" placeholder="e.g. Hotel Sacher"></label>
+  <label>Name<input id="hotName" autocomplete="off" autocorrect="off" placeholder="Start typing, e.g. Hotel Sacher"></label>
+  <div class="sug" id="hotSug"></div>
   <label>Address<input id="hotAddr" autocomplete="off" placeholder="Street, town"></label>
   <label>Phone<input id="hotPhone" type="tel" autocomplete="off" placeholder="+43 …"></label>
   <p class="arr" id="hotMsg" aria-live="polite"></p>
@@ -339,6 +340,11 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .hd{align-items:flex-start!important}.cc{color:color-mix(in srgb,#fff 88%,var(--ink))!important;line-height:1.1;padding-top:2px}
 :root[data-theme=light] .cc{color:color-mix(in srgb,var(--ink) 85%,transparent)!important}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .cc{color:color-mix(in srgb,var(--ink) 85%,transparent)!important}}
+.sug{display:flex;flex-direction:column;margin-top:-6px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--ink) 5%,var(--panel))}.sug:empty{display:none}
+.sug button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:0;background:none;padding:10px 12px;min-height:52px;cursor:pointer;color:var(--ink)}
+.sug button+button{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.sug button:active,.sug button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.sug b{font-size:16px;font-weight:600}.sug span{font-size:13px;color:var(--mute)}.sug em{font-style:normal;font-size:13px;color:var(--mute);padding:10px 12px}
+#hot{max-height:calc(100dvh - 24px);overflow:auto}
 .wx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--ink);margin:0 0 10px}.wx .dot,.wx .dim{color:var(--mute)}
 .stay{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 5%,var(--panel))}
 .stay .si{color:var(--mute)}.stay .sb{display:flex;gap:6px}.stay a.edit{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);min-height:40px;padding:0 14px;font-weight:600}
@@ -808,13 +814,30 @@ function stayHTML(date){
   const st=nightStop(date);if(!st)return '';const h=st.hotel||{};
   return `<div class="stay"><span class="si">${wsvg('bed',18)}</span><span><b>Tonight in ${esc(st.city)}</b><br><span class="small">${h.name?esc(h.name)+(h.address?' · '+esc(h.address):''):'No hotel saved yet'}</span>${h.phone?`<br><a class="small tel" href="tel:${esc(h.phone.replace(/[^+\d]/g,''))}">${esc(h.phone)}</a>`:''}</span><span class="sb">${h.lat!=null?`<a class="edit" href="${homeLinks(h).a}" target="_blank" rel="noopener">Go</a>`:''}<button class="edit" data-hotel="${st.i}">${h.name?'Edit':'Add'}</button></span></div>`;
 }
-let hotK=null;
-function openHotel(i){hotK=i;const st=DATA.stops[i],h=st.hotel||{};$('#hotTitle').textContent=`Hotel in ${st.city}`;$('#hotName').value=h.name||'';$('#hotAddr').value=h.address||'';$('#hotPhone').value=h.phone||'';$('#hotMsg').textContent='';$('#hot').hidden=false;$('#hotScrim').hidden=false;$('#hotName').focus()}
+let hotK=null,hotPick=null,sugT=0,sugReq=0;
+const fmtAddr=p=>[[p.street,p.housenumber].filter(Boolean).join(' '),[p.postcode,p.city||p.town||p.village||p.district].filter(Boolean).join(' '),p.country].filter(Boolean).join(', ');
+async function suggestHotels(q){
+  const box=$('#hotSug'),st=DATA.stops[hotK];if(!st||q.length<3||!navigator.onLine){box.innerHTML='';return}
+  const my=++sugReq;
+  try{const u=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`+(st.lat!=null?`&lat=${st.lat}&lon=${st.lng}&zoom=12&location_bias_scale=0.6`:'');
+    const j=await (await fetch(u)).json();if(my!==sugReq)return;
+    const stay=new Set(['hotel','hostel','guest_house','apartment','motel','chalet','resort']);
+    const km=(f)=>{const [x,y]=f.geometry.coordinates;return st.lat!=null?kmBetween(st.lat,st.lng,y,x):0};
+    const rows=(j.features||[]).filter(f=>f.properties&&f.properties.name).map(f=>({f,h:stay.has(f.properties.osm_value)?0:1,d:km(f)})).filter(r=>r.d<80).sort((a,b)=>a.h-b.h||a.d-b.d).slice(0,6);
+    box.innerHTML=rows.map((r,i)=>{const p=r.f.properties;return `<button type="button" data-i="${i}"><b>${esc(p.name)}</b><span>${esc(fmtAddr(p)||p.osm_value||'')}${r.d?` · ${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} from centre`:''}</span></button>`}).join('')||'<em>No matches nearby</em>';
+    box._rows=rows;
+  }catch(e){if(my===sugReq)box.innerHTML=''}
+}
+$('#hotName').addEventListener('input',e=>{hotPick=null;clearTimeout(sugT);const v=e.target.value.trim();sugT=setTimeout(()=>suggestHotels(v),300)});
+$('#hotSug').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=$('#hotSug')._rows[+b.dataset.i],p=r.f.properties,[x,y]=r.f.geometry.coordinates;
+  const addr=fmtAddr(p);$('#hotName').value=p.name;$('#hotAddr').value=addr;hotPick={address:addr,lat:+y.toFixed(5),lng:+x.toFixed(5)};$('#hotSug').innerHTML='';$('#hotMsg').textContent='Address filled in. Add a phone number if you have it.';$('#hotPhone').focus()});
+function openHotel(i){hotK=i;hotPick=null;$('#hotSug').innerHTML='';const st=DATA.stops[i],h=st.hotel||{};$('#hotTitle').textContent=`Hotel in ${st.city}`;$('#hotName').value=h.name||'';$('#hotAddr').value=h.address||'';$('#hotPhone').value=h.phone||'';$('#hotMsg').textContent='';$('#hot').hidden=false;$('#hotScrim').hidden=false;$('#hotName').focus()}
 function closeHotel(){$('#hot').hidden=true;$('#hotScrim').hidden=true;hotK=null}
 $('#hotCancel').onclick=closeHotel;$('#hotScrim').onclick=closeHotel;
 $('#hot').addEventListener('submit',async e=>{e.preventDefault();const i=hotK,st=DATA.stops[i],old=st.hotel||{};
   const h={name:$('#hotName').value.trim(),address:$('#hotAddr').value.trim(),phone:$('#hotPhone').value.trim()};
-  if(h.address&&h.address===old.address&&old.lat!=null){h.lat=old.lat;h.lng=old.lng}
+  if(hotPick&&h.address===hotPick.address){h.lat=hotPick.lat;h.lng=hotPick.lng}
+  else if(h.address&&h.address===old.address&&old.lat!=null){h.lat=old.lat;h.lng=old.lng}
   else if(h.address||h.name){$('#hotMsg').textContent='Finding the address…';
     try{const q=new URLSearchParams({format:'jsonv2',limit:'1',q:h.address||`${h.name}, ${st.city}`});if(st.lat!=null)q.set('viewbox',[st.lng-0.5,st.lat+0.3,st.lng+0.5,st.lat-0.3].join(','));
       const j=await (await fetch('https://nominatim.openstreetmap.org/search?'+q)).json();if(j&&j[0]){h.lat=+(+j[0].lat).toFixed(5);h.lng=+(+j[0].lon).toFixed(5)}}catch(err){}}
