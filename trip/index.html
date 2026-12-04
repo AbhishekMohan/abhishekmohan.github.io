@@ -352,7 +352,7 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 :focus-visible{outline-color:color-mix(in srgb,var(--ink) 55%,transparent)!important}
 .acts .pri{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
 .keybox{border-color:color-mix(in srgb,var(--ink) 25%,transparent)!important}.keybox button{background:var(--ink)!important;color:var(--bg)!important}.keybox em{color:var(--mute)!important}
-.top .row>.tb{flex:1 1 100%}.tb{flex-wrap:wrap}.tb .tdy.pay{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:#14532d;color:#e9f7ee;box-shadow:inset 0 0 0 1px #2f7a4f}
+.top .row>.tb{flex:1 1 100%}.tb{flex-wrap:wrap}.tb .tdy.pay{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:#635bff;color:#fff;box-shadow:none}
 .nh,.nf{flex:none}
 .pform{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,var(--panel))}
 .pform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
@@ -364,6 +364,9 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .pbtn{min-height:52px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;cursor:pointer}
 .pform .arr{margin:0;font-size:14px;color:var(--mute)}.pform .arr:empty{display:none}
 .ptot{display:flex;flex-direction:column;gap:2px;margin-top:16px}.ptot b{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.ptot .aed{font-size:24px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.pday{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:14px;font-weight:700}
+.pday span{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
 .pcty>div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
 .pcty i{width:12px;height:12px;border-radius:2px}.pcty em{font-style:normal;color:var(--mute);font-size:13px}.pcty b{font-variant-numeric:tabular-nums}
 .prow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -954,10 +957,10 @@ function renderPay(){
   const both=(o)=>[o.EUR?money(o.EUR,'EUR'):'',o.CHF?money(o.CHF,'CHF'):''].filter(Boolean).join(' + ')||'€0.00';
   const inEur=o=>RATES&&RATES.CHF?(o.EUR||0)+(o.CHF||0)/RATES.CHF:null;
   const e=inEur(tot);
-  $('#payList').innerHTML=`<div class="ptot"><span class="small">Total so far</span><b>${esc(both(tot))}</b>${e!=null&&tot.CHF&&tot.EUR?`<span class="small">≈ ${esc(money(e,'EUR'))}</span>`:''}${e!=null&&RATES.AED?`<span class="small">≈ ${esc(money(e*RATES.AED,'AED'))}</span>`:''}</div>
+  $('#payList').innerHTML=`<div class="ptot"><span class="small">Total so far</span><b>${esc(both(tot))}</b>${e!=null&&RATES.AED?`<span class="aed">≈ ${esc(money(e*RATES.AED,'AED'))}</span>`:''}${e!=null&&tot.CHF&&tot.EUR?`<span class="small">≈ ${esc(money(e,'EUR'))} in euros</span>`:''}</div>
     ${Object.keys(byC).length?`<h4>By country</h4><div class="pcty">${Object.entries(byC).map(([k,o])=>{const ci=k==='?'?{name:'Other',color:'#8a93a3'}:cInfo(k);return `<div><i style="background:${esc(ci.color)}"></i><span>${esc(ci.name)} <em>${o.n} ${o.n===1?'payment':'payments'}</em></span><b>${esc(both(o))}</b></div>`}).join('')}</div>`:''}
     <h4>${P.length?'All payments':'No payments yet'}</h4>
-    <div class="plist">${P.map(p=>`<div class="prow"><span><b>${esc(p.name)}</b><br><span class="small">${esc(whenTxt(abs(p.at)))}${p.country?' · '+esc(cInfo(p.country).name):''}</span></span><b class="pa">${esc(money(p.amount,p.cur))}</b><button class="pdel" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">×</button></div>`).join('')}</div>`;
+    <div class="plist">${(()=>{const g={};for(const p of P)(g[p.at.slice(0,10)]=g[p.at.slice(0,10)]||[]).push(p);return Object.keys(g).sort().reverse().map(d=>{const t2={EUR:0,CHF:0};g[d].forEach(p=>t2[p.cur]+=p.amount);return `<div class="pday">${esc(longDate(d))}<span>${esc(both(t2))}</span></div>`+g[d].map(p=>`<div class="prow"><span><b>${esc(p.name)}</b><br><span class="small">${esc(ap(toMin(p.at.slice(11))))}${p.country?' · '+esc(cInfo(p.country).name):''}</span></span><b class="pa">${esc(money(p.amount,p.cur))}</b><button class="pdel" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">×</button></div>`).join('')}).join('')})()}</div>`;
 }
 $('#payCur').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){payCur=b.dataset.c;renderPay()}});
 $('#payForm').addEventListener('submit',e=>{e.preventDefault();
