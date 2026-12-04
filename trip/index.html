@@ -50,7 +50,7 @@ button{font:inherit;color:inherit}
 <header class="top">
   <div class="row">
     <div><h1 id="mTitle">Ashu &amp; Isha Euro Trip</h1><div class="sub" id="tTitle">December 2026</div></div>
-    <div class="tb"><button class="tdy pay" id="payBtn">Add payment</button><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button></div></div>
+    <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy pay" id="payBtn"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.5h13" stroke="currentColor" stroke-width="2"/><path d="M4 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Payments</button></div></div>
   </div>
   <div class="legend" id="legend"></div>
 </header>
@@ -316,8 +316,8 @@ h1,h2,h3,.ph h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","H
 .ptop{flex:none;padding:0 16px 10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.ptop:empty{display:none}
 .psc .pb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:12px}
 .psc .pb>*{flex-shrink:0}
-.tlg{display:grid;grid-template-columns:52px 1fr;column-gap:8px;align-items:center;row-gap:2px}
-.tlg .lb{font-size:12px;font-weight:600;color:var(--mute);text-align:right}
+.tlg{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;row-gap:2px}
+.tlg .lb{font-size:12px;font-weight:600;color:var(--mute);text-align:left}
 .tlg .tle{margin-top:0}.tlg .tl{height:14px}
 .tlg .ax{grid-column:2;display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .addday{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,var(--panel));color:var(--ink);font-weight:600;font-size:17px;cursor:pointer}
@@ -349,7 +349,10 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 </style>
 <style>
 .tb .tdy+.tdy{margin-left:0}
-.tb{flex-wrap:wrap}.tb .tdy.pay{background:var(--accent);color:#fff}
+:focus-visible{outline-color:color-mix(in srgb,var(--ink) 55%,transparent)!important}
+.acts .pri{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+.keybox{border-color:color-mix(in srgb,var(--ink) 25%,transparent)!important}.keybox button{background:var(--ink)!important;color:var(--bg)!important}.keybox em{color:var(--mute)!important}
+.top .row>.tb{flex:1 1 100%}.tb{flex-wrap:wrap}.tb .tdy.pay{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:#14532d;color:#e9f7ee;box-shadow:inset 0 0 0 1px #2f7a4f}
 .nh,.nf{flex:none}
 .pform{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,var(--panel))}
 .pform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
@@ -631,7 +634,7 @@ async function push(){
   try{try{const r=await rpc('get_plan',{p_key:KEY});if(r&&r.data){const del=new Set([...(DATA.paymentsDeleted||[]),...(r.data.paymentsDeleted||[])]),seen=new Set(),all=[];
       for(const p of [...(DATA.payments||[]),...(r.data.payments||[])])if(!seen.has(p.id)&&!del.has(p.id)){seen.add(p.id);all.push(p)}
       DATA.payments=all;DATA.paymentsDeleted=[...del];cacheLocal()}}catch(e){}
-    const t=await rpc('save_plan',{p_key:KEY,p_data:DATA});dirty=false;LS.set('tripDirty','0');lastSync=t;LS.set('tripSynced',t);setStatus('Saved')}
+    const t=await rpc('save_plan',{p_key:KEY,p_data:DATA});dirty=false;LS.set('tripDirty','0');lastSync=t;LS.set('tripSynced',t);setStatus('Saved');setTimeout(()=>{if(status==='Saved')setStatus('')},2500)}
   catch(e){setStatus(navigator.onLine?'Couldn’t save, will retry':'Offline · changes saved on this phone')}
   syncing=false;
 }
@@ -641,14 +644,14 @@ async function pull(){
   try{const r=await rpc('get_plan',{p_key:KEY});
     if(!r||!r.data){setStatus('Your private link’s key wasn’t recognised. Open the exact link again.');return}
     if(r.updated_at!==lastSync){DATA=r.data;lastSync=r.updated_at;LS.set('tripSynced',lastSync);cacheLocal();draw()}
-    if(status!=='Saved')setStatus(`Up to date · ${DATA.stops.length} stops, ${DATA.activities.length} events`)}
+    if(status!=='Saved')setStatus('')}
   catch(e){setStatus(`${navigator.onLine?'No connection':'Offline'} · saved copy${since()}${dirty?' (your edits will sync later)':''}`)}
 }
 
 // ---------- panel ----------
 let curDay=null;
 let lockY=0;function lock(on){const b=document.body;if(on&&!b.classList.contains('locked')){lockY=scrollY;b.style.top=-lockY+'px';b.classList.add('locked')}else if(!on&&b.classList.contains('locked')){b.classList.remove('locked');b.style.top='';scrollTo(0,lockY)}}
-function openPanel(){lock(true);$('#pBody').scrollTop=0;$('#panel').classList.add('on');$('#scrim').classList.add('on');$('#panel').setAttribute('aria-hidden','false');$('#pClose').focus()}
+function openPanel(){lock(true);$('#pBody').scrollTop=0;$('#panel').classList.add('on');$('#scrim').classList.add('on');$('#panel').setAttribute('aria-hidden','false')}
 function closePanel(){dropMaps();lock(false);$('#panel').classList.remove('on');$('#scrim').classList.remove('on');$('#panel').setAttribute('aria-hidden','true')}
 function showDay(date){
   dropMaps();curDay=date;$('#pBack').hidden=true;
@@ -805,7 +808,7 @@ function showKeyBox(){
     if(!m){$('#keyMsg').textContent='That doesn\u2019t look like the trip link.';return}
     $('#keyMsg').textContent='Checking…';
     try{const r=await rpc('get_plan',{p_key:m[1]});if(!r||!r.data){$('#keyMsg').textContent='That key wasn\u2019t recognised.';return}
-      KEY=m[1];LS.set('tripKey',KEY);DATA=r.data;lastSync=r.updated_at;LS.set('tripSynced',lastSync);cacheLocal();box.remove();draw();setStatus(`Up to date · ${DATA.stops.length} stops, ${DATA.activities.length} events`);
+      KEY=m[1];LS.set('tripKey',KEY);DATA=r.data;lastSync=r.updated_at;LS.set('tripSynced',lastSync);cacheLocal();box.remove();draw();setStatus('');
       setInterval(pull,30000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
     catch(err){$('#keyMsg').textContent='No connection. Try again when you\u2019re online.'}});
 }
