@@ -52,7 +52,7 @@ button{font:inherit;color:inherit}
   <div class="wxnow" id="wxNow"></div>
   <div class="trip" id="tripBar"></div>
   <div class="route" id="route" hidden></div>
-  <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy near" id="nearBtn">Something to do</button></div>
+  <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy near" id="nearBtn"><span aria-hidden="true">🪄</span> Discover</button></div>
 </header>
 <h2 class="sect">Expenditure</h2>
 <div class="paybox"><div id="pstrip"></div><button class="tdy pay" id="payBtn"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.5h13" stroke="currentColor" stroke-width="2"/><path d="M4 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Payments</span></button></div>
@@ -255,9 +255,9 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="nf"><a class="home" id="homeBtn" target="_blank" rel="noopener">Take me home</a><a class="homeg" id="homeG" target="_blank" rel="noopener" hidden>Google Maps</a></div>
 </div>
 <div class="shscrim" id="shScrim" hidden></div>
-<div class="nowv" id="near" hidden role="dialog" aria-label="Something to do">
+<div class="nowv" id="near" hidden role="dialog" aria-label="Discover">
   <div class="grab" aria-hidden="true"></div>
-  <div class="nh"><div><h3>Something to do</h3><p class="nsub" id="nearSub"></p></div><button class="x" id="nearClose" aria-label="Close">×</button></div>
+  <div class="nh"><div><h3>Discover</h3><p class="nsub" id="nearSub"></p></div><button class="x" id="nearClose" aria-label="Close">×</button></div>
   <div class="nchips" id="nearChips"></div>
   <div class="nb" id="nearBody"></div>
 </div>
@@ -622,6 +622,14 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .nchips{flex:none;display:flex;gap:6px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none}.nchips::-webkit-scrollbar{display:none}
 .nchips button{flex:none;border:0;border-radius:var(--r-s);background:var(--fill);color:var(--ink);font:inherit;font-size:14px;font-weight:600;min-height:36px;padding:0 12px;cursor:pointer}
 .nchips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ncard.rich{padding-top:12px}
+.nph{margin:-12px -12px 10px;height:150px;background:var(--fill2);overflow:hidden}.nph[hidden]{display:none}
+.nph img{width:100%;height:100%;object-fit:cover;display:block}
+.ndesc{margin:-2px 0 4px;color:var(--ink)!important;opacity:.85}.ndesc[hidden]{display:none}
+.ncard .small{margin-bottom:4px}
+.nmeta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.nmeta a,.nmeta span{font-size:13px;font-weight:600;border-radius:var(--r-s);background:var(--fill2);color:var(--ink);padding:6px 10px;text-decoration:none}
+.nmeta span{font-weight:500;color:var(--mute);background:var(--fill)}
 .op.y{color:#22c55e;font-weight:600}.op.s{color:#f59e0b;font-weight:600}.op.n{color:#ef4444;font-weight:600}.op.u{color:var(--mute)}
 .dirs.three{grid-template-columns:1fr 1fr 1fr}.dirs.three button{border:0;border-left:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:600;font-size:15px;min-height:46px;cursor:pointer}
 .chart{position:relative;display:flex;align-items:flex-end;gap:4px;height:150px;padding-bottom:16px}
@@ -1447,14 +1455,15 @@ async function openNear(){
   const toRes=(j)=>(j.elements||[]).map(e=>{const t=e.tags||{},lat=e.lat??(e.center&&e.center.lat),lng=e.lon??(e.center&&e.center.lon);if(lat==null)return null;
     let cat=null;for(const [id,,k,v] of NEAR)if(k!=='x'&&t[k]&&new RegExp(`^(${v})$`).test(t[k])){cat=id;break}
     if(/Weihnacht|Christkind|Marché de Noël|Christmas market/i.test(t.name||''))cat='xmas';if(!cat)return null;
-    return {id:e.type[0]+e.id,name:t.name,cat,lat,lng,d:kmBetween(pos.lat,pos.lng,lat,lng),open:null,until:null,hours:t.opening_hours||'',cuisine:t.cuisine||'',addr:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ')}}).filter(Boolean);
+    return {id:e.type[0]+e.id,name:t.name,cat,lat,lng,d:kmBetween(pos.lat,pos.lng,lat,lng),open:null,until:null,hours:t.opening_hours||'',cuisine:t.cuisine||'',addr:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),img:/^https:\/\//.test(t.image||'')?t.image:'',commons:(t.wikimedia_commons||'').startsWith('File:')?t.wikimedia_commons.slice(5):'',wd:/^Q\d+$/.test(t.wikidata||'')?t.wikidata:'',wp:t.wikipedia||'',web:t.website||t['contact:website']||'',phone:t.phone||t['contact:phone']||'',desc:t.description||'',outdoor:t.outdoor_seating==='yes',wheel:t.wheelchair==='yes'}}).filter(Boolean);
   let found=[],failed=0;
   for(const R of [1200,3000,5000,10000]){
     msg(`Searching within ${R<1000?R+' m':R/1000+' km'}…`);
     const j=await query(build(R),R);if(!j){failed++;break}
     found=toRes(j);
     try{OH=OH||await loadOH()}catch(e){}
-    if(OH)for(const r of found){if(!r.hours)continue;try{const o=new OH(r.hours,{lat:r.lat,lon:r.lng,address:{country_code:cc}}),now=new Date();r.open=o.getState(now);r.until=o.getNextChange(now)||null}catch(x){}}
+    if(OH)for(const r of found){if(!r.hours)continue;try{const o=new OH(r.hours,{lat:r.lat,lon:r.lng,address:{country_code:cc}}),now=new Date();r.open=o.getState(now);r.until=o.getNextChange(now)||null;
+      const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),d1=new Date(d0.getTime()+864e5);r.today=o.getOpenIntervals(d0,d1).map(([a,b])=>`${ap(a.getHours()*60+a.getMinutes())}–${b.getTime()>=d1.getTime()?'midnight':ap(b.getHours()*60+b.getMinutes())}`).join(', ')}catch(x){}}
     const openish=found.filter(r=>r.open!==false||(r.until&&(r.until-new Date())<75*60000)).length;
     if(openish>=8||found.length>=40)break;
   }
@@ -1469,15 +1478,38 @@ async function openNear(){
   nearRes.sort((a,b)=>(b.open===true)-(a.open===true)||(a.open===false)-(b.open===false)||order.indexOf(a.cat)-order.indexOf(b.cat)||a.d-b.d);
   nearCat='all';renderNear();
 }
+const thumb=f=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f.replace(/ /g,'_'))}?width=640`;
+function photoOf(r){return r.img||(r.commons?thumb(r.commons):'')||r.wdImg||''}
+const WDC={};
+async function enrichNear(list){
+  const need=list.filter(r=>r.wd&&!(r.wd in WDC)).map(r=>r.wd).slice(0,50);
+  if(need.length&&navigator.onLine){try{const j=await (await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${need.join('|')}&props=claims|descriptions|sitelinks&languages=en&sitefilter=enwiki&format=json&origin=*`)).json();
+      for(const id of need){const e=j.entities&&j.entities[id];const f=e&&e.claims&&e.claims.P18&&e.claims.P18[0].mainsnak.datavalue&&e.claims.P18[0].mainsnak.datavalue.value;
+        WDC[id]={img:f?thumb(f):'',desc:e&&e.descriptions&&e.descriptions.en?e.descriptions.en.value:'',wp:e&&e.sitelinks&&e.sitelinks.enwiki?e.sitelinks.enwiki.title:''}}}catch(x){}}
+  const wpNeed=list.filter(r=>{const w=r.wd&&WDC[r.wd];return !photoOf(r)&&!(w&&w.img)&&((w&&w.wp)||/^en:/.test(r.wp))}).slice(0,8);
+  await Promise.all(wpNeed.map(async r=>{const t=(r.wd&&WDC[r.wd]&&WDC[r.wd].wp)||r.wp.slice(3);try{const j=await (await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g,'_'))}`)).json();r.wpImg=j.thumbnail&&j.thumbnail.source||'';r.wpAbout=j.description||''}catch(x){}}));
+  for(const r of list){const w=r.wd&&WDC[r.wd];if(w){if(w.img&&!r.wdImg)r.wdImg=w.img;if(w.desc&&!r.about)r.about=w.desc.charAt(0).toUpperCase()+w.desc.slice(1)}
+    if(r.wpImg&&!r.wdImg)r.wdImg=r.wpImg;if(r.wpAbout&&!r.about)r.about=r.wpAbout.charAt(0).toUpperCase()+r.wpAbout.slice(1);
+    const card=document.querySelector(`.ncard[data-rid="${r.id}"]`);if(!card)continue;
+    const ph=photoOf(r),box=card.querySelector('.nph');if(ph&&box&&!box.querySelector('img')){box.innerHTML=`<img src="${esc(ph)}" alt="" loading="lazy">`;box.querySelector('img').onerror=()=>{box.hidden=true};box.hidden=false}
+    const d=card.querySelector('.ndesc');if(d&&(r.about||r.desc)){d.textContent=r.about||r.desc;d.hidden=false}}
+}
 function renderNear(){
   const order=nearOrder(new Date().getHours()+new Date().getMinutes()/60),have=new Set(nearRes.map(r=>r.cat));
   $('#nearChips').innerHTML=[['all','Best now'],...order.filter(c=>have.has(c)).map(c=>[c,NEAR.find(x=>x[0]===c)[1]])].map(([id,n])=>`<button data-nc="${id}" aria-pressed="${id===nearCat}">${esc(n)}</button>`).join('');
   const soon=r=>r.open===false&&r.until&&(r.until-new Date())<75*60000;let nothingOpen=false;if(nearCat==='all'&&!nearRes.some(r=>r.open!==false||soon(r)))nothingOpen=true;const list=nothingOpen?nearRes.filter(r=>r.until).sort((a,b)=>a.until-b.until).slice(0,20):(nearCat==='all'?nearRes.filter(r=>r.open!==false||soon(r)).sort((a,b)=>(b.open===true)-(a.open===true)||(soon(a)?0:1)-(soon(b)?0:1)).slice(0,25):nearRes.filter(r=>r.cat===nearCat).slice(0,40));
   $('#nearBody').innerHTML=(nothingOpen?'<p class="small nhint">Nothing nearby is open right now. These open soonest:</p>':'')+(list.length?list.map(r=>{const walk=Math.max(1,Math.round(r.d*1000/80));const p={lat:r.lat,lng:r.lng,title:r.name};
     const st=r.open===true?`<span class="op y">Open${r.until?` until ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:r.open===false&&r.until&&(r.until-new Date())<75*60000?`<span class="op s">Opens at ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}</span>`:r.open===false?`<span class="op n">Closed${r.until?` · opens ${esc(r.until.toDateString()===new Date().toDateString()?'':r.until.toLocaleDateString([], {weekday:'short'})+' ')}${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:'<span class="op u">Hours unknown</span>';
-    return `<div class="ncard"><div class="nt"><b>${esc(NEAR.find(x=>x[0]===r.cat)[1])}</b><span class="in">${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} · ${walk} min walk</span></div><div class="nn">${esc(r.name)}</div><div class="small">${st}${r.cuisine?' · '+esc(r.cuisine.replace(/_/g,' ').replace(/;/g,', ')):''}${r.addr?' · '+esc(r.addr):''}</div>
+    const ph=photoOf(r),web=/^https?:\/\//.test(r.web)?r.web:(r.web?'https://'+r.web:'');
+    return `<div class="ncard rich" data-rid="${esc(r.id)}"><div class="nph"${ph?'':' hidden'}>${ph?`<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.parentNode.hidden=true">`:''}</div>
+      <div class="nt"><b>${esc(NEAR.find(x=>x[0]===r.cat)[1])}</b><span class="in">${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} · ${walk} min walk</span></div><div class="nn">${esc(r.name)}</div>
+      <div class="ndesc small"${r.about||r.desc?'':' hidden'}>${esc(r.about||r.desc)}</div>
+      <div class="small">${st}${r.today?` · Today ${esc(r.today)}`:''}</div>
+      ${r.cuisine||r.addr?`<div class="small">${r.cuisine?esc(r.cuisine.replace(/_/g,' ').replace(/;/g,', ').replace(/^./,c=>c.toUpperCase())):''}${r.cuisine&&r.addr?' · ':''}${r.addr?esc(r.addr):''}</div>`:''}
+      ${web||r.phone||r.outdoor||r.wheel?`<div class="nmeta">${web?`<a href="${esc(web)}" target="_blank" rel="noopener">Website</a>`:''}${r.phone?`<a href="tel:${esc(r.phone.replace(/[^+\d]/g,''))}">Call</a>`:''}${r.outdoor?'<span>Outdoor seating</span>':''}${r.wheel?'<span>Step-free</span>':''}</div>`:''}
       <div class="dirs three"><a href="${aLink(p)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(p)}" target="_blank" rel="noopener">Google Maps</a><button data-plan="${esc(r.id)}">Add to plan</button></div></div>`}).join('')
     :'<p class="small">Nothing found close by. Try another category.</p>');
+  enrichNear(list);
 }
 $('#nearChips').addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(b){nearCat=b.dataset.nc;renderNear()}});
 $('#nearBody').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;const r=nearRes.find(x=>x.id===b.dataset.plan);if(!r)return;
