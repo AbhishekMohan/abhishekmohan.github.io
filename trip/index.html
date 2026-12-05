@@ -523,7 +523,7 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .acts .pri,.pbtn,.keybox button{background:var(--ink)!important;color:var(--bg)!important;border-radius:var(--r-s)!important}
 .acts .del{background:transparent!important;color:#e5484d!important}
 .note button[disabled]{opacity:.4}
-.x{border-radius:50%!important;background:var(--fill2)!important}
+.x{border-radius:50%!important;background:var(--fill2)!important;display:grid!important;place-items:center;padding:0!important;line-height:0!important}.x svg{display:block}
 .addday{min-height:48px;font-size:16px}
 .edit{min-height:40px}
 /* choice chips (mode, type, payment type, currency, tabs): same look everywhere */
@@ -719,7 +719,11 @@ function dayBands(date){
   return out;
 }
 const bandCode=b=>b.kind==='c'?L[b.li].country:null;
-const bandColor=b=>b.kind==='c'?cInfo(bandCode(b)).color:null;
+const mixHex=(h,to,p)=>{const a=h.replace('#',''),b=to.replace('#',''),c=i=>Math.round(parseInt(a.substr(i,2),16)*(1-p)+parseInt(b.substr(i,2),16)*p).toString(16).padStart(2,'0');return '#'+c(0)+c(2)+c(4)};
+const SHADES=[0,.16,-.14,.28,-.24,.38];
+function stopColor(i){const st=DATA.stops[i];if(!st)return '#8a93a3';const base=cInfo(st.country).color;const cities=[];for(const x of DATA.stops)if(x.country===st.country&&!cities.includes(x.city))cities.push(x.city);
+  const k=cities.indexOf(st.city),v=SHADES[k%SHADES.length];return v===0?base:v>0?mixHex(base,'#ffffff',v):mixHex(base,'#000000',-v)}
+const bandColor=b=>b.kind==='c'?stopColor(b.li):null;
 function colorAt(date,min){const b=dayBands(date).find(b=>min>=b.s&&min<b.e);return b&&b.kind==='c'?bandColor(b):'#8a909a'}
 function placeAt(date,min){const b=dayBands(date).find(b=>min>=b.s&&min<b.e);return b&&b.kind==='c'?`${legName(b.li)}, ${cInfo(bandCode(b)).name}`:(b&&b.kind==='t'?'Travelling':'—')}
 
@@ -738,7 +742,7 @@ function header(){
   else if(t>=last)st='<b>Trip complete</b>';
   else{const l=L.find(l=>t>=l.s&&t<l.e),m=MV.find(m=>t>=m.t&&t<m.arr);st=`<b>Day ${Math.floor(t/1440)-d0+1} of ${days} · ${esc(m?`On the way to ${m.to}`:l?l.city:'Travelling')}</b>`}
   const segs=[];let cur=first;
-  for(const m of MV){if(m.t>cur&&L[m.k-1])segs.push(`<i style="width:${(m.t-cur)/span*100}%;background:${esc(cInfo(L[m.k-1].country).color)}"></i>`);segs.push(`<i class="tv" style="width:${Math.max(0,Math.min(m.arr,last)-m.t)/span*100}%"></i>`);cur=m.arr}
+  for(const m of MV){if(m.t>cur&&L[m.k-1])segs.push(`<i style="width:${(m.t-cur)/span*100}%;background:${esc(stopColor(m.k-1))}"></i>`);segs.push(`<i class="tv" style="width:${Math.max(0,Math.min(m.arr,last)-m.t)/span*100}%"></i>`);cur=m.arr}
   const countries=new Set(L.map(l=>l.country)).size;
   $('#tripBar').innerHTML=`<div class="tst">${st}<span>${esc(shortD(dateOf(first)))} – ${esc(shortD(dateOf(last)))}</span></div><div class="tbar">${segs.join('')}${t>first&&t<last?`<span class="tnow" style="left:${(t-first)/span*100}%"></span>`:''}</div><div class="tstat">${days} days · ${nights} nights · ${countries} countries · ${L.length} stops</div>`;
   const li=-1;if(0)$('#route').innerHTML=L.map((l,i)=>{let n=0;for(let d=Math.floor(l.s/1440);d<=Math.floor(l.e/1440);d++){const x=(d+1)*1440+120;if(x>=l.s&&x<l.e)n++}
@@ -1418,12 +1422,12 @@ function drawRoute(){
   LF.tileLayer(TILE,{attribution:ATTR,subdomains:'abcd',maxZoom:18,detectRetina:true}).addTo(m);
   const t=nowAbs(),cur=L.find(l=>t>=l.s&&t<l.e);
   for(let k=1;k<DATA.stops.length;k++){const a=DATA.stops[k-1],b=DATA.stops[k],mv=MV[k];if(a.lat==null||b.lat==null)continue;
-    LF.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:cInfo(b.country).color,weight:4,opacity:.9,dashArray:mv&&mv.mode==='plane'?'2 8':null}).addTo(m);
+    LF.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:stopColor(k),weight:4,opacity:.9,dashArray:mv&&mv.mode==='plane'?'2 8':null}).addTo(m);
     const mid=[(a.lat+b.lat)/2,(a.lng+b.lng)/2];
     LF.marker(mid,{icon:LF.divIcon({className:'rmode',html:`<span>${icon(mv?mv.mode:'train',12)}</span>`,iconSize:[22,22],iconAnchor:[11,11]}),interactive:false}).addTo(m)}
   const seen={};pts.forEach(s=>{const l=L[s.i],n=(()=>{let n=0;for(let d=Math.floor(l.s/1440);d<=Math.floor(l.e/1440);d++){const x=(d+1)*1440+120;if(x>=l.s&&x<l.e)n++}return n})();
     const key=s.lat+','+s.lng,off=seen[key]=(seen[key]||0)+1;
-    const mk=LF.marker([s.lat,s.lng],{icon:LF.divIcon({className:'rstop',html:`<span style="background:${esc(cInfo(s.country).color)}" class="${cur&&cur.i===s.i?'cur':''}">${s.i+1}</span>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(m);
+    const mk=LF.marker([s.lat,s.lng],{icon:LF.divIcon({className:'rstop',html:`<span style="background:${esc(stopColor(s.i))}" class="${cur&&cur.i===s.i?'cur':''}">${s.i+1}</span>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(m);
     mk.bindPopup(`<b>${esc(s.city)}</b><br>${esc(shortD(dateOf(l.s)))} – ${esc(shortD(dateOf(l.e)))} · ${n?n+(n===1?' night':' nights'):'stopover'}<br><button class="rgo" data-go="${dateOf(l.s)}">Open day</button>`)});
   m.fitBounds(LF.latLngBounds(pts.map(s=>[s.lat,s.lng])),{padding:[24,24]});
   routeMap=m;setTimeout(()=>m.invalidateSize(),200);
@@ -1552,6 +1556,7 @@ function chartHTML(){
     <h4>By type</h4><div class="tbars">${Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([t,v])=>`<div><span>${pIcon(t)} ${esc(pName(t))}</span><div class="tb2"><i style="width:${v/all*100}%;background:${PCOL[t]||PCOL.other}"></i></div><b>${esc(money(v,cur))}</b></div>`).join('')}</div>`;
 }
 
+for(const b of document.querySelectorAll('.x'))b.innerHTML='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 // ---------- boot ----------
 window.addEventListener('error',e=>{try{setStatus('Error: '+(e.message||e)+(e.lineno?' @'+e.lineno:''))}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
