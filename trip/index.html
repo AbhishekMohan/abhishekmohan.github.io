@@ -55,7 +55,7 @@ button{font:inherit;color:inherit}
   <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy near" id="nearBtn"><span aria-hidden="true">🪄</span> Discover</button></div>
 </header>
 <nav class="ttabs" id="ttabs" role="tablist" aria-label="Sections"><div class="ttin">
-  <button role="tab" data-tab="cal" aria-selected="true">Calendar</button><button role="tab" data-tab="pay" aria-selected="false">Payments</button><button role="tab" data-tab="todo" aria-selected="false">To do<span class="tbadge" id="todoBadge"></span></button>
+  <button role="tab" data-tab="cal" aria-selected="true">Calendar</button><button role="tab" data-tab="pay" aria-selected="false">Payments</button><button role="tab" data-tab="todo" aria-selected="false">To do<span class="tbadge" id="todoBadge"></span></button><button role="tab" data-tab="tix" aria-selected="false">Tickets</button>
 </div></nav>
 <div class="tpane" id="paneCal" role="tabpanel">
 <div class="shead"><h2 class="sect">Schedule</h2><button class="sact" id="addHome">+ Add event</button></div>
@@ -160,6 +160,11 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
     <form class="tdadd" id="tdAdd"><input id="tdIn" autocomplete="off" enterkeyhint="done" placeholder="Add a to do, e.g. Book Lindt time slot"><button class="sact">Add</button></form>
     <ul class="tdl" id="tdList"></ul>
   </div>
+</div></div>
+<div class="tpane" id="paneTix" role="tabpanel" hidden><div class="cardw pane">
+  <button type="button" class="sact tadd" id="tixAddBtn">+ Add ticket</button><input type="file" id="tixIn" accept="image/*,application/pdf" hidden>
+  <p class="tixmsg" id="tixMsg" aria-live="polite"></p>
+  <div id="tixList"></div>
 </div></div>
 
 <style>
@@ -284,6 +289,19 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="nh"><div><h3>Discover</h3><p class="nsub" id="nearSub"></p></div><button class="x" id="nearClose" aria-label="Close">×</button></div>
   <div class="nchips" id="nearChips"></div>
   <div class="nb" id="nearBody"></div>
+</div>
+<div class="pscrim" id="tixScrim" hidden></div>
+<form class="pop" id="tixd" hidden aria-labelledby="tixTitle" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 24px))">
+  <h3 id="tixTitle">New ticket</h3>
+  <div class="tprev" id="tixPrev"></div>
+  <label>Name<input id="tixName" autocomplete="off" placeholder="e.g. Train Vienna to Salzburg"></label>
+  <label>Day<select id="tixDay"></select></label>
+  <p class="arr" id="tixFMsg" aria-live="polite"></p>
+  <div class="acts"><button type="button" id="tixCancel">Cancel</button><button class="pri">Save</button></div>
+</form>
+<div class="tview" id="tview" hidden role="dialog" aria-modal="true" aria-labelledby="tvTitle">
+  <div class="tvbar"><button type="button" class="x" id="tvClose" aria-label="Close">×</button><b id="tvTitle"></b><button type="button" class="tvsh" id="tvShare" hidden>Share</button></div>
+  <div class="tvbody" id="tvBody"></div>
 </div>
 <div class="pscrim" id="hotScrim" hidden></div>
 <form class="pop" id="hot" hidden aria-labelledby="hotTitle" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 24px))">
@@ -832,6 +850,40 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 .spend .small{font-size:13px;color:var(--mute)}
 
 .tdl .acts2 .edit.ico.del.arm{width:auto!important;min-width:0!important;padding:0 14px!important;background:#e5484d!important;color:#fff!important;font-weight:700;font-size:15px}
+
+/* ===== tickets ===== */
+.ttin{grid-template-columns:repeat(4,1fr)!important}
+.tadd{width:100%;min-height:48px;margin:0 0 4px}
+.tixmsg{font-size:14px;color:var(--mute);margin:8px 2px 0}.tixmsg:empty{display:none}.tixmsg.bad{color:light-dark(#b42318,#ff8a80)}
+.tixg{font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:-.03em;margin:22px 0 8px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;line-height:1.1}
+.tixg span{font-family:system-ui,-apple-system,sans-serif;font-weight:400;font-size:14px;letter-spacing:0;color:var(--mute)}
+.tixg em{font-style:normal;font-family:var(--disp);font-size:12px;font-weight:700;background:var(--lampfill);color:var(--lampink);padding:2px 6px;border-radius:2px;letter-spacing:0;align-self:center}
+.tixr{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px;background:var(--cell);border-radius:3px;margin-bottom:6px;cursor:pointer}
+.tth{width:56px;height:56px;border-radius:2px;background:var(--fill2);display:grid;place-items:center;overflow:hidden}
+.tth img{width:100%;height:100%;object-fit:cover;display:block}
+.tth b{font-family:var(--disp);font-weight:800;font-size:14px;color:var(--mute)}
+.ttx{min-width:0;display:flex;flex-direction:column;gap:3px}.ttx b{font-size:16px;line-height:1.25;word-break:break-word}
+.ttx .small{font-size:13px;color:var(--mute)}.ttx .small.pend{color:var(--lamp)}
+.tixr .acts2{display:flex;gap:6px}
+.tixr .acts2 .edit.ico{width:36px;min-width:36px;height:36px;min-height:36px!important}
+.tixr .acts2 .edit.ico.del.arm{width:auto!important;min-width:0!important;padding:0 14px!important;background:#e5484d!important;color:#fff!important;font-weight:700;font-size:15px}
+.tixempty{color:var(--mute);font-size:15px;line-height:1.45;margin:16px 2px}
+.tprev{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;margin:2px 0 12px;font-size:14px;color:var(--mute);word-break:break-all}
+.tprev:empty{display:none}
+.tview{position:fixed;inset:0;z-index:5000;background:var(--bg);display:flex;flex-direction:column}
+.tview[hidden]{display:none}
+.tvbar{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid var(--line)}
+.tvbar b{font-family:var(--disp);font-weight:800;font-size:19px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvsh{border:0;background:var(--fill2);color:var(--ink);font-family:var(--disp);font-weight:700;font-size:15px;min-height:38px;padding:0 14px;cursor:pointer}
+.tvbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.tvimg{width:100%;height:auto;background:#fff;border-radius:2px;cursor:zoom-in}
+.tvimg.zoom{width:auto;max-width:none;align-self:flex-start;cursor:zoom-out}
+.tvpage{width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 0 0 1px var(--line)}
+.tvmsg{color:var(--mute);text-align:center;margin:28vh auto 0;padding:0 20px;max-width:32em;line-height:1.45}
+.dtix{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.dtix .lb{width:100%;font-size:13px;color:var(--mute)}
+.tixchip{display:inline-flex;align-items:center;gap:7px;border:0;background:var(--fill2);color:var(--ink);font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 12px;cursor:pointer;max-width:100%}
+.tixchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -986,7 +1038,7 @@ function note(){
 }
 
 function draw(){
-  derive();
+  derive();try{tixSoon();if(TAB==='tix')renderTix()}catch(e){}
   const Y=DATA.year||2026,M=DATA.month||12;
   header();payStrip();nowWx();renderTodos();clearTimeout(window._rt);window._rt=setTimeout(drawRoute,300);try{const B=DATA.budget,te=spentEUR(p=>p.at.slice(0,10)===dateOf(nowAbs()));void B&&B.daily>0&&te!=null&&te>0?'· '+money(fromEUR(te,B.cur),B.cur)+' today':''}catch(e){}
   
@@ -1179,7 +1231,7 @@ function showDay(date){
   const tl=bands.map(b=>`<div style="width:${(b.e-b.s)/14.4}%;background:${b.kind==='c'?esc(bandColor(b)):b.kind==='t'?'repeating-linear-gradient(135deg,#8888 0 3px,transparent 3px 7px)':'var(--off)'}"></div>`).join('');
   const moves=MV.filter(m=>dateOf(m.t)===date||dateOf(m.arr)===date);
   $('#pTop').innerHTML=dayInfoHTML(date)+`<div class="tlg"><span class="lb">Where</span><div class="tl" aria-hidden="true">${tl}</div><span class="lb">Plans</span><div class="tle" aria-hidden="true">${acts.map(a=>{const st=toMin(a.start),d=Math.min(actDur(a),1440-st);return `<i title="${esc(a.title)}" style="left:${st/14.4}%;width:${d/14.4}%;background:${esc(tcol(a))}"></i>`}).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>`;
-  $('#pBody').innerHTML=``+
+  $('#pBody').innerHTML=tixDayHTML(date)+
    moves.map(m=>`<div class="card mvc"><div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${esc(modeName(m.mode))}${m.name?' · '+esc(m.name):''} · ${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span>${m.fromPlace?`<br><span class="small">Departs from <b>${esc(m.fromPlace)}</b>${m.sug?' (suggested, check your ticket)':''}</span>`:'<br><span class="small">Departure point not set. Tap the pencil to add it.</span>'}</span><span class="sb">${m.k>=1&&m.k<=DATA.stops.length-1?`<button class="edit ico del" data-delk="${m.k}" aria-label="Delete travel">${TRASH}</button>`:''}<button class="edit ico" data-k="${m.k}" aria-label="Edit travel">${PENCIL}</button></span></div>${m.lat!=null&&dateOf(m.t)===date?`<div class="mapwrap"><div class="map sm" data-mmap="${m.k}"></div><button class="mapover" data-view="mv${m.k}" aria-label="Open map of departure point"></button></div><div class="dirs"><a href="${aLink({lat:m.lat,lng:m.lng,title:m.fromPlace})}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink({lat:m.lat,lng:m.lng})}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')+
    (acts.length?`<div class="cards">${acts.map(a=>`<div class="card" style="--c:${esc(tcol(a))}"><button class="ch" data-a="${esc(a.id)}"><b>${esc(apS(a.start))} – ${esc(ap(toMin(a.start)+actDur(a)))}</b><span class="ct">${esc(a.title)}${typeTag(a)}${a.priority==='low'?' <span class="tag">Low priority</span>':''}</span>${hoursHTML(a)}${(a.place&&a.place!==a.title)||(!a.place&&a.address)?`<span class="small">${esc(a.place&&a.place!==a.title?a.place:a.address)}</span>`:''}</button>${a.lat!=null?`<div class="mapwrap"><div class="map sm" data-map="${esc(a.id)}"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open map of ${esc(a.title)}"></button></div><div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')}</div>`
    :`<p class="small">Nothing planned yet.</p>`)+stayHTML(date)+`<button class="addday" data-addday="${date}">+ Add Event</button>`;
@@ -1858,14 +1910,128 @@ $('#payScanIn').addEventListener('change',async e=>{const f=e.target.files&&e.ta
   }catch(err){done();scanMsg(err&&err.name==='AbortError'?'That took too long. Try again, or type it in.':err&&err.message==='decode'?'Couldn’t open that photo. Try taking it again.':'Couldn’t reach the receipt reader. Check the connection and try again.',true)}
 });
 
+
+// ---------- tickets ----------
+// Files live in a private bucket (through the tickets function) and in this phone's own cache, so they open offline.
+const TIXC='trip-tickets',tixUrl=id=>`./__ticket/${id}`,PDFT='application/pdf';
+const TIXI='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h12v2a1.5 1.5 0 0 0 0 3v2H2v-2a1.5 1.5 0 0 0 0-3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 4.5v7" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1.5 1.5"/></svg>';
+const jget=(k,d)=>{try{return JSON.parse(LS.get(k)||'')||d}catch(e){return d}};
+let tixPend=jget('tripTixPend',[]),tixDelQ=jget('tripTixDel',[]),tixBusy=false,tixNew=null,tixEditId=null,tvURL=null,tvBlob=null,tvT=null,tvLock=false,thumbURLs=[];
+const savePend=()=>{LS.set('tripTixPend',JSON.stringify(tixPend));LS.set('tripTixDel',JSON.stringify(tixDelQ))};
+const allTix=()=>{const T=DATA.tickets||[],ids=new Set(T.map(t=>t.id));return [...T,...tixPend.filter(t=>!ids.has(t.id))]};
+const isPend=id=>tixPend.some(t=>t.id===id)&&!(DATA.tickets||[]).some(t=>t.id===id);
+async function tixPutLocal(id,blob){const c=await caches.open(TIXC);await c.put(tixUrl(id),new Response(blob,{headers:{'Content-Type':blob.type||'application/octet-stream'}}))}
+async function tixGetLocal(id){try{const c=await caches.open(TIXC);const r=await c.match(tixUrl(id));return r?await r.blob():null}catch(e){return null}}
+async function tixCall(body){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+  try{const r=await fetch(`${SB}/functions/v1/tickets`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK},body:JSON.stringify({key:KEY,...body}),signal:ac.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(to)}}
+async function tixUpload(t){const blob=await tixGetLocal(t.id);if(!blob)throw new Error('missing');
+  try{const {url}=await tixCall({op:'put',id:t.id,mime:t.mime});const fd=new FormData();fd.append('cacheControl','3600');fd.append('',new File([blob],t.file||t.id,{type:t.mime}));
+    const r=await fetch(url,{method:'PUT',headers:{'x-upsert':'true'},body:fd});if(!r.ok)throw new Error('put '+r.status)}
+  catch(e){const r=await fetch(`${SB}/functions/v1/tickets`,{method:'POST',headers:{'Content-Type':t.mime,'x-trip-key':KEY,'x-ticket-id':t.id,apikey:SBK},body:blob});if(!r.ok)throw e}}
+function tixMsg(t,bad){const m=$('#tixMsg');m.textContent=t||'';m.classList.toggle('bad',!!bad)}
+async function tixFlush(){if(tixBusy||!navigator.onLine||(!tixPend.length&&!tixDelQ.length))return;tixBusy=true;
+  for(const id of [...tixDelQ]){try{await tixCall({op:'del',id});tixDelQ=tixDelQ.filter(x=>x!==id);savePend()}catch(e){}}
+  let failed=0;
+  for(const t of [...tixPend]){if(!tixPend.some(x=>x.id===t.id))continue;
+    try{if(TAB==='tix')tixMsg(`Uploading ${t.title||'ticket'}…`);await tixUpload(t);const cur=tixPend.find(x=>x.id===t.id)||t;
+      DATA.tickets=DATA.tickets||[];if(!DATA.tickets.some(x=>x.id===cur.id))DATA.tickets.push(cur);tixPend=tixPend.filter(x=>x.id!==t.id);savePend();save()}
+    catch(e){failed++}}
+  tixBusy=false;tixMsg(failed?'Some tickets are saved on this phone only for now. They’ll upload on the next try.':'',!!failed);renderTix()}
+let tixSyncing=false;
+async function tixSync(){if(tixSyncing||!navigator.onLine)return;tixSyncing=true;
+  try{const c=await caches.open(TIXC),T=DATA.tickets||[],keep=new Set(allTix().map(t=>t.id));
+    for(const r of await c.keys()){const id=(r.url.split('/__ticket/')[1]||'');if(id&&!keep.has(id))await c.delete(r)}
+    const miss=[];for(const t of T)if(!(await c.match(tixUrl(t.id))))miss.push(t.id);
+    if(miss.length){const {urls}=await tixCall({op:'get',ids:miss});
+      for(const id of miss){const u=urls&&urls[id];if(!u)continue;try{const r=await fetch(u);if(r.ok)await tixPutLocal(id,await r.blob())}catch(e){}}
+      renderTix()}
+    if(T.some(t=>t.mime===PDFT))libText('pdf.min.js').then(()=>libText('pdf.worker.min.js')).catch(()=>{});
+  }catch(e){}finally{tixSyncing=false}}
+var tixSyncT=0;function tixSoon(){clearTimeout(tixSyncT);tixSyncT=setTimeout(()=>{tixFlush();tixSync()},1200)}
+// pdf viewer, kept in this phone's cache so PDFs open offline
+async function libText(n){const c=await caches.open(TIXC),u=`./pdfjs/${n}`;let r=await c.match(u);if(!r){r=await fetch(u);if(!r.ok)throw new Error('lib');await c.put(u,r.clone())}return r.text()}
+let pdfP=null;function loadPdf(){return pdfP=pdfP||(async()=>{const [m,w]=await Promise.all([libText('pdf.min.js'),libText('pdf.worker.min.js')]);
+  await new Promise((res,rej)=>{const s=document.createElement('script');s.src=URL.createObjectURL(new Blob([m],{type:'text/javascript'}));s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}));return window.pdfjsLib})().catch(e=>{pdfP=null;throw e})}
+async function renderPdf(blob,box){const lib=await loadPdf();const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;box.innerHTML='';
+  for(let p=1;p<=Math.min(doc.numPages,40);p++){if($('#tview').hidden)return;const pg=await doc.getPage(p),v1=pg.getViewport({scale:1}),W=Math.max(300,box.clientWidth-24),dpr=Math.min(3,devicePixelRatio||1);
+    const vp=pg.getViewport({scale:Math.min(W*dpr/v1.width,4096/v1.height)}),cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.className='tvpage';box.appendChild(cv);
+    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}}
+// days
+function tripDays(){if(!MV.length)return[];const d0=Math.floor(MV[0].t/1440),d1=Math.floor((MV[MV.length-1].arr-1)/1440),o=[];for(let d=d0;d<=d1;d++)o.push(dateOf(d*1440));return o}
+function cityOn(d){const t=abs(d+' 12:00'),l=L.find(l=>t>=l.s&&t<l.e);if(l)return l.city;const m=MV.find(m=>dateOf(m.t)===d||dateOf(m.arr)===d);return m?`${m.from} to ${m.to}`:''}
+const kb=n=>n>=1048576?`${(n/1048576).toFixed(1)} MB`:`${Math.max(1,Math.round(n/1024))} KB`;
+function renderTix(){const box=$('#tixList');if(!box)return;thumbURLs.forEach(u=>URL.revokeObjectURL(u));thumbURLs=[];
+  const T=allTix();
+  if(!T.length){box.innerHTML='<p class="tixempty">Add train tickets, boarding passes, hotel bookings and museum tickets as photos, screenshots or PDFs. Each one is also kept on this phone, so it opens without signal.</p>';return}
+  const today=nowLocal().slice(0,10),days=[...new Set(T.map(t=>t.day||''))].sort((a,b)=>a===''?1:b===''?-1:a<b?-1:1);
+  box.innerHTML=days.map(d=>{const c=d?cityOn(d):'';return `<h3 class="tixg">${d?esc(longDate(d)):'Any day'}${c?`<span>${esc(c)}</span>`:''}${d===today?'<em>Today</em>':''}</h3>`+
+    T.filter(t=>(t.day||'')===d).sort((a,b)=>(a.added||'')<(b.added||'')?-1:1).map(t=>`<div class="tixr" data-tixopen="${esc(t.id)}"><span class="tth" data-th="${esc(t.id)}">${t.mime===PDFT?'<b>PDF</b>':''}</span><span class="ttx"><b>${esc(t.title||'Untitled ticket')}</b><span class="small" data-ts="${esc(t.id)}">${t.mime===PDFT?'PDF':'Photo'}</span></span><span class="acts2"><button type="button" class="edit ico" data-tixedit="${esc(t.id)}" aria-label="Edit ticket">${PENCIL}</button><button type="button" class="edit ico del" data-tixdel="${esc(t.id)}" aria-label="Delete ticket">${TRASH}</button></span></div>`).join('')}).join('');
+  (async()=>{for(const t of T){const blob=await tixGetLocal(t.id);const st=box.querySelector(`[data-ts="${t.id}"]`);if(!st)continue;
+    const kind=t.mime===PDFT?'PDF':'Photo';
+    if(isPend(t.id)){st.textContent=`${kind} · Waiting to upload`;st.classList.add('pend')}else if(!blob){st.textContent=`${kind} · Not on this phone yet`;st.classList.add('pend')}else st.textContent=`${kind} · ${kb(blob.size)}`;
+    if(blob&&t.mime!==PDFT){const th=box.querySelector(`[data-th="${t.id}"]`);if(th){const u=URL.createObjectURL(blob);thumbURLs.push(u);th.innerHTML=`<img src="${u}" alt="">`}}}})();
+}
+function tixDayHTML(d){const T=allTix().filter(t=>t.day===d);if(!T.length)return'';return `<div class="dtix"><span class="lb">Tickets</span>${T.map(t=>`<button type="button" class="tixchip" data-tixopen="${esc(t.id)}">${TIXI}<span>${esc(t.title||'Ticket')}</span></button>`).join('')}</div>`}
+// viewer
+async function openTix(id){const t=allTix().find(x=>x.id===id);if(!t)return;tvT=t;tvBlob=null;
+  $('#tvTitle').textContent=t.title||'Ticket';$('#tvShare').hidden=true;const body=$('#tvBody');body.innerHTML='<p class="tvmsg">Opening…</p>';
+  tvLock=!document.body.classList.contains('locked');$('#tview').hidden=false;if(tvLock)lock(true);
+  let blob=await tixGetLocal(id);
+  if(!blob&&navigator.onLine){try{const {urls}=await tixCall({op:'get',ids:[id]});if(urls&&urls[id]){const r=await fetch(urls[id]);if(r.ok){blob=await r.blob();await tixPutLocal(id,blob)}}}catch(e){}}
+  if($('#tview').hidden||tvT!==t)return;
+  if(!blob){body.innerHTML=`<p class="tvmsg">${navigator.onLine?'This ticket couldn’t be downloaded. Try again in a moment.':'This ticket isn’t on this phone yet. Open the app once with a connection and it will download.'}</p>`;return}
+  tvBlob=blob;try{const f=new File([blob],(t.title||'ticket').replace(/[^\w\- ]+/g,'').trim()+(t.mime===PDFT?'.pdf':t.mime==='image/png'?'.png':'.jpg'),{type:t.mime});$('#tvShare').hidden=!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+  if(t.mime===PDFT){try{await renderPdf(blob,body)}catch(e){body.innerHTML='<p class="tvmsg">Couldn’t show this PDF here. Use Share to open it in another app.</p>';$('#tvShare').hidden=!navigator.canShare}}
+  else{tvURL=URL.createObjectURL(blob);body.innerHTML=`<img class="tvimg" src="${tvURL}" alt="${esc(t.title||'Ticket')}">`}}
+function closeTix(){$('#tview').hidden=true;$('#tvBody').innerHTML='';tvT=null;if(tvURL){URL.revokeObjectURL(tvURL);tvURL=null}if(tvLock)lock(false);tvLock=false}
+$('#tvClose').onclick=closeTix;
+$('#tvBody').addEventListener('click',e=>{const im=e.target.closest('.tvimg');if(im)im.classList.toggle('zoom')});
+$('#tvShare').onclick=()=>{if(!tvBlob||!tvT)return;const t=tvT,f=new File([tvBlob],(t.title||'ticket').replace(/[^\w\- ]+/g,'').trim()+(t.mime===PDFT?'.pdf':t.mime==='image/png'?'.png':'.jpg'),{type:t.mime});navigator.share({files:[f],title:t.title||'Ticket'}).catch(()=>{})};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#tview').hidden){e.stopImmediatePropagation();closeTix()}},true);
+document.addEventListener('click',e=>{const o=e.target.closest('[data-tixopen]');if(!o||e.target.closest('[data-tixedit],[data-tixdel]'))return;openTix(o.dataset.tixopen)});
+// add, edit, delete
+function dayOptions(sel){const days=tripDays(),today=nowLocal().slice(0,10);if(sel&&!days.includes(sel))days.push(sel);days.sort();
+  return `<option value="">Any day</option>`+days.map(d=>{const c=cityOn(d);return `<option value="${d}" ${d===sel?'selected':''}>${esc(longDate(d))}${c?`, ${esc(c)}`:''}${d===today?' (today)':''}</option>`}).join('')}
+async function prepFile(f){let mime=f.type||'';const n=f.name||'';if(!mime&&/\.pdf$/i.test(n))mime=PDFT;if(!mime&&/\.(heic|heif)$/i.test(n))mime='image/heic';
+  if(mime===PDFT)return {blob:f,mime};if(!/^image\//.test(mime))throw new Error('type');
+  if(/^image\/(jpeg|png|webp|gif)$/.test(mime)&&f.size<=8e6)return {blob:f,mime};
+  const u=URL.createObjectURL(f);try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+    const k=Math.min(1,3000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));if(!blob)throw new Error('enc');return {blob,mime:'image/jpeg'}}finally{URL.revokeObjectURL(u)}}
+function openTixForm(t){tixEditId=t?t.id:null;$('#tixTitle').textContent=t?'Edit ticket':'New ticket';$('#tixFMsg').textContent='';
+  $('#tixName').value=t?t.title||'':tixNew.title;const today=nowLocal().slice(0,10);$('#tixDay').innerHTML=dayOptions(t?t.day||'':(tripDays().includes(today)?today:''));
+  const pv=$('#tixPrev');if(t){pv.innerHTML=''}else{const isP=tixNew.mime===PDFT;pv.innerHTML=`<span class="tth">${isP?'<b>PDF</b>':`<img src="${tixNew.url}" alt="">`}</span><span>${esc(tixNew.file||'')}<br>${esc(kb(tixNew.blob.size))}</span>`}
+  $('#tixd').hidden=false;$('#tixScrim').hidden=false;if(!t&&!$('#tixName').value)setTimeout(()=>$('#tixName').focus(),50)}
+function closeTixForm(){$('#tixd').hidden=true;$('#tixScrim').hidden=true;if(tixNew&&tixNew.url)URL.revokeObjectURL(tixNew.url);tixNew=null;tixEditId=null}
+$('#tixCancel').onclick=closeTixForm;$('#tixScrim').onclick=closeTixForm;
+$('#tixAddBtn').onclick=()=>{$('#tixIn').value='';$('#tixIn').click()};
+$('#tixIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;tixMsg('');
+  try{const {blob,mime}=await prepFile(f);const base=(f.name||'').replace(/\.[^.]+$/,'');
+    tixNew={blob,mime,file:f.name||'',url:mime===PDFT?null:URL.createObjectURL(blob),title:/^(img|image|screenshot|pxl|dsc|photo|scan|document)\b|^[\d_\- ]+$/i.test(base)?'':base.replace(/[_]+/g,' ').slice(0,60)};openTixForm(null)}
+  catch(err){tixMsg(err&&err.message==='type'?'That file type can’t be added. Use a photo, a screenshot or a PDF.':'Couldn’t open that file. Try another one.',true)}});
+$('#tixd').addEventListener('submit',async e=>{e.preventDefault();const title=$('#tixName').value.trim(),day=$('#tixDay').value;
+  if(tixEditId){const t=(DATA.tickets||[]).find(x=>x.id===tixEditId),p=tixPend.find(x=>x.id===tixEditId);if(t){Object.assign(t,{title,day});save()}if(p){Object.assign(p,{title,day});savePend()}closeTixForm();renderTix();return}
+  if(!tixNew)return;const n=tixNew,id=uid('k');
+  try{await tixPutLocal(id,n.blob)}catch(err){$('#tixFMsg').textContent='This phone is out of storage space for tickets.';return}
+  tixPend.push({id,title,day,mime:n.mime,size:n.blob.size,file:n.file,added:new Date().toISOString()});savePend();closeTixForm();renderTix();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(err){}
+  if(!navigator.onLine)tixMsg('Saved on this phone. It’ll upload when you’re online.');else tixFlush()});
+$('#tixList').addEventListener('click',e=>{const ed=e.target.closest('[data-tixedit]');if(ed){const t=allTix().find(x=>x.id===ed.dataset.tixedit);if(t)openTixForm(t);return}
+  const dl=e.target.closest('[data-tixdel]');if(dl){const id=dl.dataset.tixdel;armConfirm(dl,async()=>{const wasUp=(DATA.tickets||[]).some(x=>x.id===id);
+    DATA.tickets=(DATA.tickets||[]).filter(x=>x.id!==id);tixPend=tixPend.filter(x=>x.id!==id);if(wasUp&&!tixDelQ.includes(id))tixDelQ.push(id);savePend();if(wasUp)save();
+    try{(await caches.open(TIXC)).delete(tixUrl(id))}catch(err){}renderTix();tixFlush()})}});
+addEventListener('online',()=>tixSoon());
+
 // ---------- top tabs ----------
 let TAB=LS.get('tripTab')||'cal';
-function setTab(t,quiet){if(!['cal','pay','todo'].includes(t))t='cal';const was=TAB;TAB=t;LS.set('tripTab',t);
+function setTab(t,quiet){if(!['cal','pay','todo','tix'].includes(t))t='cal';const was=TAB;TAB=t;LS.set('tripTab',t);
   document.querySelectorAll('#ttabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
-  $('#paneCal').hidden=t!=='cal';$('#panePay').hidden=t!=='pay';$('#paneTodo').hidden=t!=='todo';
+  $('#paneCal').hidden=t!=='cal';$('#panePay').hidden=t!=='pay';$('#paneTodo').hidden=t!=='todo';$('#paneTix').hidden=t!=='tix';
   if(t==='cal'){if(routeMap)setTimeout(()=>routeMap.invalidateSize(),30);else setTimeout(drawRoute,30)}
   if(t==='pay'){derive();if(was!=='pay'||!payEdit)resetPayForm();renderPay();payStrip();fetchRates().then(()=>{if(TAB==='pay'){renderPay();payStrip()}})}
   if(t==='todo')renderTodos();
+  if(t==='tix'){renderTix();tixSoon()}
   if(!quiet){const tb=$('#ttabs'),y=tb.getBoundingClientRect().top+scrollY;if(scrollY>y)scrollTo({top:y})}}
 $('#ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 {const tb=$('#ttabs');const st=()=>tb.classList.toggle('stuck',tb.getBoundingClientRect().top<=0&&scrollY>0);addEventListener('scroll',st,{passive:true});st()}
