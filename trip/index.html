@@ -54,9 +54,7 @@ button{font:inherit;color:inherit}
   <div class="route" id="route" hidden></div>
   <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy near" id="nearBtn"><span aria-hidden="true">🪄</span> Discover</button></div>
 </header>
-<h2 class="sect">Expenditure</h2>
-<div class="paybox"><div id="pstrip"></div><button class="tdy pay" id="payBtn"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.5h13" stroke="currentColor" stroke-width="2"/><path d="M4 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Payments</span></button></div>
-<h2 class="sect">Schedule</h2>
+<div class="shead"><h2 class="sect">Schedule</h2><button class="sact" id="addHome">+ Add event</button></div>
 <div class="legend" id="legend"></div>
 
 <style>
@@ -103,13 +101,19 @@ button{font:inherit;color:inherit}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.7}
 @media(max-width:640px){.dows,.grid{gap:3px}.day{border-radius:7px;min-height:98px}.ev{font-size:8.5px;line-height:1.15;padding:1px 2px;gap:2px;border-radius:2px}.ev b{display:none}.ev svg{width:8px;height:8px}.more{font-size:8px;padding-left:1px}.inner{gap:1px}.inner{padding:3px 2px}.hd{gap:2px}.num{font-size:13px;flex:none}.cc{font-size:7.5px;max-width:7.5em;line-height:1.1}.edge span{display:none}.edge::after{left:auto;right:2px;width:16px}}
 </style>
-<p class="note" id="note"></p>
 <main class="wrap">
   <div class="vbar"><div class="vtabs" id="vtabs" role="tablist"><button role="tab" data-v="month">Month</button><button role="tab" data-v="week">Week</button></div>
-  <div class="vright"><div class="wknav" id="wkNav" hidden><button id="wkPrev" aria-label="Previous week">‹</button><span id="wkLab"></span><button id="wkNext" aria-label="Next week">›</button></div><button class="addhome" id="addHome">+ Add Event</button></div></div>
+  <div class="vright"><div class="wknav" id="wkNav" hidden><button id="wkPrev" aria-label="Previous week">‹</button><span id="wkLab"></span><button id="wkNext" aria-label="Next week">›</button></div><span class="note" id="note"></span></div></div>
   <div class="dows" id="dows"></div>
   <div class="grid" id="grid" aria-label="December calendar"></div>
 </main>
+<div class="shead"><h2 class="sect">To do</h2><span class="scount" id="todoCount"></span></div>
+<div class="cardw"><div class="tdw">
+  <form class="tdadd" id="tdAdd"><input id="tdIn" autocomplete="off" placeholder="Add a to do, e.g. Book Lindt time slot"><button class="sact">Add</button></form>
+  <ul class="tdl" id="tdList"></ul>
+</div></div>
+<div class="shead"><h2 class="sect">Expenditure</h2><button class="tdy pay" id="payBtn"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.5h13" stroke="currentColor" stroke-width="2"/><path d="M4 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Payments</span></button></div>
+<div class="cardw"><div class="paybox" id="payBox"><div id="pstrip"></div></div></div>
 
 <style>
 .sum{max-width:1240px;margin:0 auto;padding:8px max(4vw,16px) calc(56px + env(safe-area-inset-bottom))}
@@ -129,10 +133,10 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 .share{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:6px;background:var(--off)}
 @media(max-width:600px){.stops span{white-space:normal}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td.n b{font-size:20px}tfoot td{border-top:0}.stack tr{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px}.stack td:not(.n){grid-column:1/-1}.stack td.n{padding:4px 0 0;text-align:left}.stack td.n::before{float:none;display:block;width:auto;margin:0 0 2px}tfoot tr{border-top:1.5px solid var(--ink)}}
 </style>
-<h2 class="sect">Route</h2>
+<div class="shead"><h2 class="sect">Route</h2></div>
 <div class="rmapw"><div id="routeMap" class="rmap"></div></div>
 <section class="sum" aria-labelledby="sumH">
-  <h2 id="sumH" class="sect in">Where the nights go</h2>
+  <div class="shead in"><h2 id="sumH" class="sect">Where the nights go</h2></div>
   <p>A night counts for the place you're in at 2 am. Days count every calendar day you spend any time somewhere, so a travel day counts for both places.</p>
   <table class="stack" id="sumT"></table>
   <div class="share" id="share" aria-hidden="true"></div>
@@ -648,6 +652,48 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .tb2{height:8px;border-radius:2px;background:var(--fill);overflow:hidden}.tb2 i{display:block;height:100%}
 .tbars b{font-variant-numeric:tabular-nums;font-size:14px}
 </style>
+<style>
+/* ===== Sections: one pattern (title left, action right, one card) ===== */
+:root{--r:6px;--r-s:4px}
+.shead{max-width:1240px;margin:30px auto 10px;padding:0 max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shead .sect{margin:0;padding:0;font-size:21px}
+.shead.in{padding:0;margin:0 0 4px}
+.scount{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.sact{border:0;border-radius:var(--r-s);background:var(--ink);color:var(--bg);font:inherit;font-weight:700;font-size:14px;min-height:38px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.shead .tdy.pay{margin:0!important;min-height:38px!important;font-size:14px!important;font-weight:700!important;padding:0 14px!important;display:inline-flex!important;align-items:center;gap:7px!important;background:var(--blue)!important;color:#fff!important;border:0!important;box-shadow:none!important;outline:0}
+.shead .tdy.pay svg{flex:none}
+.cardw{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.paybox{margin:0!important;cursor:pointer}
+.legend{margin:0 auto 8px!important}
+.vbar{align-items:center}.vright{flex-wrap:wrap;justify-content:flex-end}
+.note{display:flex;align-items:center;gap:6px;margin:0;padding:0;max-width:none}
+.note .ib{width:38px;height:34px;border:0;border-radius:var(--r-s);background:var(--fill);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.note .ib[disabled]{opacity:.35;cursor:default}.note .ib.ok{color:#22c55e}
+.note .st{font-size:12px;color:var(--mute)}
+/* to do */
+.tdw{border-radius:var(--r);background:var(--fill);padding:10px}
+.tdadd{display:flex;gap:8px}
+.tdadd input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--hair);border-radius:var(--r-s);padding:0 12px;min-height:44px;-webkit-appearance:none}
+.tdadd .sact{min-height:44px}
+.tdl{list-style:none;margin:8px 0 0;padding:0}
+.tdl li{display:grid;grid-template-columns:28px 30px 1fr auto;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--hair);background:transparent}
+.tdl li.drag{background:var(--fill2);border-radius:var(--r-s);box-shadow:0 4px 14px #0004;position:relative;z-index:2}
+.tdl .grip{width:28px;height:36px;display:grid;place-items:center;color:var(--mute);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.tdl .ck{width:24px;height:24px;border-radius:var(--r-s);border:2px solid color-mix(in srgb,var(--ink) 45%,transparent);background:none;display:grid;place-items:center;cursor:pointer;padding:0;color:var(--bg)}
+.tdl li.done .ck{background:#22c55e;border-color:#22c55e}
+.tdl .tx{font-size:16px;line-height:1.3;word-break:break-word;cursor:text}
+.tdl li.done .tx{color:var(--mute);text-decoration:line-through}
+.tdl .tx input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--hair);border-radius:var(--r-s);padding:6px 8px}
+.tdl .acts2{display:flex;gap:6px}.tdl .acts2 .edit.ico{width:36px;min-width:36px;height:36px;min-height:36px!important}
+.tdl .empty{display:block;color:var(--mute);font-size:14px;padding:10px 2px;border:0}
+/* crisper corners everywhere (round close buttons stay round) */
+button:not(.x):not(.ck),.dirs a,.nmeta a,.mvf a,.nf a,.stay a.edit,.vtabs,.pcur,.wknav button,.route button{border-radius:var(--r-s)!important}
+.vtabs button,.pcur button{border-radius:3px!important}
+.card,.ncard,.stay,.mv,.pform,.bud,.bform,.paybox,.sug,.keybox,.tdw,.rmap,.map,.tlg .tl,.ptop .wx{border-radius:var(--r)!important}
+.pop,.panel,.nowv{border-radius:10px 10px 0 0!important}
+.pop input,.pop select,.pop textarea,.pform input,.bform input,.keybox input{border-radius:var(--r-s)!important}
+.day{border-radius:2px!important}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -673,6 +719,7 @@ const WS=0;let VIEW=(()=>{try{return localStorage.getItem('tripView')||'month'}c
 
 const TRASH='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-9M6.8 7v4.5M9.2 7v4.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function armConfirm(b,action){if(b.dataset.armed==='1'){b.dataset.armed='';action();return}const old=b.innerHTML;b.dataset.armed='1';b.classList.add('arm');b.innerHTML='Confirm';setTimeout(()=>{if(b.isConnected&&b.dataset.armed==='1'){b.dataset.armed='';b.classList.remove('arm');b.innerHTML=old}},3000)}
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const PENCIL='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.8 2.3a1.6 1.6 0 0 1 2.3 0l.6.6a1.6 1.6 0 0 1 0 2.3L6 12.9l-3.3.8.8-3.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.5 3.6l2.9 2.9" stroke="currentColor" stroke-width="1.5"/></svg>';
 const ICON={
  plane:'<path d="M8 1.2c.6 0 1 .6 1 1.3v3.9l5.6 3.3v1.6L9 9.7v3l1.8 1.3v1.1L8 14.3l-2.8.8V14L7 12.7v-3l-5.6 1.6V9.7L7 6.4V2.5c0-.7.4-1.3 1-1.3z" fill="currentColor"/>',
@@ -773,7 +820,7 @@ function legend(){
 }
 let status='';
 function note(){
-  $('#note').innerHTML=`<button id="undo" ${hist.length?'':'disabled'}>Undo</button><button id="offl">${LS.get('tripTiles')?'Maps saved · refresh':'Save maps for offline'}</button><span class="st" id="st">${esc(status)}</span>`;
+  $('#note').innerHTML=`<span class="st" id="st">${esc(status)}</span><button class="ib" id="undo" aria-label="Undo" title="Undo" ${hist.length?'':'disabled'}><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3M3 6.5h6.5a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib${LS.get('tripTiles')?' ok':''}" id="offl" aria-label="${LS.get('tripTiles')?'Maps saved for offline. Tap to refresh':'Save maps for offline'}" title="${LS.get('tripTiles')?'Maps saved for offline':'Save maps for offline'}"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.8 7 8 10.2 11.2 7M2.5 12.5v1h11v-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   $('#offl').onclick=e=>saveOffline(e.currentTarget);
   $('#undo').onclick=undo;
 }
@@ -781,7 +828,7 @@ function note(){
 function draw(){
   derive();
   const Y=DATA.year||2026,M=DATA.month||12;
-  header();payStrip();nowWx();clearTimeout(window._rt);window._rt=setTimeout(drawRoute,300);try{const B=DATA.budget,te=spentEUR(p=>p.at.slice(0,10)===dateOf(nowAbs()));void B&&B.daily>0&&te!=null&&te>0?'· '+money(fromEUR(te,B.cur),B.cur)+' today':''}catch(e){}
+  header();payStrip();nowWx();renderTodos();clearTimeout(window._rt);window._rt=setTimeout(drawRoute,300);try{const B=DATA.budget,te=spentEUR(p=>p.at.slice(0,10)===dateOf(nowAbs()));void B&&B.daily>0&&te!=null&&te>0?'· '+money(fromEUR(te,B.cur),B.cur)+' today':''}catch(e){}
   
   legend();note();
   const order=[...Array(7)].map((_,i)=>(i+WS)%7);
@@ -1057,7 +1104,7 @@ $('#evd').addEventListener('submit',async e=>{e.preventDefault();
   const title=$('#evName').value.trim();if(!title){$('#evMsg').textContent='Give it a name.';$('#evName').focus();return}
   const start=$('#evStart').value||'10:00',dur=evDur(),addr=$('#evAddr').value.trim();
   const old=evId?DATA.activities.find(x=>x.id===evId):null;
-  const a=old?{...old}:{id:'e'+Date.now().toString(36)};
+  const a=old?{...old}:{id:uid('e')};
   Object.assign(a,{title,date:$('#evDate').value||evDate,start,end:hm(toMin(start)+dur),notes:$('#evNotes').value.trim(),priority:$('#evLow').checked?'low':undefined,type:evType||undefined,suggested:false});
   const pk=$('#evAddr')._pick;
   if(pk&&pk.address===addr){a.address=addr;a.lat=pk.lat;a.lng=pk.lng;delete a.approx;if(pk.osm)a.osm=pk.osm;else delete a.osm;if(pk.place)a.place=pk.place;else delete a.place}
@@ -1108,13 +1155,13 @@ function tilesAround(lat,lng,z0,z1,km){const out=[];for(let z=z0;z<=z1;z++){cons
   const tx=l=>Math.floor((l+180)/360*n),ty=l=>{const r=l*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
   for(let x=tx(lng-dLng);x<=tx(lng+dLng);x++)for(let y=ty(lat+dLat);y<=ty(lat-dLat);y++)out.push(`https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}@2x.png`)}return out}
 async function saveOffline(btn){
-  if(!navigator.onLine){btn.textContent='Connect to Wi-Fi first';return}
+  if(!navigator.onLine){setStatus('Connect to Wi-Fi to save maps');return}
   const urls=new Set();
   for(const a of DATA.activities)if(a.lat!=null)tilesAround(a.lat,a.lng,13,16,1.2).forEach(u=>urls.add(u));
   for(const s2 of DATA.stops)if(s2.lat!=null)tilesAround(s2.lat,s2.lng,11,14,3).forEach(u=>urls.add(u));
   const list=[...urls];let done=0;const c=await caches.open('trip-tiles');
-  for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(async u=>{try{if(!(await c.match(u))){const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r)}}catch(e){}done++}));btn.textContent=`Saving maps… ${Math.round(done/list.length*100)}%`}
-  btn.textContent=`Maps saved for offline (${list.length} tiles)`;LS.set('tripTiles',new Date().toISOString());
+  for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(async u=>{try{if(!(await c.match(u))){const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r)}}catch(e){}done++}));setStatus(`Saving maps… ${Math.round(done/list.length*100)}%`)}
+  setStatus('Maps saved for offline');LS.set('tripTiles',new Date().toISOString());note();
 }
 function showKeyBox(){
   setStatus('');const n=$('#note');const box=document.createElement('form');box.className='keybox';
@@ -1579,7 +1626,7 @@ function renderNear(){
 $('#nearChips').addEventListener('click',e=>{const b=e.target.closest('[data-nc]');if(b){nearCat=b.dataset.nc;renderNear()}});
 $('#nearBody').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;const r=nearRes.find(x=>x.id===b.dataset.plan);if(!r)return;
   const n=new Date(),m=Math.ceil((n.getHours()*60+n.getMinutes())/15)*15,map={cafe:'food',bakery:'food',food:'food',bar:'food',sight:'sightseeing',museum:'sightseeing',choc:'shopping',xmas:'market'};
-  const a={id:'e'+Date.now().toString(36),title:r.name,date:ymd(n.getFullYear(),n.getMonth()+1,n.getDate()),start:hm(m),end:hm(m+60),address:r.addr||'',place:r.name,lat:+r.lat.toFixed(5),lng:+r.lng.toFixed(5),type:map[r.cat],osm:r.id.toUpperCase().slice(0,1)+r.id.slice(1)};
+  const a={id:uid('e'),title:r.name,date:ymd(n.getFullYear(),n.getMonth()+1,n.getDate()),start:hm(m),end:hm(m+60),address:r.addr||'',place:r.name,lat:+r.lat.toFixed(5),lng:+r.lng.toFixed(5),type:map[r.cat],osm:r.id.toUpperCase().slice(0,1)+r.id.slice(1)};
   hist.push(JSON.stringify(DATA));DATA.activities.push(a);save();draw();b.textContent='Added ✓';b.disabled=true});
 $('#nearClose').onclick=()=>hideSheet($('#near'));
 sheetDrag($('#near'),[$('#near .grab'),$('#near .nh')],()=>hideSheet($('#near')));
@@ -1597,6 +1644,35 @@ function chartHTML(){
 }
 
 for(const b of document.querySelectorAll('.x'))b.innerHTML='<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+// ---------- to do ----------
+const GRIP='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M3 8h10M3 11h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const TICK='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let tdEdit=null,tdDrag=null;
+function renderTodos(){
+  const T=DATA.todos||[],done=T.filter(t=>t.done).length;
+  $('#todoCount').textContent=T.length?`${done} of ${T.length} done`:'';
+  $('#tdList').innerHTML=T.length?T.map(t=>`<li data-id="${esc(t.id)}" class="${t.done?'done':''}${tdDrag&&tdDrag.id===t.id?' drag':''}"><span class="grip" aria-label="Drag to reorder">${GRIP}</span><button class="ck" data-tck="${esc(t.id)}" aria-label="${t.done?'Mark not done':'Mark done'}" aria-pressed="${!!t.done}">${t.done?TICK:''}</button>
+    <span class="tx" data-ted="${esc(t.id)}">${tdEdit===t.id?`<input id="tdEditIn" value="${esc(t.text)}" autocomplete="off">`:esc(t.text)}</span>
+    <span class="acts2"><button class="edit ico" data-tedit="${esc(t.id)}" aria-label="Edit">${PENCIL}</button><button class="edit ico del" data-tdel="${esc(t.id)}" aria-label="Delete">${TRASH}</button></span></li>`).join(''):'<li class="empty">Nothing yet. Add things to book, buy or remember.</li>';
+  const ei=$('#tdEditIn');if(ei){ei.focus();ei.setSelectionRange(ei.value.length,ei.value.length);
+    const commit=()=>{const t=(DATA.todos||[]).find(x=>x.id===tdEdit);const v=ei.value.trim();tdEdit=null;if(t&&v&&v!==t.text){hist.push(JSON.stringify(DATA));t.text=v;save()}renderTodos()};
+    ei.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit()}if(e.key==='Escape'){tdEdit=null;renderTodos()}});ei.addEventListener('blur',commit,{once:true})}
+}
+$('#tdAdd').addEventListener('submit',e=>{e.preventDefault();const v=$('#tdIn').value.trim();if(!v)return;DATA.todos=DATA.todos||[];DATA.todos.push({id:uid('t'),text:v,done:false});$('#tdIn').value='';save();renderTodos()});
+$('#tdList').addEventListener('click',e=>{
+  const ck=e.target.closest('[data-tck]');if(ck){const t=DATA.todos.find(x=>x.id===ck.dataset.tck);if(t){t.done=!t.done;save();renderTodos()}return}
+  const ed=e.target.closest('[data-tedit]')||(!e.target.closest('input')&&e.target.closest('[data-ted]'));if(ed){tdEdit=ed.dataset.tedit||ed.dataset.ted;renderTodos();return}
+  const dl=e.target.closest('[data-tdel]');if(dl){armConfirm(dl,()=>{hist.push(JSON.stringify(DATA));DATA.todos=DATA.todos.filter(x=>x.id!==dl.dataset.tdel);save();renderTodos()});return}
+});
+$('#tdList').addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();const li=g.closest('li');tdDrag={id:li.dataset.id,before:JSON.stringify(DATA),moved:false};renderTodos();
+  const mv=ev=>{const rows=[...$('#tdList').children];const i=DATA.todos.findIndex(x=>x.id===tdDrag.id);let j=i;
+      for(let k=0;k<rows.length;k++){const r=rows[k].getBoundingClientRect();if(ev.clientY<r.top+r.height/2){j=k;break}j=k}
+      if(j!==i){const [it]=DATA.todos.splice(i,1);DATA.todos.splice(j,0,it);tdDrag.moved=true;renderTodos()}};
+  const up=()=>{window.removeEventListener('pointermove',mv);const d=tdDrag;tdDrag=null;if(d&&d.moved){hist.push(d.before);save()}renderTodos()};
+  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up,{once:true});window.addEventListener('pointercancel',up,{once:true})});
+$('#payBox').addEventListener('click',()=>openPay());
+
 // ---------- boot ----------
 window.addEventListener('error',e=>{try{setStatus('Error: '+(e.message||e)+(e.lineno?' @'+e.lineno:''))}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
@@ -1617,7 +1693,6 @@ window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.rea
   setTimeout(()=>checkAllHours(false),4000);addEventListener('online',()=>checkAllHours(false));
   $('#nearBtn').onclick=openNear;$('#nowBtn').onclick=openNow;$('#payBtn').onclick=openPay;fetchRates().then(payStrip);setInterval(nowWx,10*60e3);fetchWx().then(()=>{if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});setInterval(()=>{if(!$('#now').hidden)renderNow()},60000);
   $('#offl').onclick=e=>saveOffline(e.currentTarget);
-  if(LS.get('tripTiles'))$('#offl').textContent='Maps saved · refresh';
 })();
 }
 
