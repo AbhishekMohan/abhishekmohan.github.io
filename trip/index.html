@@ -52,10 +52,10 @@ button{font:inherit;color:inherit}
   <div class="wxnow" id="wxNow"></div>
   <div class="trip" id="tripBar"></div>
   <div class="route" id="route" hidden></div>
-  <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy near" id="nearBtn"><span aria-hidden="true">🪄</span> Discover</button></div>
+  <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy near" id="nearBtn"><span aria-hidden="true">🪄</span> Discover</button><button class="tdy" id="phrBtn">Phrases</button></div>
 </header>
 <nav class="ttabs" id="ttabs" role="tablist" aria-label="Sections"><div class="ttin">
-  <button role="tab" data-tab="cal" aria-selected="true">Calendar</button><button role="tab" data-tab="pay" aria-selected="false">Payments</button><button role="tab" data-tab="todo" aria-selected="false">To do<span class="tbadge" id="todoBadge"></span></button><button role="tab" data-tab="tix" aria-selected="false">Tickets</button>
+  <button role="tab" data-tab="cal" aria-selected="true">Calendar</button><button role="tab" data-tab="pay" aria-selected="false">Payments</button><button role="tab" data-tab="todo" aria-selected="false">To do<span class="tbadge" id="todoBadge"></span></button><button role="tab" data-tab="tix" aria-selected="false">Tickets</button><button role="tab" data-tab="fav" aria-selected="false">Favourites</button>
 </div></nav>
 <div class="tpane" id="paneCal" role="tabpanel">
 <div class="shead"><h2 class="sect">Schedule</h2><button class="sact" id="addHome">+ Add event</button></div>
@@ -141,6 +141,9 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 </div>
 <div class="tpane" id="panePay" role="tabpanel" hidden><div class="cardw pane">
   <div class="paybox spend" id="spendCard"><div id="pstrip"></div><div id="budBox"></div></div>
+  <div class="paybox qconv" id="qconv"><div class="qch"><span class="psl">Convert</span><span class="qrate" id="qRate"></span></div>
+    <div class="qin"><input id="qAmt" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Amount" aria-label="Amount to convert"><div class="pcur" id="qCur" role="group" aria-label="Currency"></div></div>
+    <div class="qout" id="qOut" aria-live="polite"></div></div>
     <form id="payForm" class="pform">
       <div class="pfh"><b id="payFormT">New payment</b><button type="button" class="pcx" id="payCancelEdit" hidden>Cancel edit</button></div>
       <button type="button" class="pscan" id="payScan"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7V5.5a2 2 0 0 1 2-2H7M13 3.5h2.5a2 2 0 0 1 2 2V7M17.5 13v1.5a2 2 0 0 1-2 2H13M7 16.5H4.5a2 2 0 0 1-2-2V13M6.5 7.5h7M6.5 10h7M6.5 12.5h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Scan receipt</span></button><input type="file" id="payScanIn" accept="image/*" hidden>
@@ -165,6 +168,10 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <button type="button" class="sact tadd" id="tixAddBtn">+ Add ticket</button><input type="file" id="tixIn" accept="image/*,application/pdf" hidden>
   <p class="tixmsg" id="tixMsg" aria-live="polite"></p>
   <div id="tixList"></div>
+</div></div>
+<div class="tpane" id="paneFav" role="tabpanel" hidden><div class="cardw pane">
+  <button type="button" class="sact tadd" id="favAddBtn">+ Add favourite</button>
+  <div id="favList"></div>
 </div></div>
 
 <style>
@@ -283,6 +290,16 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="nb" id="nowBody"></div>
   <div class="nf"><a class="home" id="homeBtn" target="_blank" rel="noopener">Take me home</a><a class="homeg" id="homeG" target="_blank" rel="noopener" hidden>Google Maps</a></div>
 </div>
+<div class="nowv" id="phr" hidden role="dialog" aria-label="Phrases">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="nh"><h3>Phrases</h3><button class="x" id="phrClose" aria-label="Close">×</button></div>
+  <div class="nb phb"><div class="phlang" id="phLang" role="tablist" aria-label="Language"></div><p class="small phwhy" id="phWhy"></p><div id="phBody"></div></div>
+</div>
+<div class="phc" id="phc" hidden role="dialog" aria-modal="true" aria-label="Phrase">
+  <button type="button" class="x" id="phcClose" aria-label="Close">×</button>
+  <div class="phcin"><p class="phcen" id="phcEn"></p><b id="phcText" lang="de"></b><p class="phcsay" id="phcSay"></p><p class="phcnote" id="phcNote"></p>
+  <button type="button" class="sact" id="phcSpeak">Say it out loud</button></div>
+</div>
 <div class="shscrim" id="shScrim" hidden></div>
 <div class="nowv" id="near" hidden role="dialog" aria-label="Discover">
   <div class="grab" aria-hidden="true"></div>
@@ -290,6 +307,18 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="nchips" id="nearChips"></div>
   <div class="nb" id="nearBody"></div>
 </div>
+<div class="pscrim" id="favScrim" hidden></div>
+<form class="pop" id="favd" hidden aria-labelledby="favTitle" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto">
+  <h3 id="favTitle">New favourite</h3>
+  <label>Name<input id="favName" autocomplete="off" autocorrect="off" placeholder="Start typing, e.g. Café Central"></label>
+  <div class="sug" id="favSug"></div>
+  <div class="ptype" id="favKind" role="group" aria-label="Type"></div>
+  <label>Address<input id="favAddr" autocomplete="off" placeholder="Street, town"></label>
+  <label>Map link (optional)<input id="favLink" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="Paste a Google Maps or Apple Maps link"></label>
+  <label>Note (optional)<input id="favNote" autocomplete="off" placeholder="e.g. Try the Sachertorte"></label>
+  <p class="arr" id="favMsg" aria-live="polite"></p>
+  <div class="acts"><button type="button" id="favCancel">Cancel</button><button class="pri">Save</button></div>
+</form>
 <div class="pscrim" id="tixScrim" hidden></div>
 <form class="pop" id="tixd" hidden aria-labelledby="tixTitle" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 24px))">
   <h3 id="tixTitle">New ticket</h3>
@@ -884,6 +913,69 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 .dtix .lb{width:100%;font-size:13px;color:var(--mute)}
 .tixchip{display:inline-flex;align-items:center;gap:7px;border:0;background:var(--fill2);color:var(--ink);font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 12px;cursor:pointer;max-width:100%}
 .tixchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* quick converter */
+.qconv{display:block!important;padding:14px!important;margin:0 0 12px!important;cursor:default}
+.qch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.qch .psl{font-size:14px;color:var(--mute)}.qrate{font-size:12px;color:var(--mute);text-align:right}
+.qin{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.qin input{min-width:0;font-family:var(--disp);font-weight:800;font-size:28px;letter-spacing:-.03em;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:4px 12px;min-height:52px;-webkit-appearance:none}
+.qin .pcur{display:grid;grid-template-columns:repeat(2,1fr);gap:2px}
+.qin .pcur button{min-height:25px!important;padding:0 10px!important;font-size:13px!important;font-weight:700}
+.qout{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.qout div{display:flex;flex-direction:column;gap:2px;padding-left:10px;border-left:1px solid var(--line);min-width:0}
+.qout div:first-child{padding-left:0;border-left:0}
+.qout span{font-size:12px;color:var(--mute)}
+.qout b{font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qout p{grid-column:1/-1;margin:0;font-size:14px;color:var(--mute)}
+
+/* five tabs: narrow width of the same face so labels fit */
+.ttin{grid-template-columns:repeat(5,1fr)!important}
+.ttin button{font-stretch:80%;font-size:15.5px!important;padding:0 2px!important}
+/* favourites */
+.favg{font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:-.03em;margin:22px 0 8px;line-height:1.1}
+.favr{display:grid;grid-template-columns:56px 1fr auto;gap:6px 12px;align-items:start;padding:10px;background:var(--cell);border-radius:3px;margin-bottom:6px}
+.fth{width:56px;height:56px;border-radius:2px;background:var(--fill2);display:grid;place-items:center;overflow:hidden;color:var(--mute)}
+.fth img{width:100%;height:100%;object-fit:cover;display:block}
+.fbody{min-width:0;display:flex;flex-direction:column;gap:3px}.fbody b{font-size:16px;line-height:1.25;word-break:break-word}
+.fbody .small{font-size:13px;color:var(--mute);line-height:1.35}.fnote{font-size:14px;line-height:1.35}
+.fdist{font-family:var(--disp);font-weight:700;font-size:14px;color:var(--ink)}
+.favr .acts2{display:flex;gap:6px}
+.favr .acts2 .edit.ico{width:36px;min-width:36px;height:36px;min-height:36px!important}
+.favr .acts2 .edit.ico.del.arm{width:auto!important;min-width:0!important;padding:0 14px!important;background:#e5484d!important;color:#fff!important;font-weight:700;font-size:15px}
+.favr .dirs{grid-column:1/-1;margin:4px 0 0}
+.nt .nstar{margin-left:auto;border:0;background:none;color:var(--mute);width:40px;height:36px;min-height:36px;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.nt .nstar[aria-pressed="true"]{color:var(--ink)}
+.nt{align-items:center}
+
+/* leave-by card on Now */
+.leave{display:flex;flex-direction:column;gap:4px;background:var(--cell);border-left:4px solid var(--lampfill);padding:12px 14px;margin:10px 0 14px;border-radius:3px}
+.leave b{font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:-.04em;line-height:1.05}
+.leave .lin{font-family:var(--disp);font-weight:700;font-size:15px;color:var(--lamp)}
+.leave .small{font-size:14px;color:var(--mute);line-height:1.4}
+.leave .leaveadd{align-self:flex-start;border:0;background:var(--fill2);color:var(--ink);font-family:var(--disp);font-weight:700;font-size:15px;min-height:40px;padding:0 14px;margin-top:4px;cursor:pointer}
+
+/* phrases */
+.phb{padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
+.phlang{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:0 0 6px}
+.phlang button{border:0;background:none;color:var(--mute);font-family:var(--disp);font-weight:700;font-size:17px;min-height:44px;box-shadow:inset 0 -3px 0 transparent;border-radius:0!important;cursor:pointer}
+.phlang button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+.phwhy{margin:6px 0 4px}.phwhy:empty{display:none}
+.phwhere{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.phwhere button{border:0;background:var(--fill2);color:var(--ink);font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:0 12px;cursor:pointer}
+.phr{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:11px 2px;cursor:pointer;border-radius:0!important}
+.phr .phe{font-size:13px;color:var(--mute)}
+.phr b{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:-.02em;line-height:1.2}
+.phr .phs{font-size:13px;color:var(--mute)}
+.phc{position:fixed;inset:0;z-index:5100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 56px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+.phc[hidden]{display:none}
+.phc>.x{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px}
+.phcin{display:flex;flex-direction:column;gap:12px;max-width:640px;width:100%}
+.phcen{margin:0;font-size:16px;color:var(--mute)}
+.phc b{font-family:var(--disp);font-weight:800;font-size:clamp(40px,12vw,76px);letter-spacing:-.04em;line-height:1.02;word-break:break-word}
+.phcsay{margin:0;font-size:18px;color:var(--ink)}
+.phcnote{margin:0;font-size:15px;color:var(--mute);line-height:1.4}.phcnote:empty{display:none}
+#phcSpeak{align-self:flex-start;margin-top:10px;min-height:48px;padding:0 18px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -1038,7 +1130,7 @@ function note(){
 }
 
 function draw(){
-  derive();try{tixSoon();if(TAB==='tix')renderTix()}catch(e){}
+  derive();try{tixSoon();if(TAB==='tix')renderTix();if(TAB==='fav')renderFavs()}catch(e){}
   const Y=DATA.year||2026,M=DATA.month||12;
   header();payStrip();nowWx();renderTodos();clearTimeout(window._rt);window._rt=setTimeout(drawRoute,300);try{const B=DATA.budget,te=spentEUR(p=>p.at.slice(0,10)===dateOf(nowAbs()));void B&&B.daily>0&&te!=null&&te>0?'· '+money(fromEUR(te,B.cur),B.cur)+' today':''}catch(e){}
   
@@ -1475,7 +1567,7 @@ function renderNow(){
       return `<div class="ncard"><div class="nt">${icon(m.mode,16)} <b>${esc(whenTxt(m.t))}</b>${x.s>t?`<span class="in">in ${esc(inTxt(x.s-t))}</span>`:'<span class="in live">now</span>'}</div><div class="nn">${esc(modeName(m.mode))} to ${esc(m.to)}${m.name?` · ${esc(m.name)}`:''}</div>${m.fromPlace?`<div class="small">From ${esc(m.fromPlace)}</div>`:''}${m.lat!=null?`<div class="dirs"><a href="${aLink(p)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(p)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`}
     const a=x.a;return `<div class="ncard" style="--c:${esc(tcol(a))}"><div class="nt">${ticon(a.type,14)} <b>${esc(whenTxt(x.s))}</b>${x.s>t?`<span class="in">in ${esc(inTxt(x.s-t))}</span>`:'<span class="in live">now</span>'}</div><div class="nn">${esc(a.title)}</div>${a.place||a.address?`<div class="small">${esc(a.place||a.address)}</div>`:''}${a.lat!=null?`<div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`};
   const today=dateOf(t),si=nowStopIndex(),st=si!=null?DATA.stops[si]:null,h=st&&st.hotel;
-  $('#nowBody').innerHTML=`<div class="nwhere">${esc(where)}</div>${dayInfoHTML(today)}
+  $('#nowBody').innerHTML=`<div class="nwhere">${esc(where)}</div>${leaveHTML(t)}${dayInfoHTML(today)}
     ${cur.length?`<h4>Happening now</h4>${cur.map(card).join('')}`:''}
     <h4>Next up</h4>${next.length?next.map(card).join(''):'<p class="small">Nothing else planned.</p>'}`;
   const hb=$('#homeBtn');
@@ -1484,8 +1576,35 @@ function renderNow(){
   else{hb.textContent='Take me home';hb.removeAttribute('href');hb.onclick=e=>e.preventDefault()}
   $('#homeG').hidden=!(h&&h.lat!=null);if(h&&h.lat!=null)$('#homeG').href=homeLinks(h).g;
 }
+$('#nowBody').addEventListener('click',e=>{const b=e.target.closest('[data-lhotel]');if(b){hideSheet($('#now'));openHotel(+b.dataset.lhotel)}});
 function openNow(){fetchWx().then(()=>{if(!$('#now').hidden)renderNow()});renderNow();showSheet($('#now'))}
 $('#nowClose').onclick=()=>hideSheet($('#now'));
+
+
+// ---------- leave-by times ----------
+// Hotel of the city you're leaving -> departure point. Walk if it's a reasonable walk, otherwise taxi or transit.
+let ROUTES={};try{ROUTES=JSON.parse(LS.get('tripRoutes')||'{}')||{}}catch(e){}const routeBusy=new Set();
+const rkey=(a,b)=>`${(+a.lat).toFixed(4)},${(+a.lng).toFixed(4)}>${(+b.lat).toFixed(4)},${(+b.lng).toFixed(4)}`;
+function routeEst(a,b){const km=kmBetween(a.lat,a.lng,b.lat,b.lng);return {walk:Math.round(km*1.3/4.7*60),car:Math.round(km*1.4/32*60+6),km:km*1.3,est:true}}
+async function routeFetch(a,b){const k=rkey(a,b);if(ROUTES[k]||routeBusy.has(k)||!navigator.onLine)return ROUTES[k];routeBusy.add(k);
+  const one=async p=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);try{const j=await (await fetch(`https://routing.openstreetmap.de/routed-${p}/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=false`,{signal:ac.signal})).json();return j&&j.routes&&j.routes[0]}finally{clearTimeout(to)}};
+  try{const [w,c]=await Promise.all([one('foot').catch(()=>null),one('car').catch(()=>null)]);
+    if(w||c){const e=routeEst(a,b);ROUTES[k]={walk:w?Math.round(w.duration/60):e.walk,car:c?Math.round(c.duration/60):e.car,km:(w||c).distance/1000};LS.set('tripRoutes',JSON.stringify(ROUTES))}}catch(e){}finally{routeBusy.delete(k)}
+  return ROUTES[k]}
+function leaveBy(m){const home=m.k===0||m.k>=DATA.stops.length,fromStop=m.k>=1?DATA.stops[m.k-1]:null,h=fromStop&&fromStop.hotel;
+  const buf=m.mode==='plane'?(home?180:120):m.mode==='car'?0:10;const noun=m.mode==='plane'?'flight':m.mode==='bus'?'bus':m.mode==='car'?'drive':'train';
+  if(m.k===0)return {need:null,text:`Be at the airport by ${ap(((m.t-buf)%1440+1440)%1440)}`,sub:`${buf/60} hours before your ${ap(((m.t)%1440+1440)%1440)} flight.`,at:m.t-buf};
+  if(!h||h.lat==null)return {need:'hotel',si:m.k-1,city:fromStop?fromStop.city:''};
+  if(m.lat==null)return {need:'from',k:m.k};
+  const a={lat:h.lat,lng:h.lng},b={lat:m.lat,lng:m.lng},r=ROUTES[rkey(a,b)]||routeEst(a,b);if(!ROUTES[rkey(a,b)])routeFetch(a,b).then(x=>{if(x&&!$('#now').hidden)renderNow()});
+  const walk=r.walk<=35,go=walk?Math.max(2,r.walk):Math.round(r.car*1.3+10),at=m.t-buf-go,place=m.fromPlace||'the departure point';
+  const how=walk?`${go} min walk to ${place}`:`About ${go} min by taxi or public transport to ${place}`;
+  return {need:null,at,text:`Leave the hotel by ${ap((at%1440+1440)%1440)}`,sub:`For the ${ap((m.t%1440+1440)%1440)} ${noun}. ${how}${buf?`, plus ${buf>=60?buf/60+' hours':buf+' min'} ${m.mode==='plane'?'at the airport':'to find the platform'}`:''}.${r.est?' Estimated from the distance until there’s a connection.':''}`}}
+function leaveHTML(t){const m=MV.find(m=>m.t>t&&m.t-t<20*60)||MV.find(m=>m.t>t&&dateOf(m.t)===dateOf(t));if(!m)return'';const x=leaveBy(m);
+  if(x.need==='hotel')return `<div class="leave"><span class="small">${icon(m.mode,14)} ${esc(modeName(m.mode))} to ${esc(m.to)} at ${esc(ap((m.t%1440+1440)%1440))}</span><button type="button" class="leaveadd" data-lhotel="${x.si}">Add your ${esc(x.city)} hotel to see when to leave</button></div>`;
+  if(x.need==='from')return `<div class="leave"><span class="small">${icon(m.mode,14)} ${esc(modeName(m.mode))} to ${esc(m.to)} at ${esc(ap((m.t%1440+1440)%1440))}</span><span class="small">Set where it leaves from (pencil on the travel in the calendar) to see when to leave.</span></div>`;
+  const left=x.at-t;return `<div class="leave"><span class="small">${icon(m.mode,14)} ${esc(modeName(m.mode))} to ${esc(m.to)}</span><b>${esc(x.text)}</b><span class="lin">${left>0?`in ${esc(inTxt(left))}`:'now'}</span><span class="small">${esc(x.sub)}</span></div>`}
+function prefetchRoutes(){if(!navigator.onLine)return;MV.forEach((m,i)=>{const st=m.k>=1?DATA.stops[m.k-1]:null,h=st&&st.hotel;if(h&&h.lat!=null&&m.lat!=null)setTimeout(()=>routeFetch({lat:h.lat,lng:h.lng},{lat:m.lat,lng:m.lng}),1500*i)})}
 
 // ---------- generic place search-as-you-type (Photon) ----------
 function attachSuggest(input,box,getBias,onPick,prefer){
@@ -1640,7 +1759,7 @@ function hideSheet(el){el.classList.remove('on');$('#shScrim').hidden=true;setTi
 $('#shScrim').onclick=()=>{if(!$('#now').hidden)hideSheet($('#now'));};
 sheetDrag($('#now'),[$('#now .grab'),$('#now .nh')],()=>hideSheet($('#now')));
 
-for(const [f,close] of [['#evd',()=>closeEvent()],['#trd',()=>closeTravel()],['#ed',()=>closeEditor()],['#hot',()=>closeHotel()]]){const el=$(f);el.classList.add('sheet');const g=document.createElement('div');g.className='grab';g.setAttribute('aria-hidden','true');el.prepend(g);sheetDrag(el,[g],close)}
+for(const [f,close] of [['#evd',()=>closeEvent()],['#trd',()=>closeTravel()],['#ed',()=>closeEditor()],['#hot',()=>closeHotel()],['#tixd',()=>closeTixForm()],['#favd',()=>closeFav()]]){const el=$(f);el.classList.add('sheet');const g=document.createElement('div');g.className='grab';g.setAttribute('aria-hidden','true');el.prepend(g);sheetDrag(el,[g],close)}
 (function(){const vv=window.visualViewport;if(!vv)return;
   const fit=()=>{const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--kb',kb+'px');document.documentElement.style.setProperty('--vvh',vv.height+'px')};
   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();
@@ -1818,7 +1937,7 @@ function renderNear(){
     const st=r.open===true?`<span class="op y">Open${r.until?` until ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:r.open===false&&r.until&&(r.until-new Date())<75*60000?`<span class="op s">Opens at ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}</span>`:r.open===false?`<span class="op n">Closed${r.until?` · opens ${esc(r.until.toDateString()===new Date().toDateString()?'':r.until.toLocaleDateString([], {weekday:'short'})+' ')}${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:'<span class="op u">Hours unknown</span>';
     const ph=photoOf(r),web=/^https?:\/\//.test(r.web)?r.web:(r.web?'https://'+r.web:'');
     return `<div class="ncard rich" data-rid="${esc(r.id)}"><div class="nph"${ph?'':' hidden'}>${ph?`<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.parentNode.hidden=true">`:''}</div>
-      <div class="nt"><b>${esc(NEAR.find(x=>x[0]===r.cat)[1])}</b><span class="in">${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} · ${walk} min walk</span></div><div class="nn">${esc(r.name)}</div>
+      <div class="nt"><b>${esc(NEAR.find(x=>x[0]===r.cat)[1])}</b><span class="in">${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} · ${walk} min walk</span>${(()=>{const on=!!favOf(r);return `<button type="button" class="nstar" data-fav="${esc(r.id)}" aria-pressed="${on}" aria-label="${on?'Remove from favourites':'Add to favourites'}">${STAR(on)}</button>`})()}</div><div class="nn">${esc(r.name)}</div>
       <div class="ndesc small"${r.about||r.desc?'':' hidden'}>${esc(r.about||r.desc)}</div>
       <div class="small">${st}${r.today?` · Today ${esc(r.today)}`:''}</div>
       ${r.cuisine||r.addr?`<div class="small">${r.cuisine?esc(r.cuisine.replace(/_/g,' ').replace(/;/g,', ').replace(/^./,c=>c.toUpperCase())):''}${r.cuisine&&r.addr?' · ':''}${r.addr?esc(r.addr):''}</div>`:''}
@@ -2023,15 +2142,182 @@ $('#tixList').addEventListener('click',e=>{const ed=e.target.closest('[data-tixe
     try{(await caches.open(TIXC)).delete(tixUrl(id))}catch(err){}renderTix();tixFlush()})}});
 addEventListener('online',()=>tixSoon());
 
+
+// ---------- quick converter ----------
+const QC=[['AED','AED'],['EUR','Euro'],['CHF','Franc'],['CAD','CAD']];let qCur=LS.get('tripQCur')||'AED';
+const qFmt=(v,c)=>(c==='EUR'?'€':c==='CAD'?'CA$':c+' ')+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function renderConv(){const v=parseFloat(($('#qAmt').value||'').replace(/\s/g,'').replace(',','.'));
+  $('#qCur').innerHTML=QC.map(([c,n])=>`<button type="button" data-qc="${c}" aria-pressed="${c===qCur}">${c}</button>`).join('');
+  $('#qRate').textContent=RATES&&RATES.at?`Rates from ${shortD(new Date(RATES.at-new Date(RATES.at).getTimezoneOffset()*6e4).toISOString())}`:'';
+  if(!RATES||!RATES.CHF||!RATES.AED||!RATES.CAD){$('#qOut').innerHTML='<p>Connect to the internet once to load exchange rates. After that this works offline.</p>';return}
+  const e=v>0?toEUR(v,qCur):null;
+  $('#qOut').innerHTML=QC.filter(([c])=>c!==qCur).map(([c,n])=>`<div><span>${n}</span><b>${e!=null?esc(qFmt(fromEUR(e,c),c)):'–'}</b></div>`).join('')}
+$('#qAmt').addEventListener('input',renderConv);
+$('#qCur').addEventListener('click',e=>{const b=e.target.closest('[data-qc]');if(!b)return;qCur=b.dataset.qc;LS.set('tripQCur',qCur);renderConv()});
+
+
+// ---------- favourites ----------
+const FKINDS=[['food','Food & drink'],['sightseeing','Sight'],['activity','Activity'],['market','Market'],['shopping','Shopping'],['other','Other']];
+const fIcon=(k,sz=16)=>TICON[k]?ticon(k,sz):`<svg width="${sz}" height="${sz}" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s5-4.4 5-8.2A5 5 0 0 0 3 6.3c0 3.8 5 8.2 5 8.2z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6.3" r="1.7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+const STAR=on=>`<svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.6l2.3 4.8 5.2.7-3.8 3.6 1 5.2L10 14.4l-4.7 2.5 1-5.2-3.8-3.6 5.2-.7z" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+let favKind='food',favEdit=null,favPick=null,favPos=null;
+const favs=()=>DATA.favs||(DATA.favs=[]);
+function llFromLink(u){const m=String(u||'').match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/)||String(u||'').match(/[?&](?:q|ll|daddr|destination|query)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/);return m?{lat:+(+m[1]).toFixed(5),lng:+(+m[2]).toFixed(5)}:null}
+function favLink(f,w){const l=f.link||'';if(w==='g'&&/google\.[a-z.]+\/maps|maps\.google|goo\.gl|maps\.app\.goo/.test(l))return l;if(w==='a'&&/maps\.apple\.com/.test(l))return l;
+  if(f.lat!=null)return w==='g'?gLink({lat:f.lat,lng:f.lng}):aLink({lat:f.lat,lng:f.lng,title:f.name});
+  const q=encodeURIComponent([f.name,f.address].filter(Boolean).join(', '));return w==='g'?`https://www.google.com/maps/search/?api=1&query=${q}`:`https://maps.apple.com/?q=${q}`}
+function favCity(f){if(f.lat==null)return f.city||'';let best=null,bd=40;for(const st of DATA.stops){if(st.lat==null)continue;const d=kmBetween(f.lat,f.lng,st.lat,st.lng);if(d<bd){bd=d;best=st.city}}return best||f.city||''}
+const favDist=f=>{const p=favPos||nearPos;return p&&f.lat!=null?kmBetween(p.lat,p.lng,f.lat,f.lng):null};
+const fmtKm=d=>d<1?`${Math.round(d*1000/10)*10} m`:`${d<10?d.toFixed(1):Math.round(d)} km`;
+function renderFavs(){const F=favs(),box=$('#favList');if(!box)return;
+  if(!F.length){box.innerHTML='<p class="tixempty">Save cafés, restaurants, sights and anything else you want to get to. Add them here, or tap the star on any place in Discover. They work offline.</p>';return}
+  const order=[...new Set(DATA.stops.map(s=>s.city))],groups={};for(const f of F){const c=favCity(f)||'';(groups[c]=groups[c]||[]).push(f)}
+  const keys=Object.keys(groups).sort((a,b)=>(a===''?1e3:order.indexOf(a)<0?999:order.indexOf(a))-(b===''?1e3:order.indexOf(b)<0?999:order.indexOf(b)));
+  box.innerHTML=keys.map(c=>`<h3 class="favg">${esc(c||'Other places')}</h3>`+groups[c].map(f=>({f,d:favDist(f)})).sort((a,b)=>a.d!=null&&b.d!=null?a.d-b.d:(a.f.added||'')<(b.f.added||'')?-1:1).map(({f,d})=>{const kn=(FKINDS.find(k=>k[0]===f.kind)||FKINDS[5])[1];
+    return `<div class="favr"><span class="fth">${f.photo?`<img src="${esc(f.photo)}" alt="" loading="lazy" onerror="this.remove()">`:''}${f.photo?'':fIcon(f.kind,22)}</span>
+      <div class="fbody"><b>${esc(f.name)}</b><span class="small">${esc(kn)}${f.address?` · ${esc(f.address)}`:''}</span>${f.note?`<span class="fnote">${esc(f.note)}</span>`:''}${d!=null?`<span class="fdist">${esc(fmtKm(d))} away</span>`:''}</div>
+      <span class="acts2"><button type="button" class="edit ico" data-favedit="${esc(f.id)}" aria-label="Edit favourite">${PENCIL}</button><button type="button" class="edit ico del" data-favdel="${esc(f.id)}" aria-label="Delete favourite">${TRASH}</button></span>
+      <div class="dirs"><a href="${esc(favLink(f,'a'))}" target="_blank" rel="noopener">Apple Maps</a><a href="${esc(favLink(f,'g'))}" target="_blank" rel="noopener">Google Maps</a></div></div>`}).join('')).join('')}
+async function favLocate(){if(favPos||!navigator.geolocation)return;try{const p=navigator.permissions&&await navigator.permissions.query({name:'geolocation'});if(!p||p.state!=='granted')return;
+  navigator.geolocation.getCurrentPosition(x=>{favPos={lat:x.coords.latitude,lng:x.coords.longitude};if(TAB==='fav')renderFavs()},()=>{},{maximumAge:120000,timeout:8000})}catch(e){}}
+function favBias(){const p=favPos||nearPos;if(p)return p;const d=nowLocal();return stopFor(d.slice(0,10),d.slice(11,16))}
+function openFav(f){favEdit=f?f.id:null;favPick=null;favKind=f?f.kind||'other':'food';$('#favTitle').textContent=f?'Edit favourite':'New favourite';
+  $('#favName').value=f?f.name:'';$('#favAddr').value=f?f.address||'':'';$('#favLink').value=f?f.link||'':'';$('#favNote').value=f?f.note||'':'';$('#favMsg').textContent='';$('#favSug').innerHTML='';favKinds();
+  $('#favd').hidden=false;$('#favScrim').hidden=false;if(!f)setTimeout(()=>$('#favName').focus(),50)}
+function closeFav(){$('#favd').hidden=true;$('#favScrim').hidden=true;favEdit=null;favPick=null}
+function favKinds(){$('#favKind').innerHTML=FKINDS.map(([k,n])=>`<button type="button" data-fk="${k}" aria-pressed="${k===favKind}">${fIcon(k,14)}<span>${n}</span></button>`).join('')}
+$('#favKind').addEventListener('click',e=>{const b=e.target.closest('[data-fk]');if(b){favKind=b.dataset.fk;favKinds()}});
+$('#favAddBtn').onclick=()=>openFav(null);$('#favCancel').onclick=closeFav;$('#favScrim').onclick=closeFav;
+attachSuggest($('#favName'),$('#favSug'),favBias,p=>{$('#favName').value=p.name||$('#favName').value;$('#favAddr').value=p.address||'';favPick={address:p.address||'',lat:p.lat,lng:p.lng};$('#favMsg').textContent='Address filled in.'});
+$('#favd').addEventListener('submit',async e=>{e.preventDefault();const name=$('#favName').value.trim();if(!name){$('#favMsg').textContent='Add a name.';$('#favName').focus();return}
+  const address=$('#favAddr').value.trim(),note=$('#favNote').value.trim();let link=$('#favLink').value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
+  const old=favEdit&&favs().find(x=>x.id===favEdit);let ll=null;
+  if(favPick&&favPick.address===address)ll={lat:favPick.lat,lng:favPick.lng};
+  else if(link&&llFromLink(link))ll=llFromLink(link);
+  else if(old&&old.address===address&&(old.link||'')===link&&old.lat!=null)ll={lat:old.lat,lng:old.lng};
+  else if((address||name)&&navigator.onLine){$('#favMsg').textContent='Finding the place on the map…';
+    try{const b=favBias(),q=encodeURIComponent([name,address].filter(Boolean).join(', '));const j=await (await fetch(`https://photon.komoot.io/api/?q=${q}&limit=1&lang=en${b&&b.lat!=null?`&lat=${b.lat}&lon=${b.lng}&location_bias_scale=0.6`:''}`)).json();
+      const f=j.features&&j.features[0];if(f){const [x,y]=f.geometry.coordinates;ll={lat:+y.toFixed(5),lng:+x.toFixed(5)}}}catch(err){}}
+  const rec={name,kind:favKind,address,link,note,lat:ll?ll.lat:null,lng:ll?ll.lng:null};
+  if(old)Object.assign(old,rec);else favs().push({id:uid('f'),...rec,added:new Date().toISOString()});
+  save();closeFav();renderFavs()});
+$('#favList').addEventListener('click',e=>{const ed=e.target.closest('[data-favedit]');if(ed){const f=favs().find(x=>x.id===ed.dataset.favedit);if(f)openFav(f);return}
+  const dl=e.target.closest('[data-favdel]');if(dl)armConfirm(dl,()=>{hist.push(JSON.stringify(DATA));DATA.favs=favs().filter(x=>x.id!==dl.dataset.favdel);save();renderFavs()})});
+// star in Discover
+const favOf=r=>favs().find(f=>f.rid===r.id)||favs().find(f=>f.name===r.name&&f.lat!=null&&kmBetween(f.lat,f.lng,r.lat,r.lng)<0.06);
+const NEARKIND={cafe:'food',bakery:'food',food:'food',bar:'food',choc:'shopping',mall:'shopping',sight:'sightseeing',museum:'sightseeing',park:'sightseeing',market:'market',xmas:'market'};
+$('#nearBody').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(!b)return;const r=nearRes.find(x=>x.id===b.dataset.fav);if(!r)return;const f=favOf(r);
+  if(f)DATA.favs=favs().filter(x=>x!==f);
+  else favs().push({id:uid('f'),name:r.name,kind:NEARKIND[r.cat]||'other',address:r.addr||'',link:'',note:'',lat:+r.lat.toFixed(5),lng:+r.lng.toFixed(5),photo:photoOf(r)||'',rid:r.id,added:new Date().toISOString()});
+  save();const on=!f;b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Remove from favourites':'Add to favourites');b.innerHTML=STAR(on)});
+
+// ---------- phrase cards ----------
+// [english, german, german sounds-like, french, french sounds-like, note?]. {city} and {hotel} are filled in.
+const PHR=[
+ ['Basics',[
+  ['Hello','Hallo','HAH-loh','Bonjour','bohn-ZHOOR','hello'],
+  ['Good morning','Guten Morgen','GOO-ten MOR-gen','Bonjour','bohn-ZHOOR'],
+  ['Good evening','Guten Abend','GOO-ten AH-bent','Bonsoir','bohn-SWAHR'],
+  ['Goodbye','Auf Wiedersehen','owf VEE-der-zay-en','Au revoir','oh ruh-VWAHR'],
+  ['Please','Bitte','BIT-teh','S’il vous plaît','seel voo PLEH'],
+  ['Thank you','Danke','DAHN-keh','Merci','mair-SEE','thanks'],
+  ['Thank you very much','Vielen Dank','FEE-len dahnk','Merci beaucoup','mair-SEE boh-KOO'],
+  ['You’re welcome','Gern geschehen','gairn geh-SHAY-en','De rien','duh ree-EN'],
+  ['Sorry','Entschuldigung','ent-SHOOL-dee-goong','Pardon','par-DOHN'],
+  ['I’m sorry','Es tut mir leid','es toot meer LITE','Je suis désolé','zhuh swee day-zoh-LAY','sorryfr'],
+  ['Excuse me, can I get past?','Darf ich mal vorbei?','darf ikh mahl for-BYE','Excusez-moi, je peux passer ?','ex-kew-zay MWAH, zhuh puh pah-SAY'],
+  ['Yes','Ja','yah','Oui','wee'],
+  ['No','Nein','nine','Non','nohn'],
+  ['Do you speak English?','Sprechen Sie Englisch?','SHPREKH-en zee ENG-lish','Vous parlez anglais ?','voo par-LAY ahn-GLEH'],
+  ['I don’t understand','Ich verstehe nicht','ikh fer-SHTAY-eh nikht','Je ne comprends pas','zhuh nuh kohm-PRAHN pah'],
+  ['Could you write it down, please?','Können Sie das bitte aufschreiben?','KÖN-en zee dahs BIT-teh OWF-shry-ben','Vous pouvez l’écrire, s’il vous plaît ?','voo poo-VAY lay-KREER, seel voo PLEH'],
+  ['How much is it?','Was kostet das?','vahs KOS-tet dahs','C’est combien ?','say kohm-BYAN'],
+ ]],
+ ['Eating',[
+  ['A table for two, please','Einen Tisch für zwei, bitte','EYE-nen tish für TSVY, BIT-teh','Une table pour deux, s’il vous plaît','ewn TAH-bluh poor DUH, seel voo PLEH'],
+  ['The menu, please','Die Speisekarte, bitte','dee SHPY-zeh-kar-teh, BIT-teh','La carte, s’il vous plaît','lah KART, seel voo PLEH'],
+  ['Tap water, please','Ein Leitungswasser, bitte','eyn LY-toongs-vah-ser, BIT-teh','Une carafe d’eau, s’il vous plaît','ewn kah-RAHF DOH, seel voo PLEH'],
+  ['Is this vegetarian?','Ist das vegetarisch?','ist dahs veh-geh-TAH-rish','C’est végétarien ?','say vay-zhay-tah-RYAN'],
+  ['Without meat, please','Ohne Fleisch, bitte','OH-neh FLYSH, BIT-teh','Sans viande, s’il vous plaît','sahn vee-AHND, seel voo PLEH'],
+  ['The bill, please','Die Rechnung, bitte','dee REKH-noong, BIT-teh','L’addition, s’il vous plaît','lah-dee-SYOHN, seel voo PLEH','bill'],
+  ['Can I pay by card?','Kann ich mit Karte zahlen?','kahn ikh mit KAR-teh TSAH-len','Je peux payer par carte ?','zhuh puh pay-YAY par KART'],
+  ['Delicious!','Sehr lecker!','zair LEK-er','C’est délicieux !','say day-lee-SYUH'],
+  ['Cheers!','Prost!','prohst','Santé !','sahn-TAY'],
+ ]],
+ ['Getting around',[
+  ['A ticket to {city}, please','Eine Fahrkarte nach {city}, bitte','EYE-neh FAHR-kar-teh nahkh {city}, BIT-teh','Un billet pour {city}, s’il vous plaît','uhn bee-YEH poor {city}, seel voo PLEH','ticket'],
+  ['Which platform?','Welches Gleis?','VEL-khes GLICE','Quelle voie ?','kel VWAH'],
+  ['Does this train go to {city}?','Fährt dieser Zug nach {city}?','fairt DEE-zer tsook nahkh {city}','Ce train va à {city} ?','suh TRAN vah ah {city}'],
+  ['Is this seat free?','Ist der Platz frei?','ist dair PLAHTS fry','Cette place est libre ?','set PLAHS ay LEE-bruh'],
+ ]],
+ ['Help',[
+  ['Help!','Hilfe!','HIL-feh','Au secours !','oh suh-KOOR','help'],
+  ['I need a doctor','Ich brauche einen Arzt','ikh BROW-kheh EYE-nen ARTST','J’ai besoin d’un médecin','zhay buh-ZWAN duhn mayd-SAN'],
+  ['Please call an ambulance','Bitte rufen Sie einen Krankenwagen','BIT-teh ROO-fen zee EYE-nen KRAHN-ken-vah-gen','Appelez une ambulance, s’il vous plaît','ah-pluh-LAY ewn ahm-bew-LAHNS, seel voo PLEH'],
+  ['I’ve lost my passport','Ich habe meinen Pass verloren','ikh HAH-beh MY-nen PAHSS fer-LOR-en','J’ai perdu mon passeport','zhay pair-DEW mohn pahs-POR'],
+ ]],
+];
+// "Where is …?" [thing, german, sounds-like, french, sounds-like, note]
+const WHERE=[
+ ['the toilet','Wo ist die Toilette?','voh ist dee toy-LET-teh','Où sont les toilettes ?','oo sohn lay twah-LET'],
+ ['the train station','Wo ist der Bahnhof?','voh ist dair BAHN-hohf','Où est la gare ?','oo eh lah GAR'],
+ ['the exit','Wo ist der Ausgang?','voh ist dair OWS-gahng','Où est la sortie ?','oo eh lah sor-TEE'],
+ ['the bus stop','Wo ist die Bushaltestelle?','voh ist dee BOOS-hal-teh-shtel-eh','Où est l’arrêt de bus ?','oo eh lah-REH duh BEWS'],
+ ['the ticket office','Wo ist der Fahrkartenschalter?','voh ist dair FAHR-kar-ten-shal-ter','Où est le guichet ?','oo eh luh gee-SHEH','office'],
+ ['left luggage','Wo ist die Gepäckaufbewahrung?','voh ist dee geh-PECK-owf-beh-vah-roong','Où est la consigne ?','oo eh lah kohn-SEEN-yuh'],
+ ['the lift','Wo ist der Aufzug?','voh ist dair OWF-tsook','Où est l’ascenseur ?','oo eh lah-sahn-SUR'],
+ ['a pharmacy','Wo ist hier eine Apotheke?','voh ist heer EYE-neh ah-poh-TAY-keh','Où est la pharmacie la plus proche ?','oo eh lah far-mah-SEE lah plew PROSH'],
+ ['the hospital','Wo ist das Krankenhaus?','voh ist dahs KRAHN-ken-hows','Où est l’hôpital ?','oo eh loh-pee-TAHL','hospital'],
+ ['a supermarket','Wo ist hier ein Supermarkt?','voh ist heer eyn ZOO-per-markt','Où est le supermarché ?','oo eh luh sew-pair-mar-SHAY'],
+ ['a cash machine','Wo ist hier ein Geldautomat?','voh ist heer eyn GELT-ow-toh-maht','Où est le distributeur de billets ?','oo eh luh dee-stree-bew-TUR duh bee-YEH','atm'],
+ ['the taxis','Wo ist der Taxistand?','voh ist dair TAK-see-shtahnt','Où sont les taxis ?','oo sohn lay tak-SEE'],
+ ['the cable car','Wo ist die Seilbahn?','voh ist dee ZILE-bahn','Où est le téléphérique ?','oo eh luh tay-lay-fay-REEK'],
+ ['the Christmas market','Wo ist der Weihnachtsmarkt?','voh ist dair VY-nakhts-markt','Où est le marché de Noël ?','oo eh luh mar-SHAY duh noh-EL','xmas'],
+ ['our hotel','Wo ist das Hotel {hotel}?','voh ist dahs hoh-TEL {hotel}','Où est l’hôtel {hotel} ?','oo eh loh-TEL {hotel}','hotel'],
+];
+// Local spellings of trip cities, used inside phrases.
+const CITYLOC={Vienna:{de:'Wien',fr:'Vienne'},Zurich:{de:'Zürich',fr:'Zurich'},Munich:{de:'München',fr:'Munich'},Lucerne:{de:'Luzern',fr:'Lucerne'},Geneva:{de:'Genf',fr:'Genève'},Strasbourg:{de:'Straßburg',fr:'Strasbourg'},Cologne:{de:'Köln',fr:'Cologne'},Basel:{de:'Basel',fr:'Bâle'},Bern:{de:'Bern',fr:'Berne'}};
+const FRCITY=/montreux|gen[eè]v|lausanne|vevey|neuch|fribourg|sion|strasbourg|colmar|paris|lyon|nice|annecy|chamonix/i;
+const langOf=st=>!st?'de':st.country==='FR'||(st.country==='CH'&&FRCITY.test(st.city))?'fr':'de';
+let phLang=null;
+function phCtx(){const t=nowAbs(),si=nowStopIndex(),st=si!=null?DATA.stops[si]:(MV.length&&t<MV[0].t?DATA.stops[0]:null);
+  const nm=MV.find(m=>m.t>t&&m.k<DATA.stops.length);const dest=nm?nm.to:(st?st.city:'');const h=st&&st.hotel&&st.hotel.name?st.hotel.name.replace(/^hotel\s+/i,''):'';
+  return {st,dest,hotel:h}}
+function fill(s,lang,c){const city=c.dest?((CITYLOC[c.dest]||{})[lang]||c.dest):'…';return s.replace(/\{city\}/g,city).replace(/\{hotel\}/g,c.hotel||'…')}
+const PNOTE={de:{hello:st=>st&&st.country==='AT'?'In Austria people usually say Grüß Gott (grüss GOT).':st&&st.country==='CH'?'In Switzerland people usually say Grüezi (GRÜ-et-see).':'Guten Tag (GOO-ten tahk) is the polite version.',
+    thanks:st=>st&&st.country==='CH'?'In Switzerland, Merci is common too.':'',bill:st=>st&&st.country==='AT'?'In Austria you’ll often hear Zahlen, bitte (TSAH-len BIT-teh).':'',
+    ticket:st=>st&&st.country==='CH'?'In Switzerland a ticket is a Billett (bil-YET).':'',office:st=>st&&st.country==='CH'?'In Switzerland: Billettschalter.':'',
+    hospital:st=>st&&st.country==='CH'?'In Switzerland a hospital is a Spital (shpee-TAHL).':'',atm:st=>st&&st.country==='CH'?'In Switzerland: Bancomat.':'',xmas:st=>st&&st.country==='AT'?'In Austria it’s often called a Christkindlmarkt.':'',help:()=>'Emergency number anywhere in Europe: 112.'},
+  fr:{sorryfr:()=>'A woman says désolée (same sound).',atm:st=>st&&st.country==='CH'?'In Switzerland: un bancomat.':'',help:()=>'Emergency number anywhere in Europe: 112.'}};
+function phRow(p,lang,c,i,sec){const L2=lang==='de'?[p[1],p[2]]:[p[3],p[4]];return `<button type="button" class="phr" data-ph="${sec}:${i}"><span class="phe">${esc(fill(p[0],lang,c))}</span><b>${esc(fill(L2[0],lang,c))}</b><span class="phs">${esc(fill(L2[1],lang,c))}</span></button>`}
+function renderPhrases(){const c=phCtx();if(!phLang)phLang=langOf(c.st);const lang=phLang;
+  $('#phLang').innerHTML=[['de','German'],['fr','French']].map(([k,n])=>`<button type="button" data-pl="${k}" aria-selected="${k===lang}">${n}</button>`).join('');
+  const auto=langOf(c.st);$('#phWhy').textContent=c.st?(auto===lang?`${lang==='de'?'German':'French'} is spoken in ${c.st.city}.`:`${c.st.city} speaks ${auto==='de'?'German':'French'}.`):'';
+  $('#phBody').innerHTML=`<h4>Where is …?</h4><div class="phwhere">${WHERE.map((w,i)=>`<button type="button" data-ph="w:${i}">${esc(fill(w[0],lang,c))}</button>`).join('')}</div>`+
+    PHR.map(([title,rows],si)=>`<h4>${esc(title)}</h4>${rows.map((p,i)=>phRow(p,lang,c,i,si)).join('')}`).join('')}
+function phGet(key){const [a,b]=key.split(':');if(a==='w'){const w=WHERE[+b];return {en:`Where is ${w[0]}?`,de:[w[1],w[2]],fr:[w[3],w[4]],note:w[5]}}const p=PHR[+a][1][+b];return {en:p[0],de:[p[1],p[2]],fr:[p[3],p[4]],note:p[5]}}
+function showPhrase(key){const c=phCtx(),lang=phLang,p=phGet(key),L2=p[lang],nf=p.note&&PNOTE[lang][p.note],note=nf?nf(c.st):'';
+  $('#phcText').textContent=fill(L2[0],lang,c);$('#phcSay').textContent=`Sounds like: ${fill(L2[1],lang,c)}`;$('#phcEn').textContent=fill(p.en,lang,c);$('#phcNote').textContent=note;
+  $('#phc').dataset.lang=lang;$('#phcText').setAttribute('lang',lang);$('#phc').hidden=false;$('#phcSpeak').hidden=!('speechSynthesis' in window)}
+function speak(){try{const u=new SpeechSynthesisUtterance($('#phcText').textContent.replace(/…/g,''));u.lang=$('#phc').dataset.lang==='fr'?'fr-FR':'de-DE';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function openPhrases(){phLang=null;renderPhrases();showSheet($('#phr'))}
+$('#phrBtn').onclick=openPhrases;$('#phrClose').onclick=()=>hideSheet($('#phr'));
+sheetDrag($('#phr'),[$('#phr .grab'),$('#phr .nh')],()=>hideSheet($('#phr')));
+$('#phLang').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(b){phLang=b.dataset.pl;renderPhrases()}});
+$('#phBody').addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b)showPhrase(b.dataset.ph)});
+$('#phcClose').onclick=()=>{$('#phc').hidden=true;try{speechSynthesis.cancel()}catch(e){}};$('#phcSpeak').onclick=speak;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#phc').hidden){e.stopImmediatePropagation();$('#phc').hidden=true}},true);
+
 // ---------- top tabs ----------
 let TAB=LS.get('tripTab')||'cal';
-function setTab(t,quiet){if(!['cal','pay','todo','tix'].includes(t))t='cal';const was=TAB;TAB=t;LS.set('tripTab',t);
+function setTab(t,quiet){if(!['cal','pay','todo','tix','fav'].includes(t))t='cal';const was=TAB;TAB=t;LS.set('tripTab',t);
   document.querySelectorAll('#ttabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
-  $('#paneCal').hidden=t!=='cal';$('#panePay').hidden=t!=='pay';$('#paneTodo').hidden=t!=='todo';$('#paneTix').hidden=t!=='tix';
+  $('#paneCal').hidden=t!=='cal';$('#panePay').hidden=t!=='pay';$('#paneTodo').hidden=t!=='todo';$('#paneTix').hidden=t!=='tix';$('#paneFav').hidden=t!=='fav';
   if(t==='cal'){if(routeMap)setTimeout(()=>routeMap.invalidateSize(),30);else setTimeout(drawRoute,30)}
-  if(t==='pay'){derive();if(was!=='pay'||!payEdit)resetPayForm();renderPay();payStrip();fetchRates().then(()=>{if(TAB==='pay'){renderPay();payStrip()}})}
+  if(t==='pay'){derive();if(was!=='pay'||!payEdit)resetPayForm();renderPay();payStrip();renderConv();fetchRates().then(()=>{if(TAB==='pay'){renderPay();payStrip();renderConv()}})}
   if(t==='todo')renderTodos();
   if(t==='tix'){renderTix();tixSoon()}
+  if(t==='fav'){renderFavs();favLocate()}
   if(!quiet){const tb=$('#ttabs'),y=tb.getBoundingClientRect().top+scrollY;if(scrollY>y)scrollTo({top:y})}}
 $('#ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 {const tb=$('#ttabs');const st=()=>tb.classList.toggle('stuck',tb.getBoundingClientRect().top<=0&&scrollY>0);addEventListener('scroll',st,{passive:true});st()}
@@ -2054,7 +2340,7 @@ window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.rea
       const go=()=>{if(busy())return setTimeout(go,3000);location.reload()};go()})}
   $('#today').onclick=()=>{setTab('cal');const n=new Date(),d=ymd(n.getFullYear(),n.getMonth()+1,n.getDate());if(n.getMonth()+1===(DATA.month||12))showDay(d);else showDay(dateOf(MV[0]?MV[0].t:dayNum(ymd(2026,12,1))*1440))};
   setTimeout(()=>checkAllHours(false),4000);addEventListener('online',()=>checkAllHours(false));
-  setTab(TAB,true);$('#nearBtn').onclick=openNear;$('#nowBtn').onclick=openNow;fetchRates().then(payStrip);setInterval(nowWx,10*60e3);fetchWx().then(()=>{if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});setInterval(()=>{if(!$('#now').hidden)renderNow()},60000);
+  setTab(TAB,true);setTimeout(()=>{try{prefetchRoutes()}catch(e){}},5000);$('#nearBtn').onclick=openNear;$('#nowBtn').onclick=openNow;fetchRates().then(payStrip);setInterval(nowWx,10*60e3);fetchWx().then(()=>{if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});setInterval(()=>{if(!$('#now').hidden)renderNow()},60000);
   $('#offl').onclick=e=>saveOffline(e.currentTarget);
 })();
 }
