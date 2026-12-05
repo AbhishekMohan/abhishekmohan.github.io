@@ -724,9 +724,13 @@ const hex2hsl=h=>{let r=parseInt(h.substr(1,2),16)/255,g=parseInt(h.substr(3,2),
   if(mx!==mn){const d=mx-mn;S=Lt>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return [H,S,Lt]};
 const hsl2hex=(H,S,Lt)=>{H=((H%360)+360)%360;const k=n=>(n+H/30)%12,a=S*Math.min(Lt,1-Lt),f=n=>Lt-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')};
 // each extra city in a country: shift hue and lightness noticeably, staying in the country's colour family
-const SHADES=[[0,0],[9,.10],[-9,-.09],[16,.17],[-16,-.15],[5,.24],[-5,-.2]];
+const SHADES=[[0,0],[-15,0],[13,-.06],[-26,.05],[24,-.1],[-34,-.04],[32,.06]];
 function stopColor(i){const st=DATA.stops[i];if(!st)return '#8a93a3';const base=cInfo(st.country).color;const cities=[];for(const x of DATA.stops)if(x.country===st.country&&!cities.includes(x.city))cities.push(x.city);
-  const k=cities.indexOf(st.city);if(k<=0)return base;const [dh,dl]=SHADES[k%SHADES.length],[H,S,Lt]=hex2hsl(base);return hsl2hex(H+dh,S,Math.max(.25,Math.min(.75,Lt+dl)))}
+  const k=cities.indexOf(st.city);if(k<=0)return base;let [dh,dl]=SHADES[k%SHADES.length];const [H,S,Lt]=hex2hsl(base);
+  // lean the hue away from the closest other country's colour
+  const others=Object.keys(DATA.countries).filter(c=>c!==st.country).map(c=>hex2hsl(cInfo(c).color)[0]),dist=h=>Math.min(...others.map(o=>{const d=Math.abs(((h-o)%360+540)%360-180);return d}),360);
+  if(others.length&&dist(H-dh)>dist(H+dh))dh=-dh;
+  return hsl2hex(H+dh,S,Math.max(.25,Math.min(.75,Lt+dl)))}
 const bandColor=b=>b.kind==='c'?stopColor(b.li):null;
 function colorAt(date,min){const b=dayBands(date).find(b=>min>=b.s&&min<b.e);return b&&b.kind==='c'?bandColor(b):'#8a909a'}
 function placeAt(date,min){const b=dayBands(date).find(b=>min>=b.s&&min<b.e);return b&&b.kind==='c'?`${legName(b.li)}, ${cInfo(bandCode(b)).name}`:(b&&b.kind==='t'?'Travelling':'—')}
