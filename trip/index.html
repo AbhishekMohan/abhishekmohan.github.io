@@ -594,6 +594,8 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .pop.sheet>.grab{position:sticky;top:0;z-index:2;margin:0 -18px;background:var(--panel)}
 .pop.sheet[style*="--dy"]{animation:none}
 #evd.sheet,#trd.sheet,#ed.sheet,#hot.sheet{top:auto!important;bottom:var(--kb,0px)!important;max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 12px)!important;transform:translateY(var(--dy,0px))!important;width:100%!important;max-width:640px!important}
+/* never squash form rows when the keyboard shrinks the sheet; scroll instead */
+.pop>*,.pop.sheet>*,.nb>*,.pform>*{flex-shrink:0}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.pop.sheet{animation:none}}
 /* tighter space under the grab handle */
