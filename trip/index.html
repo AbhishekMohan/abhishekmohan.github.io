@@ -1445,10 +1445,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('.rgo');if(b){sho
 // ---------- Something to do ----------
 const NEAR=[['cafe','Cafés','amenity','cafe'],['bakery','Bakeries','shop','bakery'],['food','Restaurants','amenity','restaurant'],['bar','Bars','amenity','bar|pub'],
  ['sight','Sights','tourism','attraction|viewpoint|artwork|theme_park|zoo|aquarium'],['museum','Museums','tourism','museum|gallery'],['choc','Chocolate & sweets','shop','chocolate|confectionery'],
- ['market','Markets','amenity','marketplace'],['mall','Malls','shop','mall|department_store'],['xmas','Christmas markets','x','x']];
-function nearOrder(h){return h<10.5?['cafe','bakery','sight','museum','xmas','market','mall','choc','food','bar']:h<14.5?['food','cafe','sight','museum','xmas','market','mall','choc','bakery','bar']:h<17.5?['xmas','market','cafe','museum','sight','mall','choc','food','bakery','bar']:h<22?['food','xmas','market','mall','bar','sight','cafe','choc','museum','bakery']:['bar','food','cafe','sight','xmas','mall','market','choc','museum','bakery']}
-let nearRes=[],nearCat='all',nearPos=null;
-function getPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,exact:true}),()=>res(null),{enableHighAccuracy:true,timeout:8000,maximumAge:120000})})}
+ ['market','Markets','amenity','marketplace'],['mall','Malls','shop','mall|department_store'],['park','Parks & gardens','leisure','park|garden'],['xmas','Christmas markets','x','x']];
+function nearOrder(h){return h<10.5?['cafe','bakery','sight','museum','park','xmas','market','mall','choc','food','bar']:h<14.5?['food','cafe','sight','museum','park','xmas','market','mall','choc','bakery','bar']:h<17.5?['xmas','market','cafe','museum','sight','park','mall','choc','food','bakery','bar']:h<22?['food','xmas','market','mall','bar','sight','cafe','choc','museum','bakery','park']:['bar','food','cafe','sight','xmas','mall','market','choc','museum','bakery','park']}
+let nearRes=[],nearCat='all',nearPos=null,nearWx=null,nearOld=false;
+function getPos(){return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};setTimeout(()=>fin(null),7000);if(!navigator.geolocation)return fin(null);navigator.geolocation.getCurrentPosition(p=>fin({lat:p.coords.latitude,lng:p.coords.longitude,exact:true}),()=>fin(null),{enableHighAccuracy:false,timeout:6500,maximumAge:300000})})}
 async function openNear(){
   showSheet($('#near'));$('#nearBody').innerHTML='<p class="small">Finding where you are…</p>';$('#nearChips').innerHTML='';
   let pos=await getPos();if(!pos){const h=herePlace();pos=h?{lat:h.lat,lng:h.lng,exact:false,name:h.name}:null}
@@ -1461,19 +1461,20 @@ async function openNear(){
   const msg=t=>{$('#nearBody').innerHTML=`<p class="small">${t}</p>`};
   const build=(R)=>`[out:json][timeout:12];(${NEAR.filter(n=>n[2]!=='x').map(([,,k,v])=>`nw["${k}"~"^(${v})$"]["name"](around:${R},${pos.lat},${pos.lng});`).join('')}${cc==='ae'?'':`nw["name"~"Weihnacht|Christkind|Marché de Noël|Christmas market",i](around:${Math.min(R*2,15000)},${pos.lat},${pos.lng});`});out center 250;`;
   const EP=window._EP||(window._EP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter']);
-  async function query(q,R){let i=0;for(const ep of [...EP]){if(i++)msg(`Main service is busy, trying a backup… (${R<1000?R+' m':R/1000+' km'})`);const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
+  async function query(q,R){let i=0;for(const ep of [...EP]){if(i++)msg('Still looking…');const ac=new AbortController(),to=setTimeout(()=>ac.abort(),10000);
       try{const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:ac.signal});clearTimeout(to);if(r.ok){const j=await r.json();if(j&&j.elements)return j}}catch(e){clearTimeout(to)}EP.push(EP.splice(EP.indexOf(ep),1)[0])}
     return null}
   const toRes=(j)=>(j.elements||[]).map(e=>{const t=e.tags||{},lat=e.lat??(e.center&&e.center.lat),lng=e.lon??(e.center&&e.center.lon);if(lat==null)return null;
     let cat=null;for(const [id,,k,v] of NEAR)if(k!=='x'&&t[k]&&new RegExp(`^(${v})$`).test(t[k])){cat=id;break}
     if(/Weihnacht|Christkind|Marché de Noël|Christmas market/i.test(t.name||''))cat='xmas';if(!cat)return null;
     return {id:e.type[0]+e.id,name:t.name,cat,lat,lng,d:kmBetween(pos.lat,pos.lng,lat,lng),open:null,until:null,hours:t.opening_hours||'',cuisine:t.cuisine||'',addr:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),img:/^https:\/\//.test(t.image||'')?t.image:'',commons:(t.wikimedia_commons||'').startsWith('File:')?t.wikimedia_commons.slice(5):'',wd:/^Q\d+$/.test(t.wikidata||'')?t.wikidata:'',wp:t.wikipedia||'',web:t.website||t['contact:website']||'',phone:t.phone||t['contact:phone']||'',desc:t.description||'',outdoor:t.outdoor_seating==='yes',wheel:t.wheelchair==='yes'}}).filter(Boolean);
+  const serverP=(async()=>{try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);const r=await fetch(`${SB}/functions/v1/discover`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK},body:JSON.stringify({key:KEY,lat:pos.lat,lng:pos.lng}),signal:ac.signal});clearTimeout(to);return r.ok?await r.json():null}catch(e){return null}})();
   // 1) Photon: one fast query per category (all in parallel), anchored on the area name
-  msg('Looking for places around you…');
+  msg('Finding the best spots around you…');
   let area='';try{const rv=await (await fetch(`https://photon.komoot.io/reverse?lat=${pos.lat}&lon=${pos.lng}&lang=en`)).json();const p=(rv.features&&rv.features[0]&&rv.features[0].properties)||{};area=p.city||p.town||p.village||p.county||p.state||''}catch(e){}
   if(!area){const h=herePlace();area=h?h.name:''}
   const PT=[['cafe',['amenity:cafe']],['food',['amenity:restaurant']],['bakery',['shop:bakery']],['bar',['amenity:bar','amenity:pub']],['sight',['tourism:attraction','tourism:viewpoint','tourism:theme_park','tourism:zoo','tourism:aquarium']],
-    ['museum',['tourism:museum','tourism:gallery']],['choc',['shop:chocolate','shop:confectionery']],['market',['amenity:marketplace']],['mall',['shop:mall','shop:department_store']]];
+    ['museum',['tourism:museum','tourism:gallery']],['choc',['shop:chocolate','shop:confectionery']],['market',['amenity:marketplace']],['mall',['shop:mall','shop:department_store']],['park',['leisure:park','leisure:garden']]];
   const ph=async(q,tags)=>{const u=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}${tags.map(t=>'&osm_tag='+t).join('')}&lat=${pos.lat}&lon=${pos.lng}&limit=40&lang=en&location_bias_scale=0.95&zoom=15`;
     const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);try{const r=await fetch(u,{signal:ac.signal});clearTimeout(to);return r.ok?((await r.json()).features||[]):null}catch(e){clearTimeout(to);return null}};
   const jobs=PT.map(([cat,tags])=>ph(area||'near',tags).then(f=>({cat,f})));
@@ -1484,7 +1485,7 @@ async function openNear(){
     if(cat==='xmas'&&!/Weihnacht|Christkind|Christmas market|Marché de Noël|Noël/i.test(p.name))continue;
     const id=(p.osm_type||'N').toLowerCase()+p.osm_id;if(seenId.has(id))continue;seenId.add(id);const d=kmBetween(pos.lat,pos.lng,lat,lng);if(d>10)continue;
     found.push({id,osm:(p.osm_type||'N').toUpperCase()+p.osm_id,name:p.name,cat,lat,lng,d,open:null,until:null,hours:'',cuisine:'',addr:[p.street,p.housenumber].filter(Boolean).join(' ')})}
-  if(found.length<8){const W={cafe:'cafe',food:'restaurant',bakery:'bakery',bar:'bar',sight:'attraction',museum:'museum',choc:'chocolate',market:'market',mall:'mall'};
+  if(found.length<8){const W={cafe:'cafe',food:'restaurant',bakery:'bakery',bar:'bar',sight:'attraction',museum:'museum',choc:'chocolate',market:'market',mall:'mall',park:'park'};
     const out2=await Promise.all(PT.map(([cat,tags])=>ph(W[cat],tags).then(f=>({cat,f}))));if(out2.some(o=>o.f))failed=false;
     for(const {cat,f} of out2)for(const x of f||[]){const p=x.properties||{},[lng,lat]=x.geometry.coordinates;if(!p.name)continue;const id=(p.osm_type||'N').toLowerCase()+p.osm_id;if(seenId.has(id))continue;seenId.add(id);const d=kmBetween(pos.lat,pos.lng,lat,lng);if(d>10)continue;
       found.push({id,osm:(p.osm_type||'N').toUpperCase()+p.osm_id,name:p.name,cat,lat,lng,d,open:null,until:null,hours:'',cuisine:'',addr:[p.street,p.housenumber].filter(Boolean).join(' ')})}}
@@ -1492,7 +1493,7 @@ async function openNear(){
   let ring=10;for(const R of [1.2,3,5,10]){if(found.filter(r=>r.d<=R).length>=12){ring=R;break}}
   found=found.filter(r=>r.d<=ring).sort((a,b)=>a.d-b.d).slice(0,60);
   // 3) fill in hours, website, phone, photos in one batched lookup
-  if(found.length){msg(`Found ${found.length} places within ${ring<2?ring*1000+' m':ring+' km'}. Getting opening hours…`);
+  if(found.length){msg(`Found ${found.length} places nearby. Getting the details…`);
     for(let i=0;i<found.length;i+=50){const chunk=found.slice(i,i+50);
       try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const j=await (await fetch(`https://nominatim.openstreetmap.org/lookup?format=json&extratags=1&osm_ids=${chunk.map(r=>r.osm).join(',')}`,{signal:ac.signal})).json();clearTimeout(to);
         const byId={};for(const e of j||[])byId[e.osm_type[0].toLowerCase()+e.osm_id]=e.extratags||{};
@@ -1500,15 +1501,32 @@ async function openNear(){
       }catch(e){}
       if(i+50<found.length)await new Promise(r=>setTimeout(r,1100))}}
   // 4) last resort: Overpass
-  if(!found.length){msg('Trying another places service…');failed=0;
+  if(!found.length){const s2=await serverP;if(s2&&s2.places&&s2.places.length)failed=0;}
+  if(!found.length&&!((await serverP)||{places:[]}).places.length){msg('Looking a little wider…');failed=0;
     for(const R of [3000,10000]){const j=await query(build(R),R);if(!j){failed++;break}found=toRes(j);if(found.length>=8)break}}
+  const srv=await serverP;
+  if(srv&&srv.weather&&srv.weather.code!=null)nearWx=srv.weather;
+  if(srv&&Array.isArray(srv.places)){const nm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    for(const p of srv.places){const n=nm(p.name),twin=found.find(q=>q.id===p.id||(q.wd&&q.wd===p.wd)||(nm(q.name)===n&&kmBetween(q.lat,q.lng,p.lat,p.lng)<0.15));
+      if(twin){for(const k of ['hours','img','desc','web','phone','cuisine','addr','wd'])if(!twin[k]&&p[k])twin[k]=p[k];twin.notable=twin.notable||p.notable;twin.outdoor=twin.outdoor||p.outdoor;twin.wheel=twin.wheel||p.wheel}
+      else found.push({...p,open:null,until:null,d:kmBetween(pos.lat,pos.lng,p.lat,p.lng)})}}
+  found=found.filter(r=>r.d<=10);
   try{OH=OH||await loadOH()}catch(e){}
   if(OH)for(const r of found){if(!r.hours)continue;try{const o=new OH(r.hours,{lat:r.lat,lon:r.lng,address:{country_code:cc}}),now=new Date();r.open=o.getState(now);r.until=o.getNextChange(now)||null;
     const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),d1=new Date(d0.getTime()+864e5);r.today=o.getOpenIntervals(d0,d1).map(([a,b])=>`${ap(a.getHours()*60+a.getMinutes())}–${b.getTime()>=d1.getTime()?'midnight':ap(b.getHours()*60+b.getMinutes())}`).join(', ')}catch(x){}}
-  if(!found.length){$('#nearBody').innerHTML=`<p class="small">${failed?'The places services aren’t responding right now.':'Nothing found within 10 km.'}</p><button class="addday" id="nearRetry">Try again</button>`;$('#nearRetry').onclick=openNear;return}
+  nearOld=false;
+  if(found.length){try{LS.set('tripNear',JSON.stringify({at:Date.now(),lat:pos.lat,lng:pos.lng,list:found.slice(0,80).map(r=>({...r,open:null,until:null,today:''}))}))}catch(e){}}
+  else{try{const o=JSON.parse(LS.get('tripNear')||'null');if(o&&kmBetween(o.lat,o.lng,pos.lat,pos.lng)<25){found=o.list.map(r=>({...r,d:kmBetween(pos.lat,pos.lng,r.lat,r.lng)}));nearOld=o.at}}catch(e){}}
+  if(!found.length){$('#nearBody').innerHTML=`<p class="small">No connection to look up places right now.</p><button class="addday" id="nearRetry">Try again</button>`;$('#nearRetry').onclick=openNear;return}
   nearRes=found;
-  const order=nearOrder(hr),seen=new Set();nearRes=nearRes.filter(r=>{const k=r.name+r.cat;if(seen.has(k))return false;seen.add(k);return true});
-  nearRes.sort((a,b)=>(b.open===true)-(a.open===true)||(a.open===false)-(b.open===false)||order.indexOf(a.cat)-order.indexOf(b.cat)||a.d-b.d);
+  const seen=new Set();nearRes=nearRes.filter(r=>{const k=r.name+r.cat;if(seen.has(k))return false;seen.add(k);return true});
+  const W={cafe:[10,6,8,4,2],bakery:[9,4,5,1,0],food:[3,10,4,10,6],bar:[0,1,3,8,10],sight:[7,7,8,6,3],museum:[7,8,8,2,0],choc:[5,6,7,4,1],market:[6,7,8,7,2],mall:[4,7,7,7,3],park:[6,6,6,2,0],xmas:[3,6,9,10,4]};
+  const slot=hr<10.5?0:hr<14.5?1:hr<17.5?2:hr<22?3:4,wxc=(nearWx&&nearWx.code)??(WXNOW&&WXNOW.c)??0,wxt=(nearWx&&nearWx.temp)??(WXNOW&&WXNOW.t)??15,bad=wxc>=51||wxt<2;
+  const indoor=new Set(['cafe','bakery','food','bar','museum','choc','mall']);
+  for(const r of nearRes){let sc=(W[r.cat]||[4,4,4,4,4])[slot];if(bad)sc+=indoor.has(r.cat)?3:r.cat==='park'?-5:-2;
+    if(r.img)sc+=2;if(r.notable)sc+=3;if(r.hours)sc+=1;if(r.desc)sc+=1;if(r.open===true)sc+=4;if(r.open===false)sc-=(r.until&&(r.until-new Date())<75*60000)?2:12;
+    sc-=Math.min(8,r.d*1.6);r.score=sc}
+  nearRes.sort((a,b)=>b.score-a.score);
   nearCat='all';renderNear();
 }
 const thumb=f=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f.replace(/ /g,'_'))}?width=640`;
@@ -1530,8 +1548,8 @@ async function enrichNear(list){
 function renderNear(){
   const order=nearOrder(new Date().getHours()+new Date().getMinutes()/60),have=new Set(nearRes.map(r=>r.cat));
   $('#nearChips').innerHTML=[['all','Best now'],...order.filter(c=>have.has(c)).map(c=>[c,NEAR.find(x=>x[0]===c)[1]])].map(([id,n])=>`<button data-nc="${id}" aria-pressed="${id===nearCat}">${esc(n)}</button>`).join('');
-  const soon=r=>r.open===false&&r.until&&(r.until-new Date())<75*60000;let nothingOpen=false;if(nearCat==='all'&&!nearRes.some(r=>r.open!==false||soon(r)))nothingOpen=true;const list=nothingOpen?nearRes.filter(r=>r.until).sort((a,b)=>a.until-b.until).slice(0,20):(nearCat==='all'?nearRes.filter(r=>r.open!==false||soon(r)).sort((a,b)=>(b.open===true)-(a.open===true)||(soon(a)?0:1)-(soon(b)?0:1)).slice(0,25):nearRes.filter(r=>r.cat===nearCat).slice(0,40));
-  $('#nearBody').innerHTML=(nothingOpen?'<p class="small nhint">Nothing nearby is open right now. These open soonest:</p>':'')+(list.length?list.map(r=>{const walk=Math.max(1,Math.round(r.d*1000/80));const p={lat:r.lat,lng:r.lng,title:r.name};
+  const soon=r=>r.open===false&&r.until&&(r.until-new Date())<75*60000;let nothingOpen=false;if(nearCat==='all'&&!nearRes.some(r=>r.open!==false||soon(r)))nothingOpen=true;const list=nothingOpen?nearRes.filter(r=>r.until).sort((a,b)=>a.until-b.until).slice(0,20):(nearCat==='all'?nearRes.filter(r=>r.open!==false||soon(r)).slice(0,30):nearRes.filter(r=>r.cat===nearCat).sort((a,b)=>a.d-b.d).slice(0,40));
+  $('#nearBody').innerHTML=(nearOld?`<p class="small nhint">No connection right now. Showing places found ${esc(new Date(nearOld).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))}.</p>`:'')+(nothingOpen?'<p class="small nhint">Nothing nearby is open right now. These open soonest:</p>':'')+(list.length?list.map(r=>{const walk=Math.max(1,Math.round(r.d*1000/80));const p={lat:r.lat,lng:r.lng,title:r.name};
     const st=r.open===true?`<span class="op y">Open${r.until?` until ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:r.open===false&&r.until&&(r.until-new Date())<75*60000?`<span class="op s">Opens at ${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}</span>`:r.open===false?`<span class="op n">Closed${r.until?` · opens ${esc(r.until.toDateString()===new Date().toDateString()?'':r.until.toLocaleDateString([], {weekday:'short'})+' ')}${esc(ap(r.until.getHours()*60+r.until.getMinutes()))}`:''}</span>`:'<span class="op u">Hours unknown</span>';
     const ph=photoOf(r),web=/^https?:\/\//.test(r.web)?r.web:(r.web?'https://'+r.web:'');
     return `<div class="ncard rich" data-rid="${esc(r.id)}"><div class="nph"${ph?'':' hidden'}>${ph?`<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.parentNode.hidden=true">`:''}</div>
