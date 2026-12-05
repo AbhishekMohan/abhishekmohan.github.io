@@ -144,6 +144,8 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div id="budBox"></div>
     <form id="payForm" class="pform">
       <div class="pfh"><b id="payFormT">New payment</b><button type="button" class="pcx" id="payCancelEdit" hidden>Cancel edit</button></div>
+      <button type="button" class="pscan" id="payScan"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7V5.5a2 2 0 0 1 2-2H7M13 3.5h2.5a2 2 0 0 1 2 2V7M17.5 13v1.5a2 2 0 0 1-2 2H13M7 16.5H4.5a2 2 0 0 1-2-2V13M6.5 7.5h7M6.5 10h7M6.5 12.5h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Scan receipt</span></button><input type="file" id="payScanIn" accept="image/*" hidden>
+      <p class="pscanmsg" id="payScanMsg" aria-live="polite"></p>
       <label>What for<input id="payName" autocomplete="off" placeholder="e.g. Lunch, Lindt chocolate, tram tickets"></label>
       <div class="ptype" id="payType" role="group" aria-label="Type"></div>
       <div class="pr"><label>Amount<input id="payAmt" inputmode="decimal" autocomplete="off" placeholder="0.00"></label><div class="pcur" id="payCur" role="group" aria-label="Currency"></div></div>
@@ -801,6 +803,14 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 .tdl li.done .ck{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
 .tdl .ck{border-radius:2px!important}
 .scount{font-family:var(--disp);font-weight:600;font-size:15px!important}
+
+.pscan{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:10px 0 4px;border:0;background:var(--fill2);color:var(--ink);font-family:var(--disp);font-weight:700;font-size:16px;letter-spacing:-.015em;cursor:pointer}
+.pscan[disabled]{opacity:.6;cursor:progress}
+.pscan.busy span::after{content:"";display:inline-block;width:.9em;height:.9em;margin-left:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.pscanmsg{margin:2px 0 8px;font-size:14px;color:var(--mute);min-height:0}.pscanmsg:empty{display:none}
+.pscanmsg.bad{color:light-dark(#b42318,#ff8a80)}
+.pfill{animation:pfill 1.2s ease-out}@keyframes pfill{0%{box-shadow:0 0 0 2px var(--lampfill)}100%{box-shadow:0 0 0 2px transparent}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -1433,7 +1443,7 @@ const conv=(eur)=>eur==null||!RATES?'':[RATES.AED?money(eur*RATES.AED,'AED'):'',
 function countryAt(t){const l=L.find(l=>t>=l.s&&t<l.e);if(l)return l.country;const m=MV.find(m=>t>=m.t&&t<m.arr);if(m&&DATA.stops[m.k])return DATA.stops[m.k].country;return null}
 const nowLocal=()=>{const n=new Date();return `${ymd(n.getFullYear(),n.getMonth()+1,n.getDate())}T${pad(n.getHours())}:${pad(n.getMinutes())}`};
 function countryNow(){const t=nowAbs(),l=L.find(l=>t>=l.s&&t<l.e);if(l)return l.country;const m=MV.find(m=>t>=m.t&&t<m.arr);if(m&&DATA.stops[m.k])return DATA.stops[m.k].country;return null}
-function resetPayForm(){payEdit=null;$('#payName').value='';$('#payAmt').value='';$('#payWhen').value=nowLocal();$('#payMsg').textContent='';payType='';$('#payConv').textContent='';$('#payFormT').textContent='New payment';$('#paySubmit').textContent='Add payment';$('#payCancelEdit').hidden=true;
+function resetPayForm(){payEdit=null;scanMsg('');$('#payName').value='';$('#payAmt').value='';$('#payWhen').value=nowLocal();$('#payMsg').textContent='';payType='';$('#payConv').textContent='';$('#payFormT').textContent='New payment';$('#paySubmit').textContent='Add payment';$('#payCancelEdit').hidden=true;
   const c=countryNow();payCur=c==='CH'?'CHF':!c&&DATA.home?'AED':'EUR'}
 function editPay(id){const p=(DATA.payments||[]).find(x=>x.id===id);if(!p)return;payEdit=id;$('#payName').value=p.name;$('#payAmt').value=p.amount;$('#payWhen').value=p.at.replace(' ','T');payType=p.type||'';payCur=p.cur;
   $('#payFormT').textContent='Edit payment';$('#paySubmit').textContent='Save changes';$('#payCancelEdit').hidden=false;$('#payMsg').textContent='';renderPay();liveConv();$('#payForm').scrollIntoView({block:'start',behavior:'smooth'})}
@@ -1790,6 +1800,39 @@ $('#tdList').addEventListener('pointerdown',e=>{const g=e.target.closest('.grip'
   const up=()=>{window.removeEventListener('pointermove',mv);const d=tdDrag;tdDrag=null;if(d&&d.moved){hist.push(d.before);save()}renderTodos()};
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up,{once:true});window.addEventListener('pointercancel',up,{once:true})});
 
+
+
+// ---------- scan a receipt ----------
+function scanMsg(t,bad){const m=$('#payScanMsg');m.textContent=t||'';m.classList.toggle('bad',!!bad)}
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const M=1568,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85).split(',')[1])};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('decode'))};im.src=u})}
+$('#payScan').addEventListener('click',()=>{if(!navigator.onLine){scanMsg('No connection right now. Type the payment in instead.',true);return}$('#payScanIn').value='';$('#payScanIn').click()});
+$('#payScanIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
+  const btn=$('#payScan');btn.disabled=true;btn.classList.add('busy');btn.querySelector('span').textContent='Reading receipt';scanMsg('');
+  const done=()=>{btn.disabled=false;btn.classList.remove('busy');btn.querySelector('span').textContent='Scan receipt'};
+  try{
+    const img=await shrink(f);
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),70000);
+    const r=await fetch(`${SB}/functions/v1/receipt`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK},body:JSON.stringify({key:KEY,image:img,media:'image/jpeg',today:nowLocal()}),signal:ac.signal});
+    clearTimeout(to);const j=await r.json().catch(()=>({}));done();
+    if(!r.ok){scanMsg(j.error==='nokey'||j.error==='badkey'?'Receipt reading isn’t switched on yet. Type the payment in for now.':'Couldn’t read that receipt. Try again, or type it in.',true);return}
+    if(!j.readable||!(j.amount>0)){scanMsg('Couldn’t find a total on that photo. Try again closer and flat, or type it in.',true);return}
+    let amt=+j.amount,cur=String(j.currency||'EUR').toUpperCase(),note='';
+    if(!CURS.some(c=>c[0]===cur)){
+      try{const x=await (await fetch('https://open.er-api.com/v6/latest/EUR')).json();const rt=x&&x.rates&&x.rates[cur];
+        if(rt){note=` It was ${amt.toFixed(2)} ${cur}, entered as euros at today’s rate.`;amt=amt/rt;cur='EUR'}else{note=` It’s in ${cur}, so pick the right currency.`}}catch(err){note=` It’s in ${cur}, so pick the right currency.`}}
+    $('#payName').value=(j.name||'').slice(0,60);$('#payAmt').value=(Math.round(amt*100)/100).toFixed(2);
+    if(CURS.some(c=>c[0]===cur))payCur=cur;
+    if(PTYPES.some(t=>t[0]===j.category))payType=j.category;
+    const d=/^\d{4}-\d\d-\d\d$/.test(j.date||'')?j.date:nowLocal().slice(0,10),tm=/^\d\d:\d\d$/.test(j.time||'')?j.time:(d===nowLocal().slice(0,10)?nowLocal().slice(11,16):'12:00');
+    $('#payWhen').value=`${d}T${tm}`;
+    renderPay();liveConv();
+    ['#payName','#payAmt','#payWhen'].forEach(q=>{const el=$(q);el.classList.remove('pfill');void el.offsetWidth;el.classList.add('pfill')});
+    scanMsg(`Filled in from the receipt. Check it, then tap ${payEdit?'Save changes':'Add payment'}.`+note);
+  }catch(err){done();scanMsg(err&&err.name==='AbortError'?'That took too long. Try again, or type it in.':err&&err.message==='decode'?'Couldn’t open that photo. Try taking it again.':'Couldn’t reach the receipt reader. Check the connection and try again.',true)}
+});
 
 // ---------- top tabs ----------
 let TAB=LS.get('tripTab')||'cal';
