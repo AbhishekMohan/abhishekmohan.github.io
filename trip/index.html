@@ -140,8 +140,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 </section>
 </div>
 <div class="tpane" id="panePay" role="tabpanel" hidden><div class="cardw pane">
-  <div class="paybox" id="pstrip"></div>
-  <div id="budBox"></div>
+  <div class="paybox spend" id="spendCard"><div id="pstrip"></div><div id="budBox"></div></div>
     <form id="payForm" class="pform">
       <div class="pfh"><b id="payFormT">New payment</b><button type="button" class="pcx" id="payCancelEdit" hidden>Cancel edit</button></div>
       <button type="button" class="pscan" id="payScan"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7V5.5a2 2 0 0 1 2-2H7M13 3.5h2.5a2 2 0 0 1 2 2V7M17.5 13v1.5a2 2 0 0 1-2 2H13M7 16.5H4.5a2 2 0 0 1-2-2V13M6.5 7.5h7M6.5 10h7M6.5 12.5h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Scan receipt</span></button><input type="file" id="payScanIn" accept="image/*" hidden>
@@ -811,6 +810,26 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 .pscanmsg{margin:2px 0 8px;font-size:14px;color:var(--mute);min-height:0}.pscanmsg:empty{display:none}
 .pscanmsg.bad{color:light-dark(#b42318,#ff8a80)}
 .pfill{animation:pfill 1.2s ease-out}@keyframes pfill{0%{box-shadow:0 0 0 2px var(--lampfill)}100%{box-shadow:0 0 0 2px transparent}}
+
+/* one spending card: today, trip so far, budget */
+.spend{display:block!important;padding:14px 14px 12px!important;margin:0 0 12px!important}
+.spend #pstrip{display:block;width:100%}
+.spend .sph{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px}
+.spend .psl{font-size:14px;color:var(--mute)}
+.spend .sb{display:flex;gap:6px}.spend .bedit{width:36px;height:36px;min-height:36px!important}
+.spend .big{display:block;font-family:var(--disp);font-size:40px;font-weight:800;letter-spacing:-.05em;line-height:1;margin:2px 0 0;font-variant-numeric:tabular-nums}
+.spend .big em,.spend .trip em{font-style:normal;font-family:system-ui,-apple-system,sans-serif;font-weight:400;letter-spacing:0;font-size:15px;color:var(--mute)}
+.spend .bt{height:6px;border-radius:1px;background:var(--fill2);overflow:hidden;margin:10px 0 4px}
+.spend .bt i{display:block;height:100%;background:var(--ink)}.spend .bt i.near{background:light-dark(#b7791f,#f2c14e)}.spend .bt i.over{background:light-dark(#c62828,#ff6b6b)}
+.spend .left{font-size:13px;color:var(--mute)}.spend .left.over{color:light-dark(#c62828,#ff8a80)}
+.spend .trip{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.spend .trip .tr{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.spend .trip b{font-family:var(--disp);font-size:22px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.spend #budBox:empty{display:none}
+.spend #budBox{margin-top:12px}
+.spend .bset{margin:0!important;width:100%;background:var(--fill2)!important;font-family:var(--disp);font-weight:700!important;font-size:16px!important}
+.spend .bform{padding:0!important;background:none!important;border-top:1px solid var(--line);padding-top:12px!important}
+.spend .small{font-size:13px;color:var(--mute)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -908,10 +927,16 @@ function colorAt(date,min){const b=dayBands(date).find(b=>min>=b.s&&min<b.e);ret
 function placeAt(date,min){const b=dayBands(date).find(b=>min>=b.s&&min<b.e);return b&&b.kind==='c'?`${legName(b.li)}, ${cInfo(bandCode(b)).name}`:(b&&b.kind==='t'?'Travelling':'—')}
 
 function payStrip(){
-  const today=dateOf(nowAbs()),te=spentEUR(p=>p.at.slice(0,10)===today),ae=spentEUR(),B=DATA.budget,cur=B&&B.cur||'AED';
+  const today=dateOf(nowAbs()),te=spentEUR(p=>p.at.slice(0,10)===today),ae=spentEUR(),B=DATA.budget,has=B&&B.daily>0,cur=has?B.cur:'AED';
   const fm=e=>e==null?'':(RATES||cur==='EUR')?money(fromEUR(e,cur),cur):money(e,'EUR');
-  let bar='';if(B&&B.daily>0&&te!=null){const r=fromEUR(te,cur)/B.daily;bar=`<div class="psb"><i class="${r>1?'over':r>.8?'near':''}" style="width:${Math.min(100,r*100)}%"></i></div>`}
-  $('#pstrip').innerHTML=`<div class="psi"><span class="psl">Spent today</span><b>${esc(fm(te||0))}${B&&B.daily>0?` <em>of ${esc(money(B.daily,cur))}</em>`:''}</b>${bar}<span class="psl">Trip so far ${esc(fm(ae||0))}</span></div>`;
+  const val=e=>e==null?null:(RATES||cur==='EUR')?fromEUR(e,cur):null;
+  let days=1;if(MV.length){const d0=Math.floor(MV[0].t/1440),d1=Math.floor((MV[MV.length-1].arr-1)/1440);days=d1-d0+1}
+  const bar=(v,max)=>{if(!has||v==null)return'';const r=v/max,cls=r>1?'over':r>.8?'near':'';
+    return `<div class="bt"><i class="${cls}" style="width:${Math.min(100,r*100)}%"></i></div><span class="left ${r>1?'over':''}">${r>1?`${esc(money(v-max,cur))} over`:`${esc(money(max-v,cur))} left`}</span>`};
+  const tv=val(te||0),av=val(ae||0);
+  $('#pstrip').innerHTML=`<div class="sph"><span class="psl">Spent today</span>${has?`<span class="sb"><button type="button" class="bedit ico" id="bSet" aria-label="Edit daily budget">${PENCIL}</button><button type="button" class="bedit ico del" id="bDel" aria-label="Remove budget">${TRASH}</button></span>`:''}</div>
+    <b class="big">${esc(fm(te||0))}${has?` <em>of ${esc(money(B.daily,cur))} a day</em>`:''}</b>${bar(tv,B&&B.daily)}
+    <div class="trip"><div class="tr"><span class="psl">Trip so far</span><b>${esc(fm(ae||0))}${has?` <em>of ${esc(money(B.daily*days,cur))}</em>`:''}</b></div>${bar(av,has&&B.daily*days)}</div>`;
 }
 function header(){
   if(!MV.length){$('#tripBar').innerHTML='';$('#route').innerHTML='';return}
@@ -1449,7 +1474,7 @@ function editPay(id){const p=(DATA.payments||[]).find(x=>x.id===id);if(!p)return
   $('#payFormT').textContent='Edit payment';$('#paySubmit').textContent='Save changes';$('#payCancelEdit').hidden=false;$('#payMsg').textContent='';renderPay();liveConv();$('#payForm').scrollIntoView({block:'start',behavior:'smooth'})}
 function openPay(){setTab('pay')}
 function renderPay(){
-  $('#budBox').innerHTML=budgetHTML();{const B=DATA.budget,today=dateOf(nowAbs()),te=spentEUR(p=>p.at.slice(0,10)===today);void B&&B.daily>0&&te!=null?'· '+money(fromEUR(te,B.cur),B.cur)+' today':''}
+  $('#budBox').innerHTML=budgetHTML();payStrip();
   $('#payType').innerHTML=PTYPES.map(([t,n])=>`<button type="button" data-t="${t}" aria-pressed="${t===payType}">${pIcon(t)}<span>${n}</span></button>`).join('');
   $('#payCur').innerHTML=CURS.map(([c,n])=>`<button type="button" data-c="${c}" aria-pressed="${c===payCur}">${n}</button>`).join('');
   const P=(DATA.payments||[]).slice().sort((a,b)=>b.at<a.at?-1:1);
@@ -1495,17 +1520,14 @@ const fromEUR=(v,c)=>c==='EUR'?v:RATES&&RATES[c]?v*RATES[c]:null;
 function spentEUR(filter){let s=0;for(const p of DATA.payments||[]){if(filter&&!filter(p))continue;const e=toEUR(p.amount,p.cur);if(e==null)return null;s+=e}return s}
 function budgetHTML(){
   const B=DATA.budget;if(!B||!(B.daily>0))return `<button type="button" class="bset" id="bSet">Set a daily budget</button>`;
-  const today=dateOf(nowAbs()),te=spentEUR(p=>p.at.slice(0,10)===today),ae=spentEUR();
-  if(te==null||ae==null)return `<div class="bud"><span class="small">Daily budget ${esc(money(B.daily,B.cur))}. Go online once to load exchange rates.</span></div>`;
-  const tb=fromEUR(te,B.cur),ab=fromEUR(ae,B.cur);let days=1;if(MV.length){const d0=Math.floor(MV[0].t/1440),d1=Math.floor((MV[MV.length-1].arr-1)/1440);days=d1-d0+1}
-  const bar=(v,max,lab)=>{const r=v/max,cls=r>1?'over':r>.8?'near':'';return `<div class="brow"><div class="bl"><span>${lab}</span><b>${esc(money(v,B.cur))} <em>of ${esc(money(max,B.cur))}</em> <em class="${cls}">(${r>1?`${esc(money(v-max,B.cur))} over`:`${esc(money(max-v,B.cur))} left`})</em></b></div><div class="bt"><i class="${cls}" style="width:${Math.min(100,r*100)}%"></i></div></div>`};
-  return `<div class="bud"><div class="bh"><b>Budget</b><span class="sb"><button type="button" class="bedit ico del" id="bDel" aria-label="Remove budget">${TRASH}</button><button type="button" class="bedit ico" id="bSet" aria-label="Edit budget">${PENCIL}</button></span></div>${bar(tb,B.daily,'Today')}${bar(ab,B.daily*days,`Trip · ${days} d`)}</div>`;
+  if(!RATES&&B.cur!=='EUR')return `<span class="small">Go online once to load exchange rates for the budget.</span>`;
+  return '';
 }
 function budgetForm(){const B=DATA.budget||{daily:'',cur:'AED'};
   $('#budBox').innerHTML=`<form class="bform" id="bForm"><label>Daily budget<input id="bAmt" inputmode="decimal" value="${esc(B.daily||'')}" placeholder="e.g. 1500"></label><div class="pcur" id="bCur">${['AED','EUR','CHF'].map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===(B.cur||'AED')}">${c}</button>`).join('')}</div><button class="pbtn">Save budget</button></form>`;
   $('#bAmt').focus();
 }
-$('#budBox').addEventListener('click',e=>{const bd=e.target.closest('#bDel');if(bd){armConfirm(bd,()=>{DATA.budget=null;save();renderPay();payStrip()});return}if(e.target.closest('#bSet')){budgetForm();return}const c=e.target.closest('#bCur button');if(c){for(const x of $('#bCur').children)x.setAttribute('aria-pressed',x===c)}});
+$('#spendCard').addEventListener('click',e=>{const bd=e.target.closest('#bDel');if(bd){armConfirm(bd,()=>{DATA.budget=null;save();renderPay();payStrip()});return}if(e.target.closest('#bSet')){budgetForm();return}const c=e.target.closest('#bCur button');if(c){for(const x of $('#bCur').children)x.setAttribute('aria-pressed',x===c)}});
 $('#budBox').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat(($('#bAmt').value||'').replace(',','.')),c=$('#bCur [aria-pressed=true]').dataset.c;
   DATA.budget=v>0?{daily:Math.round(v*100)/100,cur:c}:null;save();renderPay()});
 
