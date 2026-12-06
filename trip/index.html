@@ -976,6 +976,19 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 .phcsay{margin:0;font-size:18px;color:var(--ink)}
 .phcnote{margin:0;font-size:15px;color:var(--mute);line-height:1.4}.phcnote:empty{display:none}
 #phcSpeak{align-self:flex-start;margin-top:10px;min-height:48px;padding:0 18px}
+
+/* hotel line at the foot of a day; smaller event strips */
+.hotl{position:absolute;left:5px;right:4px;bottom:4px;z-index:1;display:flex;align-items:center;gap:3px;font-family:var(--disp);font-stretch:68%;font-weight:400;font-size:12px;line-height:1.1;color:color-mix(in srgb,var(--ink) 85%,transparent);white-space:nowrap;overflow:hidden;pointer-events:none}
+.hotl svg{flex:none}.hotl span{overflow:hidden;text-overflow:ellipsis}
+.ev{font-family:var(--disp)!important;font-stretch:75%;font-weight:500;font-size:10.5px!important;letter-spacing:0}
+.inner{padding-bottom:18px!important}
+.grid.wk .hotl{bottom:3px}
+@media(max-width:600px){
+  .hotl{left:2px;right:1px;bottom:2px;font-size:10px;font-stretch:62%;gap:2px}.hotl svg{width:8px;height:8px}
+  .ev{font-size:7.5px!important;font-stretch:66%;line-height:1.15!important;padding:1px 2px!important}
+  .inner{padding-bottom:13px!important}
+  .grid.wk .ev{font-size:8px!important}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -1157,7 +1170,7 @@ function draw(){
     if(isOut&&allOff)return `<div class="day out" aria-hidden="true"><div class="inner"><span class="num">${label}</span></div></div>`;
     return `<div role="button" tabindex="0" class="day${allOff?' offd':''}${date===todayS?' today':''}" data-d="${date}" aria-label="${esc(shortD(date))}${names.length?', '+esc(names.join(' then ')):''}${acts.length?', '+acts.length+' activities':''}">
       <div class="bands">${bh}</div>${nowl}
-      <div class="inner"><div class="hd"><span class="num">${label}</span><span class="cc">${esc(names[0]||'')}</span></div>${ev}${acts.length>MAX?`<div class="more">+${acts.length-MAX} more</div>`:''}<div class="dots">${acts.map(()=>'<i></i>').join('')}</div></div>${eh}</div>`;
+      <div class="inner"><div class="hd"><span class="num">${label}</span><span class="cc">${esc(names[0]||'')}</span></div>${ev}${acts.length>MAX?`<div class="more">+${acts.length-MAX} more</div>`:''}<div class="dots">${acts.map(()=>'<i></i>').join('')}</div></div>${(()=>{const lb=bands[bands.length-1],h=lb&&lb.kind==='c'&&DATA.stops[lb.li]&&DATA.stops[lb.li].hotel;return h&&h.name?`<div class="hotl" title="Tonight: ${esc(h.name)}">${wsvg('bed',11)}<span>${esc(h.name)}</span></div>`:''})()}${eh}</div>`;
   };
   const pm=M===1?12:M-1,py=M===1?Y-1:Y,nm=M===12?1:M+1,ny=M===12?Y+1:Y;
   if(VIEW==='week'){
