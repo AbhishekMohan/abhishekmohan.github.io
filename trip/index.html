@@ -1657,20 +1657,39 @@ function prefetchRoutes(){if(!navigator.onLine)return;MV.forEach((m,i)=>{const s
 
 // ---------- generic place search-as-you-type (Photon) ----------
 function attachSuggest(input,box,getBias,onPick,prefer,far){
+  // Photon first; if it fails, stalls or finds nothing, Open-Meteo (cities) or Nominatim (streets, stations). Always says what's happening.
   let tm=0,req=0;
   input.addEventListener('input',()=>{clearTimeout(tm);input._pick=null;const q=input.value.trim();tm=setTimeout(()=>run(q),300)});
   input.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement&&box.contains(document.activeElement))return;box.innerHTML=''},250));
+  const cityish=far||(prefer&&prefer.has('city'));
+  const getJ=async(u,ms)=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}};
+  const dist=(st,lat,lng)=>st&&st.lat!=null?kmBetween(st.lat,st.lng,lat,lng):0;
+  async function photon(q,st){const j=await getJ(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`+(st&&st.lat!=null?`&lat=${st.lat}&lon=${st.lng}&zoom=${far?6:12}&location_bias_scale=${far?0.2:0.6}`:''),5000);
+    return (j.features||[]).filter(f=>f.properties&&(f.properties.name||f.properties.street)).map((f,i)=>{const p=f.properties,[x,y]=f.geometry.coordinates;
+      return {i,h:prefer&&prefer.has(p.osm_value)?0:1,d:dist(st,y,x),title:p.name||[p.street,p.housenumber].filter(Boolean).join(' '),sub:fmtAddr(p)||p.osm_value||'',
+        pick:{name:p.name||'',address:fmtAddr(p),cc:p.countrycode||'',country:p.country||'',lat:+y.toFixed(5),lng:+x.toFixed(5),osm:p.osm_type&&p.osm_id?p.osm_type+p.osm_id:null}}})}
+  async function meteo(q,st){const j=await getJ(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en&format=json`,6000);
+    return (j.results||[]).map((r,i)=>({i,h:0,d:dist(st,r.latitude,r.longitude),title:r.name,sub:[r.admin1,r.country].filter(Boolean).join(', '),
+      pick:{name:r.name,address:[r.admin1,r.country].filter(Boolean).join(', '),cc:(r.country_code||'').toUpperCase(),country:r.country||'',lat:+(+r.latitude).toFixed(5),lng:+(+r.longitude).toFixed(5),osm:null}}))}
+  async function nomi(q,st){const p=new URLSearchParams({format:'jsonv2',limit:'8',addressdetails:'1','accept-language':'en',q});if(st&&st.lat!=null&&!far)p.set('viewbox',[st.lng-0.8,st.lat+0.5,st.lng+0.8,st.lat-0.5].join(','));
+    const j=await getJ('https://nominatim.openstreetmap.org/search?'+p,7000);
+    return (j||[]).map((r,i)=>{const a=r.address||{},nm=r.name||String(r.display_name||'').split(',')[0];const town=a.city||a.town||a.village||'';
+      const sub=[[a.road,a.house_number].filter(Boolean).join(' '),town,a.country].filter(Boolean).join(', ');
+      return {i,h:prefer&&prefer.has(r.type)?0:1,d:dist(st,+r.lat,+r.lon),title:nm,sub,pick:{name:nm,address:sub,cc:(a.country_code||'').toUpperCase(),country:a.country||'',lat:+(+r.lat).toFixed(5),lng:+(+r.lon).toFixed(5),osm:r.osm_type&&r.osm_id?r.osm_type[0].toUpperCase()+r.osm_id:null}}})}
+  const tidy=rows=>rows.filter(r=>r.title&&(far||r.d<120)).sort((a,b)=>a.h-b.h||(far?a.i-b.i:a.d-b.d)).slice(0,6);
   async function run(q){
-    const st=getBias();if(q.length<3||!navigator.onLine){box.innerHTML='';return}const my=++req;
-    try{const u=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`+(st&&st.lat!=null?`&lat=${st.lat}&lon=${st.lng}&zoom=${far?6:12}&location_bias_scale=${far?0.2:0.6}`:'');
-      const j=await (await fetch(u)).json();if(my!==req)return;
-      const km=f=>{const [x,y]=f.geometry.coordinates;return st&&st.lat!=null?kmBetween(st.lat,st.lng,y,x):0};
-      const rows=(j.features||[]).filter(f=>f.properties&&(f.properties.name||f.properties.street)).map(f=>({f,h:prefer&&prefer.has(f.properties.osm_value)?0:1,d:km(f)})).filter(r=>far||r.d<120).map((r,i)=>({...r,i})).sort((a,b)=>a.h-b.h||(far?a.i-b.i:a.d-b.d)).slice(0,6);
-      box.innerHTML=rows.map((r,i)=>{const p=r.f.properties;return `<button type="button" data-i="${i}"><b>${esc(p.name||[p.street,p.housenumber].filter(Boolean).join(' '))}</b><span>${esc(fmtAddr(p)||p.osm_value||'')}${r.d?` · ${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} away`:''}</span></button>`}).join('')||'<em>No matches nearby</em>';
-      box._rows=rows}catch(e){if(my===req)box.innerHTML=''}
-  }
-  box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=box._rows[+b.dataset.i],p=r.f.properties,[x,y]=r.f.geometry.coordinates;
-    box.innerHTML='';onPick({name:p.name||'',address:fmtAddr(p),cc:p.countrycode||'',country:p.country||'',lat:+y.toFixed(5),lng:+x.toFixed(5),osm:p.osm_type&&p.osm_id?p.osm_type+p.osm_id:null})});
+    if(q.length<3){box.innerHTML='';return}
+    if(!navigator.onLine){box.innerHTML='<em>No connection, so places can’t be searched right now.</em>';return}
+    const st=getBias(),my=++req;box.innerHTML='<em>Searching…</em>';let rows=[],failed=0;
+    try{rows=tidy(await photon(q,st))}catch(e){failed++}
+    if(my!==req)return;
+    if(!rows.length){try{rows=tidy(await (cityish?meteo:nomi)(q,st))}catch(e){failed++}
+      if(my!==req)return;
+      if(!rows.length&&cityish){try{rows=tidy(await nomi(q,st))}catch(e){failed++}if(my!==req)return}}
+    box._rows=rows;
+    box.innerHTML=rows.length?rows.map((r,i)=>`<button type="button" data-i="${i}"><b>${esc(r.title)}</b><span>${esc(r.sub)}${r.d?` · ${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(r.d<10?1:0)+' km'} away`:''}</span></button>`).join('')
+      :failed>=2?'<em>Couldn’t search right now. Check the connection and try again.</em>':`<em>No matches${far?'':' nearby'}. Try another spelling.</em>`}
+  box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=box._rows[+b.dataset.i];if(!r)return;box.innerHTML='';onPick(r.pick)});
 }
 attachSuggest($('#evAddr'),$('#evSug'),()=>stopFor($('#evDate').value||evDate,$('#evStart').value||'12:00'),p=>{
   const full=p.name?(p.address?`${p.name}, ${p.address}`:p.name):p.address;
@@ -1831,7 +1850,8 @@ function trPlan(){
   if(next&&arr>next.t)return {err:`That arrives after you leave for ${next.to} (${ap(next.t-dayNum(dateOf(next.t))*1440)} on ${shortD(dateOf(next.t))}).`};
   return {k:l.i,at,min,arr,from:l.city,next};
 }
-function trCheck(){const p=trPlan();$('#trSave').disabled=!!p.err||!trTo;$('#trMsg').classList.toggle('bad',!!p.err);
+function trCheck(){const p=trPlan();$('#trSave').disabled=!!p.err||!trTo;$('#trMsg').classList.toggle('bad',!!p.err||(!trTo&&!!$('#trTo').value.trim()));
+  if(!p.err&&!trTo){$('#trMsg').textContent=$('#trTo').value.trim()?'Pick the place from the list under “Going to”. That’s how the app knows exactly where it is.':'Start typing where you’re going, then pick it from the list.';return}
   $('#trMsg').textContent=p.err?p.err:`From ${p.from}${trTo?` to ${trTo.name}`:''}, arriving ${ap(p.arr-dayNum(dateOf(p.arr))*1440)}${dateOf(p.arr)!==dateOf(p.at)?' next day':''}.${p.next?` You'll stay there until you leave for ${p.next.to}.`:''}`}
 for(const id of ['#trDate','#trTime','#trH','#trM'])$(id).addEventListener('input',trCheck);
 attachSuggest($('#trTo'),$('#trSug'),()=>stopFor($('#trDate').value,$('#trTime').value||'12:00'),p=>{trTo=p;$('#trTo').value=p.name||p.address;trCheck()},new Set(['city','town','village','station','aerodrome','airport']),true);
