@@ -313,7 +313,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <label>Name<input id="favName" autocomplete="off" autocorrect="off" placeholder="Start typing, e.g. Café Central"></label>
   <div class="sug" id="favSug"></div>
   <div class="ptype" id="favKind" role="group" aria-label="Type"></div>
-  <label>Address<input id="favAddr" autocomplete="off" placeholder="Street, town"></label>
+  <label>Address<input id="favAddr" autocomplete="off" autocorrect="off" placeholder="Start typing a street or place"></label><div class="sug" id="favAddrSug"></div>
   <label>Map link (optional)<input id="favLink" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="Paste a Google Maps or Apple Maps link"></label>
   <label>Note (optional)<input id="favNote" autocomplete="off" placeholder="e.g. Try the Sachertorte"></label>
   <p class="arr" id="favMsg" aria-live="polite"></p>
@@ -352,7 +352,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="r2"><label>Date<input type="date" id="trDate" min="2026-11-01" max="2027-01-31"></label><label>Departs<input type="time" id="trTime" step="300"></label></div>
   <div class="r2"><label>Hours<input type="number" id="trH" min="0" max="30" inputmode="numeric"></label><label>Minutes<input type="number" id="trM" min="0" max="59" step="5" inputmode="numeric"></label></div>
   <label>Name<input id="trName" autocomplete="off" placeholder="e.g. IC 812 or EY 41 (optional)"></label>
-  <label>Departs from<input id="trFrom" autocomplete="off" placeholder="Station, airport or address (optional)"></label>
+  <label>Departs from<input id="trFrom" autocomplete="off" autocorrect="off" placeholder="Start typing a station or airport (optional)"></label><div class="sug" id="trFromSug"></div>
   <p class="arr" id="trMsg" aria-live="polite"></p>
   <div class="acts"><button type="button" id="trCancel">Cancel</button><button class="pri" id="trSave">Add travel</button></div>
 </form>
@@ -360,8 +360,9 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
 <form class="pop" id="ed" hidden aria-labelledby="edTitle">
   <h3 id="edTitle"></h3>
   <div class="modes" id="edModes" role="group" aria-label="Type of travel"></div>
+  <label id="edToL">Going to<input id="edTo" placeholder="Start typing a city" autocomplete="off" autocorrect="off"></label><div class="sug" id="edToSug"></div><p class="small edtonote" id="edToNote"></p>
   <label>Name<input id="edName" placeholder="e.g. Railjet RJX 160 or EY 41" autocomplete="off"></label>
-  <label>Departs from<input id="edFrom" placeholder="Station, airport or address" autocomplete="off"></label>
+  <label>Departs from<input id="edFrom" placeholder="Start typing a station, airport or address" autocomplete="off" autocorrect="off"></label><div class="sug" id="edFromSug"></div>
   <div class="r2"><label>Date<input type="date" id="edDate" min="2026-11-01" max="2027-01-31"></label><label>Departs<input type="time" id="edTime" step="900"></label></div>
   <div class="r2"><label>Hours<input type="number" id="edH" min="0" max="30" inputmode="numeric"></label><label>Minutes<input type="number" id="edM" min="0" max="59" step="5" inputmode="numeric"></label></div>
   <p class="arr" id="edArr" aria-live="polite"></p>
@@ -989,6 +990,8 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
   .inner{padding-bottom:13px!important}
   .grid.wk .ev{font-size:8.5px!important}
 }
+
+.edtonote:empty{display:none}.edtonote{margin:-2px 0 8px;line-height:1.4}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -1252,6 +1255,7 @@ function openEditor(k){
   $('#edTitle').textContent=`${m.from} → ${m.to}`;
   {const can=k>=1&&k<=DATA.stops.length-1;$('#edDel').hidden=!can;$('#edDel').dataset.armed='';$('#edDel').textContent='Delete';$('#edDelNote').textContent=can?`Deleting removes ${m.to} from your route. You stay in ${m.from} until your next departure.`:'';}
   $('#edModes').innerHTML=MODES.map(([id,n])=>`<button type="button" data-m="${id}" aria-pressed="${id===m.mode}">${icon(id,16)}<span>${n}</span></button>`).join('');
+  edToPick=null;edFromPick=null;$('#edTo').value=m.to;$('#edToL').hidden=!(k<DATA.stops.length);$('#edToNote').textContent='';$('#edToSug').innerHTML='';$('#edFromSug').innerHTML='';
   $('#edName').value=m.name;$('#edFrom').value=m.fromPlace;$('#edDate').value=dateOf(m.t);$('#edTime').value=hm(m.t);
   $('#edH').value=Math.floor(m.minutes/60);$('#edM').value=m.minutes%60;
   edCheck();
@@ -1280,14 +1284,32 @@ function deleteMove(k){
 }
 $('#edDel').onclick=e=>{const b=e.currentTarget,k=edK;if(k==null)return;if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirm';setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='Delete'}},3500);return}
   b.dataset.armed='';b.textContent='Delete';deleteMove(k)};
+
+let edToPick=null,edFromPick=null;
+attachSuggest($('#edTo'),$('#edToSug'),()=>{const st=edK!=null&&edK>=1?DATA.stops[edK-1]:null;return st&&st.lat!=null?st:null},p=>{edToPick=p;const nm=p.name||p.address;$('#edTo').value=nm;
+  const k=edK,st=DATA.stops[k],m=MV[k];if(!st)return;$('#edTitle').textContent=`${m.from} → ${nm}`;
+  $('#edToNote').textContent=nm===st.city?'':`Saving changes this stop from ${st.city} to ${nm}.${st.hotel&&st.hotel.name?` Your ${st.city} hotel (${st.hotel.name}) will be removed, so add the ${nm} one after.`:''}`},new Set(['city','town','village']),true);
+$('#edTo').addEventListener('input',()=>{edToPick=null;$('#edToNote').textContent=''});
+attachSuggest($('#edFrom'),$('#edFromSug'),()=>{const st=edK!=null&&edK>=1?DATA.stops[edK-1]:null;return st&&st.lat!=null?st:null},p=>{edFromPick=p;$('#edFrom').value=p.name||p.address},new Set(['station','halt','aerodrome','airport','bus_station','terminal','ferry_terminal']));
+$('#edFrom').addEventListener('input',()=>{edFromPick=null});
 function closeEditor(){$('#ed').hidden=true;$('#edScrim').hidden=true;edK=null}
 $('#edModes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;edMode=b.dataset.m;for(const x of $('#edModes').children)x.setAttribute('aria-pressed',x===b)});
 for(const id of ['#edDate','#edTime','#edH','#edM'])$(id).addEventListener('input',edCheck);
 $('#edCancel').onclick=closeEditor;$('#edScrim').onclick=closeEditor;
 $('#ed').addEventListener('submit',async e=>{e.preventDefault();if($('#edSave').disabled)return;
-  const k=edK,{at,minutes}=edVals(),mv=DATA.moves[k],from=$('#edFrom').value.trim();hist.push(JSON.stringify(DATA));
+  const k=edK,{at,minutes}=edVals(),mv=DATA.moves[k],from=$('#edFrom').value.trim(),st=k<DATA.stops.length?DATA.stops[k]:null,toTxt=$('#edTo').value.trim();
+  if(st&&toTxt!==st.city&&!edToPick){$('#edToNote').textContent='Pick the new city from the list, so the app knows where it is.';$('#edTo').focus();return}
+  if(from&&from!==(mv.fromPlace||'')&&!edFromPick&&navigator.onLine){$('#edArr').textContent='Pick where it leaves from in the list, so the app knows the exact spot.';$('#edArr').classList.add('bad');$('#edFrom').focus();return}
+  hist.push(JSON.stringify(DATA));
   Object.assign(mv,{at:fromAbs(at),minutes,mode:edMode,name:$('#edName').value.trim()});
-  if(from!==(mv.fromPlace||'')){mv.fromPlace=from;delete mv.lat;delete mv.lng;mv.fromSuggested=false;
+  if(st&&edToPick){const nm=edToPick.name||edToPick.address;let cc=(edToPick.cc||'').toUpperCase()||st.country;
+    if(nm!==st.city||cc!==st.country||st.lat==null||kmBetween(st.lat,st.lng,edToPick.lat,edToPick.lng)>2){
+      if(!DATA.countries[cc])DATA.countries[cc]={name:edToPick.country||cc,color:PAL[Object.keys(DATA.countries).length%PAL.length]};
+      Object.assign(st,{city:nm,country:cc,lat:edToPick.lat,lng:edToPick.lng});delete st.hotel;
+      const nx=DATA.moves[k+1];if(nx&&(nx.fromSuggested||(nx.lat!=null&&kmBetween(nx.lat,nx.lng,st.lat,st.lng)>40))){delete nx.fromPlace;delete nx.lat;delete nx.lng;delete nx.fromSuggested}
+      const used=new Set(DATA.stops.map(s=>s.country));for(const c of Object.keys(DATA.countries))if(!used.has(c))delete DATA.countries[c]}}
+  if(edFromPick&&(edFromPick.name||edFromPick.address)===from){mv.fromPlace=from;mv.lat=edFromPick.lat;mv.lng=edFromPick.lng;mv.fromSuggested=false}
+  else if(from!==(mv.fromPlace||'')){mv.fromPlace=from;delete mv.lat;delete mv.lng;mv.fromSuggested=false;
     if(from){$('#edArr').textContent='Finding the place…';const st=DATA.stops[k-1];
       try{const q=new URLSearchParams({format:'jsonv2',limit:'1',q:from});if(st&&st.lat!=null)q.set('viewbox',[st.lng-0.6,st.lat+0.4,st.lng+0.6,st.lat-0.4].join(','));
         const j=await (await fetch('https://nominatim.openstreetmap.org/search?'+q)).json();if(j&&j[0]){mv.lat=+(+j[0].lat).toFixed(5);mv.lng=+(+j[0].lon).toFixed(5)}}catch(err){}}}
@@ -1620,16 +1642,16 @@ function leaveHTML(t){const m=MV.find(m=>m.t>t&&m.t-t<20*60)||MV.find(m=>m.t>t&&
 function prefetchRoutes(){if(!navigator.onLine)return;MV.forEach((m,i)=>{const st=m.k>=1?DATA.stops[m.k-1]:null,h=st&&st.hotel;if(h&&h.lat!=null&&m.lat!=null)setTimeout(()=>routeFetch({lat:h.lat,lng:h.lng},{lat:m.lat,lng:m.lng}),1500*i)})}
 
 // ---------- generic place search-as-you-type (Photon) ----------
-function attachSuggest(input,box,getBias,onPick,prefer){
+function attachSuggest(input,box,getBias,onPick,prefer,far){
   let tm=0,req=0;
   input.addEventListener('input',()=>{clearTimeout(tm);input._pick=null;const q=input.value.trim();tm=setTimeout(()=>run(q),300)});
   input.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement&&box.contains(document.activeElement))return;box.innerHTML=''},250));
   async function run(q){
     const st=getBias();if(q.length<3||!navigator.onLine){box.innerHTML='';return}const my=++req;
-    try{const u=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`+(st&&st.lat!=null?`&lat=${st.lat}&lon=${st.lng}&zoom=12&location_bias_scale=0.6`:'');
+    try{const u=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`+(st&&st.lat!=null?`&lat=${st.lat}&lon=${st.lng}&zoom=${far?6:12}&location_bias_scale=${far?0.2:0.6}`:'');
       const j=await (await fetch(u)).json();if(my!==req)return;
       const km=f=>{const [x,y]=f.geometry.coordinates;return st&&st.lat!=null?kmBetween(st.lat,st.lng,y,x):0};
-      const rows=(j.features||[]).filter(f=>f.properties&&(f.properties.name||f.properties.street)).map(f=>({f,h:prefer&&prefer.has(f.properties.osm_value)?0:1,d:km(f)})).filter(r=>r.d<120).sort((a,b)=>a.h-b.h||a.d-b.d).slice(0,6);
+      const rows=(j.features||[]).filter(f=>f.properties&&(f.properties.name||f.properties.street)).map(f=>({f,h:prefer&&prefer.has(f.properties.osm_value)?0:1,d:km(f)})).filter(r=>far||r.d<120).map((r,i)=>({...r,i})).sort((a,b)=>a.h-b.h||(far?a.i-b.i:a.d-b.d)).slice(0,6);
       box.innerHTML=rows.map((r,i)=>{const p=r.f.properties;return `<button type="button" data-i="${i}"><b>${esc(p.name||[p.street,p.housenumber].filter(Boolean).join(' '))}</b><span>${esc(fmtAddr(p)||p.osm_value||'')}${r.d?` · ${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} away`:''}</span></button>`}).join('')||'<em>No matches nearby</em>';
       box._rows=rows}catch(e){if(my===req)box.innerHTML=''}
   }
@@ -1785,7 +1807,7 @@ function openTravel(date){
   $('#trModes').innerHTML=MODES.map(([id,n])=>`<button type="button" data-m="${id}" aria-pressed="${id===trMode}">${icon(id,16)}<span>${n}</span></button>`).join('');
   $('#trd').hidden=false;$('#trScrim').hidden=false;trCheck();
 }
-function closeTravel(){$('#trd').hidden=true;$('#trScrim').hidden=true}
+function closeTravel(){trFromPick=null;$('#trd').hidden=true;$('#trScrim').hidden=true}
 $('#trModes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;trMode=b.dataset.m;for(const x of $('#trModes').children)x.setAttribute('aria-pressed',x===b)});
 function trPlan(){
   derive();const at=abs(`${$('#trDate').value} ${$('#trTime').value||'00:00'}`),min=(+$('#trH').value||0)*60+(+$('#trM').value||0);
@@ -1798,15 +1820,19 @@ function trPlan(){
 function trCheck(){const p=trPlan();$('#trSave').disabled=!!p.err||!trTo;$('#trMsg').classList.toggle('bad',!!p.err);
   $('#trMsg').textContent=p.err?p.err:`From ${p.from}${trTo?` to ${trTo.name}`:''}, arriving ${ap(p.arr-dayNum(dateOf(p.arr))*1440)}${dateOf(p.arr)!==dateOf(p.at)?' next day':''}.${p.next?` You'll stay there until you leave for ${p.next.to}.`:''}`}
 for(const id of ['#trDate','#trTime','#trH','#trM'])$(id).addEventListener('input',trCheck);
-attachSuggest($('#trTo'),$('#trSug'),()=>stopFor($('#trDate').value,$('#trTime').value||'12:00'),p=>{trTo=p;$('#trTo').value=p.name||p.address;trCheck()},new Set(['city','town','village','station','aerodrome','airport']));
+attachSuggest($('#trTo'),$('#trSug'),()=>stopFor($('#trDate').value,$('#trTime').value||'12:00'),p=>{trTo=p;$('#trTo').value=p.name||p.address;trCheck()},new Set(['city','town','village','station','aerodrome','airport']),true);
+let trFromPick=null;const STN=new Set(['station','halt','aerodrome','airport','bus_station','terminal','ferry_terminal']);
+attachSuggest($('#trFrom'),$('#trFromSug'),()=>stopFor($('#trDate').value,$('#trTime').value||'12:00'),p=>{trFromPick=p;$('#trFrom').value=p.name||p.address;$('#trMsg').classList.remove('bad');trCheck()},STN);
+$('#trFrom').addEventListener('input',()=>{trFromPick=null});
 $('#trTo').addEventListener('input',()=>{trTo=null;trCheck()});
 $('#trCancel').onclick=closeTravel;$('#trScrim').onclick=closeTravel;
 $('#trd').addEventListener('submit',e=>{e.preventDefault();const p=trPlan();if(p.err||!trTo)return;
+  {const fr=$('#trFrom').value.trim();if(fr&&!trFromPick&&navigator.onLine){$('#trMsg').textContent='Pick where it leaves from in the list, so the app knows the exact spot.';$('#trMsg').classList.add('bad');$('#trFrom').focus();return}}
   hist.push(JSON.stringify(DATA));
   let cc=(trTo.cc||'').toUpperCase();if(!cc)cc=DATA.stops[p.k].country;
   if(!DATA.countries[cc])DATA.countries[cc]={name:trTo.country||cc,color:PAL[Object.keys(DATA.countries).length%PAL.length]};
   const stop={country:cc,city:trTo.name||trTo.address,tz:1,lat:trTo.lat,lng:trTo.lng};
-  const mv={at:fromAbs(p.at),minutes:p.min,mode:trMode,name:$('#trName').value.trim()};const fr=$('#trFrom').value.trim();if(fr)mv.fromPlace=fr;
+  const mv={at:fromAbs(p.at),minutes:p.min,mode:trMode,name:$('#trName').value.trim()};const fr=$('#trFrom').value.trim();if(fr){mv.fromPlace=fr;if(trFromPick&&(trFromPick.name||trFromPick.address)===fr){mv.lat=trFromPick.lat;mv.lng=trFromPick.lng}}
   const nxt=DATA.moves[p.k+1];if(nxt&&nxt.fromSuggested){delete nxt.fromPlace;delete nxt.lat;delete nxt.lng;delete nxt.fromSuggested}
   DATA.stops.splice(p.k+1,0,stop);DATA.moves.splice(p.k+1,0,mv);
   closeTravel();save();draw();showDay(dateOf(p.at))});
@@ -2201,6 +2227,7 @@ function closeFav(){$('#favd').hidden=true;$('#favScrim').hidden=true;favEdit=nu
 function favKinds(){$('#favKind').innerHTML=FKINDS.map(([k,n])=>`<button type="button" data-fk="${k}" aria-pressed="${k===favKind}">${fIcon(k,14)}<span>${n}</span></button>`).join('')}
 $('#favKind').addEventListener('click',e=>{const b=e.target.closest('[data-fk]');if(b){favKind=b.dataset.fk;favKinds()}});
 $('#favAddBtn').onclick=()=>openFav(null);$('#favCancel').onclick=closeFav;$('#favScrim').onclick=closeFav;
+attachSuggest($('#favAddr'),$('#favAddrSug'),favBias,p=>{const v=p.address||p.name;$('#favAddr').value=v;favPick={address:v,lat:p.lat,lng:p.lng};$('#favMsg').textContent=''});
 attachSuggest($('#favName'),$('#favSug'),favBias,p=>{$('#favName').value=p.name||$('#favName').value;$('#favAddr').value=p.address||'';favPick={address:p.address||'',lat:p.lat,lng:p.lng};$('#favMsg').textContent='Address filled in.'});
 $('#favd').addEventListener('submit',async e=>{e.preventDefault();const name=$('#favName').value.trim();if(!name){$('#favMsg').textContent='Add a name.';$('#favName').focus();return}
   const address=$('#favAddr').value.trim(),note=$('#favNote').value.trim();let link=$('#favLink').value.trim();if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
