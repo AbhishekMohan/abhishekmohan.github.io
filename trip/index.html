@@ -1000,6 +1000,10 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 /* week view: hour lines at 6, 9, 12, 15, 18, 21 */
 .hrs{position:absolute;inset:0;pointer-events:none}
 .hrs i{position:absolute;left:0;right:0;height:0;border-top:1px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
+
+.hrs b{display:none;position:absolute;left:3px;transform:translateY(calc(-100% - 1px));font-family:var(--disp);font-stretch:70%;font-weight:600;font-size:10px;line-height:1;color:color-mix(in srgb,var(--ink) 75%,transparent);white-space:nowrap}
+.grid.wk .day:nth-child(7n+1) .hrs b{display:block}
+@media(max-width:600px){.hrs b{left:2px;font-size:9px;font-stretch:64%}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -1168,7 +1172,7 @@ function draw(){
   const cell=(date,label,isOut)=>{
     const d0=dayNum(date)*1440,bands=dayBands(date),allOff=bands.every(b=>b.kind==='off');
     const fb=bands.find(b=>b.kind==='c'),firstCity=fb?legName(fb.li):'';
-    const hrs=VIEW==='week'&&!isOut?`<div class="hrs" aria-hidden="true">${[6,9,12,15,18,21].map(h=>`<i style="top:${h/24*100}%"></i>`).join('')}</div>`:'';
+    const hrs=VIEW==='week'&&!isOut?`<div class="hrs" aria-hidden="true">${[6,9,12,15,18,21].map(h=>`<i style="top:${h/24*100}%"></i><b style="top:${h/24*100}%">${h%12||12} ${h<12?'AM':'PM'}</b>`).join('')}</div>`:'';
     const bh=bands.map(b=>{const st=`top:${b.s/14.4}%;height:${(b.e-b.s)/14.4}%`;
       if(b.kind==='c')return `<div style="${st};background:color-mix(in oklab,${esc(bandColor(b))} var(--tp),var(--cell))"></div>`+(!isOut&&legName(b.li)!==firstCity&&b.e-b.s>=180?`<span class="bcc" style="top:${b.s/14.4}%">${esc(legName(b.li))}</span>`:'');
       if(b.kind==='t'){const m=MV[b.mi];return `<div class="t" style="${st}">${m&&b.e-b.s>=150?`<i class="ti">${icon(m.mode,15)}</i>`:''}</div>`}
