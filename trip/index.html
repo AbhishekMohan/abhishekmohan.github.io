@@ -337,7 +337,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <h3 id="hotTitle">Hotel</h3>
   <label>Name<input id="hotName" autocomplete="off" autocorrect="off" placeholder="Start typing, e.g. Hotel Sacher"></label>
   <div class="sug" id="hotSug"></div>
-  <label>Address<input id="hotAddr" autocomplete="off" placeholder="Street, town"></label>
+  <label>Address<input id="hotAddr" autocomplete="off" autocorrect="off" placeholder="Start typing the street"></label><div class="sug" id="hotAddrSug"></div>
   <label>Phone<input id="hotPhone" type="tel" autocomplete="off" placeholder="+43 …"></label>
   <p class="arr" id="hotMsg" aria-live="polite"></p>
   <div class="acts"><button type="button" id="hotCancel">Cancel</button><button class="pri">Save</button></div>
@@ -1004,6 +1004,20 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 .hrs b{display:none;position:absolute;left:3px;transform:translateY(calc(-100% - 1px));font-family:var(--disp);font-stretch:70%;font-weight:600;font-size:10px;line-height:1;color:color-mix(in srgb,var(--ink) 75%,transparent);white-space:nowrap}
 .grid.wk .day:nth-child(7n+1) .hrs b{display:block}
 @media(max-width:600px){.hrs b{left:2px;font-size:9px;font-stretch:64%}}
+
+/* hotel card in the day panel */
+.stay2{background:var(--cell);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.stay2 .sth{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.stay2 .si{width:40px;height:40px;border-radius:2px;background:var(--fill2);display:grid;place-items:center;color:var(--ink)}
+.stay2 .stt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.stay2 .stl{font-size:13px;color:var(--mute)}
+.stay2 .stt b{font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:-.03em;line-height:1.1;word-break:break-word}
+.stay2 .sb{display:flex;gap:6px}.stay2 .sb .edit.ico{width:38px;min-width:38px;height:38px;min-height:38px!important}
+.stay2 .sb .edit.ico.del.arm{width:auto!important;min-width:0!important;padding:0 14px!important;background:#e5484d!important;color:#fff!important;font-weight:700;font-size:15px}
+.stay2 .sta{margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
+.stay2 .stel{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;min-height:40px;padding:0 12px;background:var(--fill2);border-radius:2px}
+.stay2 .dirs{margin:2px 0 0}
+.stay2 .stadd{align-self:stretch;min-height:46px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -1567,26 +1581,24 @@ function nowStopIndex(){const t=nowAbs();const l=L.find(l=>t>=l.s&&t<l.e);if(l)r
 const homeLinks=h=>({a:`https://maps.apple.com/?daddr=${h.lat},${h.lng}&q=${encodeURIComponent(h.name||'Hotel')}`,g:`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`});
 function stayHTML(date){
   const st=nightStop(date);if(!st)return '';const h=st.hotel||{};
-  return `<div class="stay"><span class="si">${wsvg('bed',18)}</span><span><b>Tonight in ${esc(st.city)}</b><br><span class="small">${h.name?esc(h.name)+(h.address?' · '+esc(h.address):''):'No hotel saved yet'}</span>${h.phone?`<br><a class="small tel" href="tel:${esc(h.phone.replace(/[^+\d]/g,''))}">${esc(h.phone)}</a>`:''}</span><span class="sb">${h.lat!=null?`<a class="edit" href="${homeLinks(h).a}" target="_blank" rel="noopener">Go</a>`:''}${h.name?`<button class="edit ico del" data-delhotel="${st.i}" aria-label="Remove hotel">${TRASH}</button>`:''}<button class="edit${h.name?' ico':''}" data-hotel="${st.i}" aria-label="${h.name?'Edit hotel':'Add hotel'}">${h.name?PENCIL:'Add'}</button></span></div>`;
+  const tel=h.phone?h.phone.replace(/[^+\d]/g,''):'';
+  const nicePhone=p=>{const d=p.replace(/[^\d+]/g,'');let m;if((m=d.match(/^\+41(\d{2})(\d{3})(\d{2})(\d{2})$/)))return `+41 ${m[1]} ${m[2]} ${m[3]} ${m[4]}`;if((m=d.match(/^\+33(\d)(\d{2})(\d{2})(\d{2})(\d{2})$/)))return `+33 ${m[1]} ${m[2]} ${m[3]} ${m[4]} ${m[5]}`;if((m=d.match(/^\+(43|49)(\d{1,4})(\d{3,})$/)))return `+${m[1]} ${m[2]} ${m[3]}`;return p};
+  const gq=h.name?encodeURIComponent([h.name,h.address].filter(Boolean).join(', ')):'';
+  const links=h.lat!=null?{a:homeLinks(h).a,g:gq?`https://www.google.com/maps/dir/?api=1&destination=${gq}`:homeLinks(h).g}:h.name?{a:`https://maps.apple.com/?daddr=${gq}`,g:`https://www.google.com/maps/dir/?api=1&destination=${gq}`}:null;
+  return `<div class="stay2"><div class="sth"><span class="si">${wsvg('bed',20)}</span><span class="stt"><span class="stl">Tonight in ${esc(st.city)}</span><b>${h.name?esc(h.name):'No hotel saved yet'}</b></span>`+
+    `<span class="sb">${h.name?`<button class="edit ico" data-hotel="${st.i}" aria-label="Edit hotel">${PENCIL}</button><button class="edit ico del" data-delhotel="${st.i}" aria-label="Remove hotel">${TRASH}</button>`:''}</span></div>`+
+    (h.address?`<p class="sta">${esc(h.address)}</p>`:'')+
+    (tel?`<a class="stel" href="tel:${esc(tel)}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 2.5 6.6 5.6 5.1 6.8a8.3 8.3 0 0 0 4.1 4.1l1.2-1.5 3.1 1.4-.5 2.4c-.1.5-.6.8-1.1.8C6.6 13.6 2.4 9.4 2.4 4.1c0-.5.3-1 .8-1.1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>${esc(nicePhone(h.phone))}</a>`:'')+
+    (links?`<div class="dirs"><a href="${esc(links.a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${esc(links.g)}" target="_blank" rel="noopener">Google Maps</a></div>`:`<button type="button" class="sact stadd" data-hotel="${st.i}">Add your ${esc(st.city)} hotel</button>`)+`</div>`;
 }
 let hotK=null,hotPick=null,sugT=0,sugReq=0;
 const fmtAddr=p=>[[p.street,p.housenumber].filter(Boolean).join(' '),[p.postcode,p.city||p.town||p.village||p.district].filter(Boolean).join(' '),p.country].filter(Boolean).join(', ');
-async function suggestHotels(q){
-  const box=$('#hotSug'),st=DATA.stops[hotK];if(!st||q.length<3||!navigator.onLine){box.innerHTML='';return}
-  const my=++sugReq;
-  try{const u=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`+(st.lat!=null?`&lat=${st.lat}&lon=${st.lng}&zoom=12&location_bias_scale=0.6`:'');
-    const j=await (await fetch(u)).json();if(my!==sugReq)return;
-    const stay=new Set(['hotel','hostel','guest_house','apartment','motel','chalet','resort']);
-    const km=(f)=>{const [x,y]=f.geometry.coordinates;return st.lat!=null?kmBetween(st.lat,st.lng,y,x):0};
-    const rows=(j.features||[]).filter(f=>f.properties&&f.properties.name).map(f=>({f,h:stay.has(f.properties.osm_value)?0:1,d:km(f)})).filter(r=>r.d<80).sort((a,b)=>a.h-b.h||a.d-b.d).slice(0,6);
-    box.innerHTML=rows.map((r,i)=>{const p=r.f.properties;return `<button type="button" data-i="${i}"><b>${esc(p.name)}</b><span>${esc(fmtAddr(p)||p.osm_value||'')}${r.d?` · ${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(1)+' km'} from centre`:''}</span></button>`}).join('')||'<em>No matches nearby</em>';
-    box._rows=rows;
-  }catch(e){if(my===sugReq)box.innerHTML=''}
-}
-$('#hotName').addEventListener('input',e=>{hotPick=null;clearTimeout(sugT);const v=e.target.value.trim();sugT=setTimeout(()=>suggestHotels(v),300)});
-$('#hotSug').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=$('#hotSug')._rows[+b.dataset.i],p=r.f.properties,[x,y]=r.f.geometry.coordinates;
-  const addr=fmtAddr(p);$('#hotName').value=p.name;$('#hotAddr').value=addr;hotPick={address:addr,lat:+y.toFixed(5),lng:+x.toFixed(5)};$('#hotSug').innerHTML='';$('#hotMsg').textContent='Address filled in. Add a phone number if you have it.'});
-function openHotel(i){hotK=i;hotPick=null;$('#hotSug').innerHTML='';const st=DATA.stops[i],h=st.hotel||{};$('#hotTitle').textContent=`Hotel in ${st.city}`;$('#hotName').value=h.name||'';$('#hotAddr').value=h.address||'';$('#hotPhone').value=h.phone||'';$('#hotMsg').textContent='';$('#hot').hidden=false;$('#hotScrim').hidden=false}
+const STAYV=new Set(['hotel','hostel','guest_house','apartment','motel','chalet','resort','apartments']);
+const hotBias=()=>{const st=hotK!=null?DATA.stops[hotK]:null;return st&&st.lat!=null?st:null};
+attachSuggest($('#hotName'),$('#hotSug'),hotBias,p=>{$('#hotName').value=p.name||$('#hotName').value;$('#hotAddr').value=p.address||'';hotPick={address:p.address||'',lat:p.lat,lng:p.lng};$('#hotMsg').textContent='Address filled in. Add a phone number if you have it.'},STAYV);
+attachSuggest($('#hotAddr'),$('#hotAddrSug'),hotBias,p=>{const v=p.address||p.name;$('#hotAddr').value=v;hotPick={address:v,lat:p.lat,lng:p.lng};$('#hotMsg').textContent='Address set.'});
+$('#hotName').addEventListener('input',()=>{hotPick=null});
+function openHotel(i){hotK=i;hotPick=null;$('#hotSug').innerHTML='';$('#hotAddrSug').innerHTML='';const st=DATA.stops[i],h=st.hotel||{};$('#hotTitle').textContent=`Hotel in ${st.city}`;$('#hotName').value=h.name||'';$('#hotAddr').value=h.address||'';$('#hotPhone').value=h.phone||'';$('#hotMsg').textContent='';$('#hot').hidden=false;$('#hotScrim').hidden=false}
 function closeHotel(){$('#hot').hidden=true;$('#hotScrim').hidden=true;hotK=null}
 $('#hotCancel').onclick=closeHotel;$('#hotScrim').onclick=closeHotel;
 $('#hot').addEventListener('submit',async e=>{e.preventDefault();const i=hotK,st=DATA.stops[i],old=st.hotel||{};
@@ -1659,7 +1671,7 @@ function prefetchRoutes(){if(!navigator.onLine)return;MV.forEach((m,i)=>{const s
 function attachSuggest(input,box,getBias,onPick,prefer,far){
   // Photon first; if it fails, stalls or finds nothing, Open-Meteo (cities) or Nominatim (streets, stations). Always says what's happening.
   let tm=0,req=0;
-  input.addEventListener('input',()=>{clearTimeout(tm);input._pick=null;const q=input.value.trim();tm=setTimeout(()=>run(q),300)});
+  input.addEventListener('input',()=>{clearTimeout(tm);input._pick=null;const q=input.value.trim();tm=setTimeout(()=>run(q),180)});
   input.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement&&box.contains(document.activeElement))return;box.innerHTML=''},250));
   const cityish=far||(prefer&&prefer.has('city'));
   const getJ=async(u,ms)=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}};
@@ -1677,18 +1689,24 @@ function attachSuggest(input,box,getBias,onPick,prefer,far){
       const sub=[[a.road,a.house_number].filter(Boolean).join(' '),town,a.country].filter(Boolean).join(', ');
       return {i,h:prefer&&prefer.has(r.type)?0:1,d:dist(st,+r.lat,+r.lon),title:nm,sub,pick:{name:nm,address:sub,cc:(a.country_code||'').toUpperCase(),country:a.country||'',lat:+(+r.lat).toFixed(5),lng:+(+r.lon).toFixed(5),osm:r.osm_type&&r.osm_id?r.osm_type[0].toUpperCase()+r.osm_id:null}}})}
   const tidy=rows=>rows.filter(r=>r.title&&(far||r.d<120)).sort((a,b)=>a.h-b.h||(far?a.i-b.i:a.d-b.d)).slice(0,6);
+  const cache=new Map(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const show=rows=>{box._rows=rows;box.innerHTML=rows.map((r,i)=>`<button type="button" data-i="${i}"><b>${esc(r.title)}</b><span>${esc(r.sub)}${r.d?` · ${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(r.d<10?1:0)+' km'} away`:''}</span></button>`).join('')};
   async function run(q){
     if(q.length<3){box.innerHTML='';return}
     if(!navigator.onLine){box.innerHTML='<em>No connection, so places can’t be searched right now.</em>';return}
-    const st=getBias(),my=++req;box.innerHTML='<em>Searching…</em>';let rows=[],failed=0;
-    try{rows=tidy(await photon(q,st))}catch(e){failed++}
+    const st=getBias(),my=++req,key=q.toLowerCase()+'|'+(st&&st.lat!=null?(+st.lat).toFixed(1)+','+(+st.lng).toFixed(1):'');
+    if(cache.has(key)){show(cache.get(key));return}
+    box.innerHTML='<em>Searching…</em>';let failed=0;
+    const backup=()=>(cityish?meteo(q,st).then(tidy).then(r=>r.length?r:nomi(q,st).then(tidy)):nomi(q,st).then(tidy)).catch(()=>{failed++;return[]});
+    const P=photon(q,st).then(tidy);
+    const first=await Promise.race([P.then(r=>({r}),()=>({r:[],err:1})),sleep(1200).then(()=>null)]);
+    let rows=[];
+    if(first&&first.r.length)rows=first.r;
+    else if(first){if(first.err)failed++;rows=await backup()}
+    else rows=await new Promise(res=>{let n=2,got=false;const t=r=>{if(got)return;if(r&&r.length){got=true;res(r)}else if(--n===0)res([])};P.then(t,()=>{failed++;t([])});backup().then(t)});
     if(my!==req)return;
-    if(!rows.length){try{rows=tidy(await (cityish?meteo:nomi)(q,st))}catch(e){failed++}
-      if(my!==req)return;
-      if(!rows.length&&cityish){try{rows=tidy(await nomi(q,st))}catch(e){failed++}if(my!==req)return}}
-    box._rows=rows;
-    box.innerHTML=rows.length?rows.map((r,i)=>`<button type="button" data-i="${i}"><b>${esc(r.title)}</b><span>${esc(r.sub)}${r.d?` · ${r.d<1?Math.round(r.d*1000)+' m':r.d.toFixed(r.d<10?1:0)+' km'} away`:''}</span></button>`).join('')
-      :failed>=2?'<em>Couldn’t search right now. Check the connection and try again.</em>':`<em>No matches${far?'':' nearby'}. Try another spelling.</em>`}
+    if(rows.length){cache.set(key,rows);show(rows);return}
+    box._rows=[];box.innerHTML=failed>=2?'<em>Couldn’t search right now. Check the connection and try again.</em>':`<em>No matches${far?'':' nearby'}. Try another spelling.</em>`}
   box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const r=box._rows[+b.dataset.i];if(!r)return;box.innerHTML='';onPick(r.pick)});
 }
 attachSuggest($('#evAddr'),$('#evSug'),()=>stopFor($('#evDate').value||evDate,$('#evStart').value||'12:00'),p=>{
