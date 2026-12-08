@@ -288,7 +288,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="grab" aria-hidden="true"></div>
   <div class="nh"><h3>Now</h3><button class="x" id="nowClose" aria-label="Close">×</button></div>
   <div class="nb" id="nowBody"></div>
-  <div class="nf"><a class="home" id="homeBtn" target="_blank" rel="noopener">Take me home</a><a class="homeg" id="homeG" target="_blank" rel="noopener" hidden>Google Maps</a></div>
+  <div class="nf homebox"><p class="homet" id="homeT">Take me home</p><div class="homeb"><a class="home" id="homeBtn" target="_blank" rel="noopener">Take me home</a><a class="homeg" id="homeG" target="_blank" rel="noopener" hidden>Google Maps</a></div></div>
 </div>
 <div class="nowv" id="phr" hidden role="dialog" aria-label="Phrases">
   <div class="grab" aria-hidden="true"></div>
@@ -1018,6 +1018,14 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 .stay2 .stel{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;min-height:40px;padding:0 12px;background:var(--fill2);border-radius:2px}
 .stay2 .dirs{margin:2px 0 0}
 .stay2 .stadd{align-self:stretch;min-height:46px}
+
+/* Take me home: heading + Apple / Google side by side */
+.homebox{display:flex;flex-direction:column;gap:8px}
+.homet{margin:0;font-family:var(--disp);font-weight:800;font-size:19px;letter-spacing:-.03em;line-height:1.15}
+.homeb{display:flex;gap:8px}
+.homeb .home,.homeb .homeg{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;font-family:var(--disp);font-weight:700;font-size:16px;text-align:center;padding:0 10px}
+.homeb .homeg{background:var(--fill2)!important;color:var(--ink)!important}
+.homeb .homeg[hidden]{display:none}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -1166,8 +1174,7 @@ function legend(){
 }
 let status='';
 function note(){
-  $('#note').innerHTML=`<span class="st" id="st">${esc(status)}</span><button class="ib" id="undo" aria-label="Undo" title="Undo" ${hist.length?'':'disabled'}><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3M3 6.5h6.5a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ib${LS.get('tripTiles')?' ok':''}" id="offl" aria-label="${LS.get('tripTiles')?'Maps saved for offline. Tap to refresh':'Save maps for offline'}" title="${LS.get('tripTiles')?'Maps saved for offline':'Save maps for offline'}"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.8 7 8 10.2 11.2 7M2.5 12.5v1h11v-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-  $('#offl').onclick=e=>saveOffline(e.currentTarget);
+  $('#note').innerHTML=`<span class="st" id="st">${esc(status)}</span><button class="ib" id="undo" aria-label="Undo" title="Undo" ${hist.length?'':'disabled'}><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3M3 6.5h6.5a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   $('#undo').onclick=undo;
 }
 
@@ -1484,8 +1491,8 @@ $('#evd').addEventListener('submit',async e=>{e.preventDefault();
   closeEvent();save();draw();showAct(a.id);
   if(a.lat!=null&&navigator.onLine){a.hours=null;checkHours(a).then(()=>{a.hours&&(a.hours.for=a.date+a.start+actDur(a));const x=DATA.activities.find(z=>z.id===a.id);if(x){Object.assign(x,{hours:a.hours,osm:a.osm});save();draw();if(!$('#panel').hidden&&$('#pTitle').textContent===a.title)showAct(a.id);else if(curDay)showDay(curDay)}})}});
 // ---------- maps (Leaflet + street tiles) ----------
-const TILE='https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-const ATTR='&copy; OpenStreetMap contributors &copy; CARTO';
+const TILE='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const ATTR='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
 const pinIcon=n=>window.L.divIcon({className:'pin',html:`<div class="pinb">${n?`<span>${n}</span>`:''}</div>`,iconSize:[30,40],iconAnchor:[15,38]});
 const gLink=a=>`https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
 const aLink=a=>`https://maps.apple.com/?daddr=${a.lat},${a.lng}&q=${encodeURIComponent(a.title)}`;
@@ -1494,7 +1501,7 @@ function mountMap(el,acts,focusId,interactive){
   const LF=window.L;if(!LF||!LF.map){el.innerHTML='<div class="msg">Map needs a connection the first time.</div>';return}
   const pts=acts.filter(a=>a.lat!=null);if(!pts.length)return;
   const m=LF.map(el,{zoomControl:!!interactive,attributionControl:true,dragging:!!interactive,touchZoom:!!interactive,scrollWheelZoom:false,doubleClickZoom:!!interactive,boxZoom:false,keyboard:false,tap:false});
-  LF.tileLayer(TILE,{attribution:ATTR,subdomains:'abcd',maxZoom:19,detectRetina:true}).addTo(m);
+  LF.tileLayer(TILE,{attribution:ATTR,maxZoom:19,crossOrigin:true}).addTo(m);
   const many=pts.length>1;
   pts.forEach((a,i)=>LF.marker([a.lat,a.lng],{icon:pinIcon(many?i+1:0),opacity:!focusId||a.id===focusId?1:.75}).addTo(m));
   if(many)LF.polyline(pts.map(a=>[a.lat,a.lng]),{color:'#ff5a3c',weight:3,dashArray:'6 6',opacity:.8}).addTo(m);
@@ -1517,19 +1524,6 @@ function openViewer(id){
   mountMap(fresh,same,a.id,true);
 }
 $('#mvClose').onclick=()=>{$('#mv').hidden=true;$('#mvMap').innerHTML=''};
-// save tiles around every event and stop for offline use
-function tilesAround(lat,lng,z0,z1,km){const out=[];for(let z=z0;z<=z1;z++){const n=2**z,dLat=km/111,dLng=km/(111*Math.cos(lat*Math.PI/180));
-  const tx=l=>Math.floor((l+180)/360*n),ty=l=>{const r=l*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
-  for(let x=tx(lng-dLng);x<=tx(lng+dLng);x++)for(let y=ty(lat+dLat);y<=ty(lat-dLat);y++)out.push(`https://a.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}@2x.png`)}return out}
-async function saveOffline(btn){
-  if(!navigator.onLine){setStatus('Connect to Wi-Fi to save maps');return}
-  const urls=new Set();
-  for(const a of DATA.activities)if(a.lat!=null)tilesAround(a.lat,a.lng,13,16,1.2).forEach(u=>urls.add(u));
-  for(const s2 of DATA.stops)if(s2.lat!=null)tilesAround(s2.lat,s2.lng,11,14,3).forEach(u=>urls.add(u));
-  const list=[...urls];let done=0;const c=await caches.open('trip-tiles');
-  for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(async u=>{try{if(!(await c.match(u))){const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r)}}catch(e){}done++}));setStatus(`Saving maps… ${Math.round(done/list.length*100)}%`)}
-  setStatus('Maps saved for offline');LS.set('tripTiles',new Date().toISOString());note();
-}
 function showKeyBox(){
   setStatus('');const n=$('#note');const box=document.createElement('form');box.className='keybox';
   box.innerHTML='<b>Connect this app to your trip</b><span>Paste your private trip link (or just the key). You only need to do this once on this phone.</span><input id="keyIn" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="https://abhishekmohan.github.io/trip/#k=…"><button>Open my trip</button><em id="keyMsg"></em>';
@@ -1578,7 +1572,7 @@ function dayInfoHTML(date){
 // ---------- hotels ----------
 function nightStop(date){const t=dayNum(date)*1440+1440+120;const l=L.find(l=>t>=l.s&&t<l.e);return l?{...DATA.stops[l.i],i:l.i}:null}
 function nowStopIndex(){const t=nowAbs();const l=L.find(l=>t>=l.s&&t<l.e);if(l)return l.i;const m=MV.find(m=>t>=m.t&&t<m.arr);if(m)return m.k<DATA.stops.length?m.k:null;if(MV.length&&t<MV[0].t)return 0;return null}
-const homeLinks=h=>({a:`https://maps.apple.com/?daddr=${h.lat},${h.lng}&q=${encodeURIComponent(h.name||'Hotel')}`,g:`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`});
+const homeLinks=h=>({a:`https://maps.apple.com/?daddr=${h.lat},${h.lng}&q=${encodeURIComponent(h.name||'Hotel')}`,g:`https://www.google.com/maps/dir/?api=1&destination=${h.name&&h.address?encodeURIComponent(h.name+', '+h.address):`${h.lat},${h.lng}`}`});
 function stayHTML(date){
   const st=nightStop(date);if(!st)return '';const h=st.hotel||{};
   const tel=h.phone?h.phone.replace(/[^+\d]/g,''):'';
@@ -1632,7 +1626,8 @@ function renderNow(){
     ${cur.length?`<h4>Happening now</h4>${cur.map(card).join('')}`:''}
     <h4>Next up</h4>${next.length?next.map(card).join(''):'<p class="small">Nothing else planned.</p>'}`;
   const hb=$('#homeBtn');
-  if(h&&h.lat!=null){hb.textContent=`Take me home · ${h.name||st.city}`;hb.onclick=null;hb.href=homeLinks(h).a;hb.removeAttribute('data-set')}
+  $('#homeT').textContent=h&&h.lat!=null?`Take me home to ${h.name||st.city}`:'Take me home';
+  if(h&&h.lat!=null){hb.textContent='Apple Maps';hb.onclick=null;hb.href=homeLinks(h).a;hb.removeAttribute('data-set')}
   else if(st){hb.textContent=`Add your ${st.city} hotel for “Take me home”`;hb.removeAttribute('href');hb.onclick=e=>{e.preventDefault();openHotel(si)}}
   else{hb.textContent='Take me home';hb.removeAttribute('href');hb.onclick=e=>e.preventDefault()}
   $('#homeG').hidden=!(h&&h.lat!=null);if(h&&h.lat!=null)$('#homeG').href=homeLinks(h).g;
@@ -1902,7 +1897,7 @@ function drawRoute(){
   if(routeMap){try{routeMap.remove()}catch(e){}routeMap=null}
   const LF=window.L,pts=DATA.stops.map((s,i)=>({...s,i})).filter(s=>s.lat!=null);if(!pts.length)return;
   const m=LF.map(el,{zoomControl:true,attributionControl:true,scrollWheelZoom:false,dragging:!LF.Browser.mobile,tap:false});
-  LF.tileLayer(TILE,{attribution:ATTR,subdomains:'abcd',maxZoom:18,detectRetina:true}).addTo(m);
+  LF.tileLayer(TILE,{attribution:ATTR,maxZoom:19,crossOrigin:true}).addTo(m);
   const t=nowAbs(),cur=L.find(l=>t>=l.s&&t<l.e);
   for(let k=1;k<DATA.stops.length;k++){const a=DATA.stops[k-1],b=DATA.stops[k],mv=MV[k];if(a.lat==null||b.lat==null)continue;
     LF.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:stopColor(k),weight:4,opacity:.9,dashArray:mv&&mv.mode==='plane'?'2 8':null}).addTo(m);
@@ -2433,7 +2428,6 @@ window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.rea
   $('#today').onclick=()=>{setTab('cal');const n=new Date(),d=ymd(n.getFullYear(),n.getMonth()+1,n.getDate());if(n.getMonth()+1===(DATA.month||12))showDay(d);else showDay(dateOf(MV[0]?MV[0].t:dayNum(ymd(2026,12,1))*1440))};
   setTimeout(()=>checkAllHours(false),4000);addEventListener('online',()=>checkAllHours(false));
   setTab(TAB,true);setTimeout(()=>{try{prefetchRoutes()}catch(e){}},5000);$('#nearBtn').onclick=openNear;$('#nowBtn').onclick=openNow;fetchRates().then(payStrip);setInterval(nowWx,10*60e3);fetchWx().then(()=>{if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});setInterval(()=>{if(!$('#now').hidden)renderNow()},60000);
-  $('#offl').onclick=e=>saveOffline(e.currentTarget);
 })();
 }
 
