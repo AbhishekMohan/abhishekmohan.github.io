@@ -1029,6 +1029,7 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 
 /* month view: strips placed near their time by placeMonth() */
 .grid:not(.wk) .ev.tp,.grid:not(.wk) .more.tp{position:absolute;left:7px;right:7px;z-index:1;margin:0}
+.grid:not(.wk) .ev.tp{align-items:flex-start;box-sizing:border-box}
 @media(max-width:640px){.grid:not(.wk) .ev.tp,.grid:not(.wk) .more.tp{left:2px;right:2px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -1208,7 +1209,7 @@ function draw(){
     const eh='';void MV.map(m=>dateOf(m.t)===date?`<div class="edge${drag&&drag.k===m.k?' on':''}" data-k="${m.k}" style="top:${(m.t-d0)/14.4}%" title="${esc(`${modeName(m.mode)} ${hm(m.t)} → ${m.to}${m.name?' · '+m.name:''} · ${fmtDur(m.minutes)}. Drag to move, hold 1 s to edit.`)}"><span>${icon(m.mode,12)}${esc(hm(m.t))}</span></div>`:'').join('');
     const names=[...new Set(bands.filter(b=>b.kind==='c').map(b=>legName(b.li)))];
     const acts=isOut?[]:DATA.activities.filter(a=>a.date===date).sort((a,b)=>toMin(a.start)-toMin(b.start));
-    const MAX=VIEW==='week'?12:6,ev=acts.slice(0,MAX).map(a=>`<div class="ev${a.priority==='low'?' lo':''}" data-a="${esc(a.id)}" data-m="${toMin(a.start)}" style="--c:${esc(colorAt(date,toMin(a.start)))}${VIEW==='week'?`;top:${toMin(a.start)/14.4}%;height:${Math.min(actDur(a),1440-toMin(a.start))/14.4}%`:''}">${a.hours&&HS[a.hours.s]&&a.hours.s!=='open'&&a.hours.s!=='unknown'?`<i class="hdot" style="background:${HS[a.hours.s][1]}"></i>`:''}${ticon(a.type)}<b>${esc(a.start)}</b><span>${esc(a.title)}</span></div>`).join('');
+    const MAX=VIEW==='week'?12:6,ev=acts.slice(0,MAX).map(a=>`<div class="ev${a.priority==='low'?' lo':''}" data-a="${esc(a.id)}" data-m="${toMin(a.start)}" data-e="${toMin(a.start)+actDur(a)}" style="--c:${esc(colorAt(date,toMin(a.start)))}${VIEW==='week'?`;top:${toMin(a.start)/14.4}%;height:${Math.min(actDur(a),1440-toMin(a.start))/14.4}%`:''}">${a.hours&&HS[a.hours.s]&&a.hours.s!=='open'&&a.hours.s!=='unknown'?`<i class="hdot" style="background:${HS[a.hours.s][1]}"></i>`:''}${ticon(a.type)}<b>${esc(a.start)}</b><span>${esc(a.title)}</span></div>`).join('');
     if(isOut&&allOff)return `<div class="day out" aria-hidden="true"><div class="inner"><span class="num">${label}</span></div></div>`;
     return `<div role="button" tabindex="0" class="day${allOff?' offd':''}${date===todayS?' today':''}" data-d="${date}" aria-label="${esc(shortD(date))}${names.length?', '+esc(names.join(' then ')):''}${acts.length?', '+acts.length+' activities':''}">
       <div class="bands">${bh}</div>${hrs}${nowl}
@@ -1249,6 +1250,7 @@ function placeMonth(){
     const dr=day.getBoundingClientRect(),ir=inner.getBoundingClientRect(),hd=inner.querySelector('.hd').getBoundingClientRect(),hot=day.querySelector('.hotl');
     const top0=hd.bottom-ir.top+1,bot=(hot?hot.getBoundingClientRect().top-ir.top:ir.height-2)-1;
     const zones=[...day.querySelectorAll('.bcc,.ti')].map(z=>{const r=z.getBoundingClientRect();return [r.top-ir.top-1,r.bottom-ir.top+1]});
+    for(const e of items)e.style.height='';
     const hs=items.map(e=>e.offsetHeight),n=items.length,y=new Array(n);
     const hit=(t,h)=>zones.find(z=>t<z[1]&&t+h>z[0]);
     const down=(t,h)=>{for(let i=0,z;i<8&&(z=hit(t,h));i++)t=z[1];return t};
@@ -1259,7 +1261,14 @@ function placeMonth(){
     for(let i=n-1;i>=0;i--){if(y[i]+hs[i]>lim)y[i]=up(lim-hs[i],hs[i]);lim=y[i]-1}
     const fits=y.every((t,i)=>t>=top0&&t+hs[i]<=bot+1&&!hit(t,hs[i]));
     if(!fits){prev=top0;for(let i=0;i<n;i++){y[i]=prev;prev+=hs[i]+1}}
-    items.forEach((e,i)=>e.style.top=Math.round(y[i])+'px');
+    // Stretch each strip down to its end time, stopping short of the next strip, a city name or the hotel line.
+    items.forEach((e,i)=>{
+      e.style.top=Math.round(y[i])+'px';
+      const en=+e.dataset.e;if(!(en>0))return;
+      let lim=i+1<n?y[i+1]-1:bot;for(const z of zones)if(z[0]>=y[i]+hs[i]-0.5&&z[0]<lim)lim=z[0];
+      const want=dr.top+yPos(en)/100*dr.height-ir.top,h=Math.min(want,lim)-y[i];
+      if(h>hs[i])e.style.height=Math.round(h)+'px';
+    });
   }
 }
 addEventListener('resize',()=>{clearTimeout(window._pm);window._pm=setTimeout(placeMonth,120)});
@@ -1432,10 +1441,13 @@ function showDay(date){
   const tl=bands.map(b=>`<div style="width:${(b.e-b.s)/14.4}%;background:${b.kind==='c'?esc(bandColor(b)):b.kind==='t'?'repeating-linear-gradient(135deg,#8888 0 3px,transparent 3px 7px)':'var(--off)'}"></div>`).join('');
   const moves=MV.filter(m=>dateOf(m.t)===date||dateOf(m.arr)===date);
   $('#pTop').innerHTML=dayInfoHTML(date)+`<div class="tlg"><span class="lb">Where</span><div class="tl" aria-hidden="true">${tl}</div><span class="lb">Plans</span><div class="tle" aria-hidden="true">${acts.map(a=>{const st=toMin(a.start),d=Math.min(actDur(a),1440-st);return `<i title="${esc(a.title)}" style="left:${st/14.4}%;width:${d/14.4}%;background:${esc(tcol(a))}"></i>`}).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>`;
-  $('#pBody').innerHTML=tixDayHTML(date)+
-   moves.map(m=>`<div class="card mvc"><div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${esc(modeName(m.mode))}${m.name?' · '+esc(m.name):''} · ${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span>${m.fromPlace?`<br><span class="small">Departs from <b>${esc(m.fromPlace)}</b>${m.sug?' (suggested, check your ticket)':''}</span>`:'<br><span class="small">Departure point not set. Tap the pencil to add it.</span>'}</span><span class="sb">${m.k>=1&&m.k<=DATA.stops.length-1?`<button class="edit ico del" data-delk="${m.k}" aria-label="Delete travel">${TRASH}</button>`:''}<button class="edit ico" data-k="${m.k}" aria-label="Edit travel">${PENCIL}</button></span></div>${m.lat!=null&&dateOf(m.t)===date?`<div class="mapwrap"><div class="map sm" data-mmap="${m.k}"></div><button class="mapover" data-view="mv${m.k}" aria-label="Open map of departure point"></button></div><div class="dirs"><a href="${aLink({lat:m.lat,lng:m.lng,title:m.fromPlace})}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink({lat:m.lat,lng:m.lng})}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')+
-   (acts.length?`<div class="cards">${acts.map(a=>`<div class="card" style="--c:${esc(tcol(a))}"><button class="ch" data-a="${esc(a.id)}"><b>${esc(apS(a.start))} – ${esc(ap(toMin(a.start)+actDur(a)))}</b><span class="ct">${esc(a.title)}${typeTag(a)}${a.priority==='low'?' <span class="tag">Low priority</span>':''}</span>${hoursHTML(a)}${(a.place&&a.place!==a.title)||(!a.place&&a.address)?`<span class="small">${esc(a.place&&a.place!==a.title?a.place:a.address)}</span>`:''}</button>${a.lat!=null?`<div class="mapwrap"><div class="map sm" data-map="${esc(a.id)}"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open map of ${esc(a.title)}"></button></div><div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`).join('')}</div>`
-   :`<p class="small">Nothing planned yet.</p>`)+stayHTML(date)+`<button class="addday" data-addday="${date}">+ Add Event</button>`;
+  const d0=dayNum(date)*1440;
+  const mvCard=m=>`<div class="card mvc"><div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${esc(modeName(m.mode))}${m.name?' · '+esc(m.name):''} · ${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span>${m.fromPlace?`<br><span class="small">Departs from <b>${esc(m.fromPlace)}</b>${m.sug?' (suggested, check your ticket)':''}</span>`:'<br><span class="small">Departure point not set. Tap the pencil to add it.</span>'}</span><span class="sb">${m.k>=1&&m.k<=DATA.stops.length-1?`<button class="edit ico del" data-delk="${m.k}" aria-label="Delete travel">${TRASH}</button>`:''}<button class="edit ico" data-k="${m.k}" aria-label="Edit travel">${PENCIL}</button></span></div>${m.lat!=null&&dateOf(m.t)===date?`<div class="mapwrap"><div class="map sm" data-mmap="${m.k}"></div><button class="mapover" data-view="mv${m.k}" aria-label="Open map of departure point"></button></div><div class="dirs"><a href="${aLink({lat:m.lat,lng:m.lng,title:m.fromPlace})}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink({lat:m.lat,lng:m.lng})}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`;
+  const actCard=a=>`<div class="card" style="--c:${esc(tcol(a))}"><button class="ch" data-a="${esc(a.id)}"><b>${esc(apS(a.start))} – ${esc(ap(toMin(a.start)+actDur(a)))}</b><span class="ct">${esc(a.title)}${typeTag(a)}${a.priority==='low'?' <span class="tag">Low priority</span>':''}</span>${hoursHTML(a)}${(a.place&&a.place!==a.title)||(!a.place&&a.address)?`<span class="small">${esc(a.place&&a.place!==a.title?a.place:a.address)}</span>`:''}</button>${a.lat!=null?`<div class="mapwrap"><div class="map sm" data-map="${esc(a.id)}"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open map of ${esc(a.title)}"></button></div><div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`;
+  // Travel and events in one list, by start time (travel that began the day before counts as midnight).
+  const items=[...moves.map(m=>({t:Math.max(0,m.t-d0),o:0,h:mvCard(m)})),...acts.map(a=>({t:toMin(a.start),o:1,h:actCard(a)}))].sort((x,y)=>x.t-y.t||x.o-y.o);
+  $('#pBody').innerHTML=tixDayHTML(date)+(items.length?`<div class="cards">${items.map(x=>x.h).join('')}</div>`:'')+
+   (acts.length?'':`<p class="small">Nothing planned yet.</p>`)+stayHTML(date)+`<button class="addday" data-addday="${date}">+ Add Event</button>`;
   openPanel();
   for(const el of $('#pBody').querySelectorAll('[data-mmap]')){const m=MV[+el.dataset.mmap];if(m&&m.lat!=null)mountMap(el,[{id:'mv'+m.k,lat:m.lat,lng:m.lng,title:m.fromPlace}],'mv'+m.k,false)}
   for(const el of $('#pBody').querySelectorAll('[data-map]')){const a=acts.find(x=>x.id===el.dataset.map);if(a)mountMap(el,[a],a.id,false)}
