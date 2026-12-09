@@ -75,7 +75,7 @@ button{font:inherit;color:inherit}
 .dows,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .dows div{font-size:13px;color:var(--mute);padding:4px 8px;font-weight:500}
 .dows .we{color:var(--ink)}
-.day{position:relative;cursor:pointer;min-height:clamp(118px,15.4vw,190px);border-radius:10px;background:var(--off);overflow:hidden;cursor:pointer;border:1px solid transparent;text-align:left;padding:0;display:block;width:100%}
+.day{position:relative;cursor:pointer;min-height:clamp(130px,16.94vw,209px);border-radius:10px;background:var(--off);overflow:hidden;cursor:pointer;border:1px solid transparent;text-align:left;padding:0;display:block;width:100%}
 .day:hover{border-color:var(--mute)}
 .day.out{background:transparent;border:1px dashed var(--line);cursor:default}
 .day.out .num{color:var(--line)}
@@ -103,7 +103,7 @@ button{font:inherit;color:inherit}
 .more{font-size:12px;color:var(--ink);font-weight:500;padding-left:4px}
 .dots{display:none;gap:3px;flex-wrap:wrap}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.7}
-@media(max-width:640px){.dows,.grid{gap:3px}.day{border-radius:7px;min-height:98px}.ev{font-size:8.5px;line-height:1.15;padding:1px 2px;gap:2px;border-radius:2px}.ev b{display:none}.ev svg{width:8px;height:8px}.more{font-size:8px;padding-left:1px}.inner{gap:1px}.inner{padding:3px 2px}.hd{gap:2px}.num{font-size:13px;flex:none}.cc{font-size:7.5px;max-width:7.5em;line-height:1.1}.edge span{display:none}.edge::after{left:auto;right:2px;width:16px}}
+@media(max-width:640px){.dows,.grid{gap:3px}.day{border-radius:7px;min-height:108px}.ev{font-size:8.5px;line-height:1.15;padding:1px 2px;gap:2px;border-radius:2px}.ev b{display:none}.ev svg{width:8px;height:8px}.more{font-size:8px;padding-left:1px}.inner{gap:1px}.inner{padding:3px 2px}.hd{gap:2px}.num{font-size:13px;flex:none}.cc{font-size:7.5px;max-width:7.5em;line-height:1.1}.edge span{display:none}.edge::after{left:auto;right:2px;width:16px}}
 </style>
 <main class="wrap">
   <div class="vbar"><div class="vtabs" id="vtabs" role="tablist"><button role="tab" data-v="month">Month</button><button role="tab" data-v="week">Week</button></div>
@@ -1026,6 +1026,10 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 .homeb .home,.homeb .homeg{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;font-family:var(--disp);font-weight:700;font-size:16px;text-align:center;padding:0 10px}
 .homeb .homeg{background:var(--fill2)!important;color:var(--ink)!important}
 .homeb .homeg[hidden]{display:none}
+
+/* month view: strips placed near their time by placeMonth() */
+.grid:not(.wk) .ev.tp,.grid:not(.wk) .more.tp{position:absolute;left:7px;right:7px;z-index:1;margin:0}
+@media(max-width:640px){.grid:not(.wk) .ev.tp,.grid:not(.wk) .more.tp{left:2px;right:2px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -1204,11 +1208,11 @@ function draw(){
     const eh='';void MV.map(m=>dateOf(m.t)===date?`<div class="edge${drag&&drag.k===m.k?' on':''}" data-k="${m.k}" style="top:${(m.t-d0)/14.4}%" title="${esc(`${modeName(m.mode)} ${hm(m.t)} → ${m.to}${m.name?' · '+m.name:''} · ${fmtDur(m.minutes)}. Drag to move, hold 1 s to edit.`)}"><span>${icon(m.mode,12)}${esc(hm(m.t))}</span></div>`:'').join('');
     const names=[...new Set(bands.filter(b=>b.kind==='c').map(b=>legName(b.li)))];
     const acts=isOut?[]:DATA.activities.filter(a=>a.date===date).sort((a,b)=>toMin(a.start)-toMin(b.start));
-    const MAX=VIEW==='week'?12:3,ev=acts.slice(0,MAX).map(a=>`<div class="ev${a.priority==='low'?' lo':''}" data-a="${esc(a.id)}" style="--c:${esc(colorAt(date,toMin(a.start)))}${VIEW==='week'?`;top:${toMin(a.start)/14.4}%;height:${Math.min(actDur(a),1440-toMin(a.start))/14.4}%`:''}">${a.hours&&HS[a.hours.s]&&a.hours.s!=='open'&&a.hours.s!=='unknown'?`<i class="hdot" style="background:${HS[a.hours.s][1]}"></i>`:''}${ticon(a.type)}<b>${esc(a.start)}</b><span>${esc(a.title)}</span></div>`).join('');
+    const MAX=VIEW==='week'?12:6,ev=acts.slice(0,MAX).map(a=>`<div class="ev${a.priority==='low'?' lo':''}" data-a="${esc(a.id)}" data-m="${toMin(a.start)}" style="--c:${esc(colorAt(date,toMin(a.start)))}${VIEW==='week'?`;top:${toMin(a.start)/14.4}%;height:${Math.min(actDur(a),1440-toMin(a.start))/14.4}%`:''}">${a.hours&&HS[a.hours.s]&&a.hours.s!=='open'&&a.hours.s!=='unknown'?`<i class="hdot" style="background:${HS[a.hours.s][1]}"></i>`:''}${ticon(a.type)}<b>${esc(a.start)}</b><span>${esc(a.title)}</span></div>`).join('');
     if(isOut&&allOff)return `<div class="day out" aria-hidden="true"><div class="inner"><span class="num">${label}</span></div></div>`;
     return `<div role="button" tabindex="0" class="day${allOff?' offd':''}${date===todayS?' today':''}" data-d="${date}" aria-label="${esc(shortD(date))}${names.length?', '+esc(names.join(' then ')):''}${acts.length?', '+acts.length+' activities':''}">
       <div class="bands">${bh}</div>${hrs}${nowl}
-      <div class="inner"><div class="hd"><span class="num">${label}</span><span class="cc">${esc(names[0]||'')}</span></div>${ev}${acts.length>MAX?`<div class="more">+${acts.length-MAX} more</div>`:''}<div class="dots">${acts.map(()=>'<i></i>').join('')}</div></div>${(()=>{const lb=bands[bands.length-1],h=lb&&lb.kind==='c'&&DATA.stops[lb.li]&&DATA.stops[lb.li].hotel;return h&&h.name?`<div class="hotl" title="Tonight: ${esc(h.name)}">${wsvg('bed',11)}<span>${esc(h.name)}</span></div>`:''})()}${eh}</div>`;
+      <div class="inner"><div class="hd"><span class="num">${label}</span><span class="cc">${esc(names[0]||'')}</span></div>${ev}${acts.length>MAX?`<div class="more" data-m="1440">+${acts.length-MAX} more</div>`:''}<div class="dots">${acts.map(()=>'<i></i>').join('')}</div></div>${(()=>{const lb=bands[bands.length-1],h=lb&&lb.kind==='c'&&DATA.stops[lb.li]&&DATA.stops[lb.li].hotel;return h&&h.name?`<div class="hotl" title="Tonight: ${esc(h.name)}">${wsvg('bed',11)}<span>${esc(h.name)}</span></div>`:''})()}${eh}</div>`;
   };
   const pm=M===1?12:M-1,py=M===1?Y-1:Y,nm=M===12?1:M+1,ny=M===12?Y+1:Y;
   if(VIEW==='week'){
@@ -1223,8 +1227,37 @@ function draw(){
   $('#grid').classList.toggle('wk',VIEW==='week');$('#wkNav').hidden=VIEW!=='week';
   for(const b of document.querySelectorAll('#vtabs [data-v]'))b.setAttribute('aria-selected',b.dataset.v===VIEW);
   $('#grid').innerHTML=cells.join('');
+  placeMonth();
   summary();
 }
+
+// Month view: place each event strip near its real time of day, squeezed into the space
+// between the date row and the hotel line, never on top of a city name or another strip.
+function placeMonth(){
+  if(VIEW==='week')return;
+  const grid=$('#grid');if(!grid)return;
+  for(const day of grid.querySelectorAll('.day:not(.out)')){
+    if(!day.offsetHeight)continue;
+    const inner=day.querySelector('.inner'),items=[...inner.querySelectorAll('.ev,.more')];if(!items.length)continue;
+    for(const e of items)e.classList.add('tp');
+    const ir=inner.getBoundingClientRect(),hd=inner.querySelector('.hd').getBoundingClientRect(),hot=day.querySelector('.hotl');
+    const top0=hd.bottom-ir.top+1,bot=(hot?hot.getBoundingClientRect().top-ir.top:ir.height-2)-1;
+    const zones=[...day.querySelectorAll('.bcc,.ti')].map(z=>{const r=z.getBoundingClientRect();return [r.top-ir.top-1,r.bottom-ir.top+1]});
+    const hs=items.map(e=>e.offsetHeight),n=items.length,y=new Array(n);
+    const hit=(t,h)=>zones.find(z=>t<z[1]&&t+h>z[0]);
+    const down=(t,h)=>{for(let i=0,z;i<8&&(z=hit(t,h));i++)t=z[1];return t};
+    const up=(t,h)=>{for(let i=0,z;i<8&&(z=hit(t,h));i++)t=z[0]-h;return t};
+    let prev=top0;
+    for(let i=0;i<n;i++){const m=Math.min(1440,+items[i].dataset.m||0),ideal=top0+m/1440*Math.max(0,bot-top0-hs[i]);y[i]=down(Math.max(prev,ideal),hs[i]);prev=y[i]+hs[i]+1}
+    let lim=bot;
+    for(let i=n-1;i>=0;i--){if(y[i]+hs[i]>lim)y[i]=up(lim-hs[i],hs[i]);lim=y[i]-1}
+    const fits=y.every((t,i)=>t>=top0&&t+hs[i]<=bot+1&&!hit(t,hs[i]));
+    if(!fits){prev=top0;for(let i=0;i<n;i++){y[i]=prev;prev+=hs[i]+1}}
+    items.forEach((e,i)=>e.style.top=Math.round(y[i])+'px');
+  }
+}
+addEventListener('resize',()=>{clearTimeout(window._pm);window._pm=setTimeout(placeMonth,120)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>placeMonth());
 
 // ---------- country table ----------
 function summary(){
@@ -2400,7 +2433,7 @@ let TAB=LS.get('tripTab')||'cal';
 function setTab(t,quiet){if(!['cal','pay','todo','tix','fav'].includes(t))t='cal';const was=TAB;TAB=t;LS.set('tripTab',t);
   document.querySelectorAll('#ttabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
   $('#paneCal').hidden=t!=='cal';$('#panePay').hidden=t!=='pay';$('#paneTodo').hidden=t!=='todo';$('#paneTix').hidden=t!=='tix';$('#paneFav').hidden=t!=='fav';
-  if(t==='cal'){if(routeMap)setTimeout(()=>routeMap.invalidateSize(),30);else setTimeout(drawRoute,30)}
+  if(t==='cal'){placeMonth();if(routeMap)setTimeout(()=>routeMap.invalidateSize(),30);else setTimeout(drawRoute,30)}
   if(t==='pay'){derive();if(was!=='pay'||!payEdit)resetPayForm();renderPay();payStrip();renderConv();fetchRates().then(()=>{if(TAB==='pay'){renderPay();payStrip();renderConv()}})}
   if(t==='todo')renderTodos();
   if(t==='tix'){renderTix();tixSoon()}
