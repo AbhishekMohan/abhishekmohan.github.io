@@ -1198,13 +1198,13 @@ function draw(){
     const d0=dayNum(date)*1440,bands=dayBands(date),allOff=bands.every(b=>b.kind==='off');
     const fb=bands.find(b=>b.kind==='c'),firstCity=fb?legName(fb.li):'';
     const hrs=VIEW==='week'&&!isOut?`<div class="hrs" aria-hidden="true">${[6,9,12,15,18,21].map(h=>`<i style="top:${h/24*100}%"></i><b style="top:${h/24*100}%">${h%12||12} ${h<12?'AM':'PM'}</b>`).join('')}</div>`:'';
-    const bh=bands.map(b=>{const st=`top:${b.s/14.4}%;height:${(b.e-b.s)/14.4}%`;
-      if(b.kind==='c')return `<div style="${st};background:color-mix(in oklab,${esc(bandColor(b))} var(--tp),var(--cell))"></div>`+(!isOut&&legName(b.li)!==firstCity&&b.e-b.s>=180?`<span class="bcc" style="top:${b.s/14.4}%">${esc(legName(b.li))}</span>`:'');
+    const bh=bands.map(b=>{const st=`top:${yPos(b.s)}%;height:${yPos(b.e)-yPos(b.s)}%`;
+      if(b.kind==='c')return `<div style="${st};background:color-mix(in oklab,${esc(bandColor(b))} var(--tp),var(--cell))"></div>`+(!isOut&&legName(b.li)!==firstCity&&b.e-b.s>=180?`<span class="bcc" style="top:${yPos(b.s)}%">${esc(legName(b.li))}</span>`:'');
       if(b.kind==='t'){const m=MV[b.mi];return `<div class="t" style="${st}">${m&&b.e-b.s>=150?`<i class="ti">${icon(m.mode,15)}</i>`:''}</div>`}
       return `<div style="${st};background:var(--off)"></div>`}).join('');
     const sp=dayStop(date)||{lat:24.4539,lng:54.3773,tz:DATA.home&&DATA.home.tz||4};let night='';
-    if(sp.lat!=null){const [sr,ss]=sunTimes(sp.lat,sp.lng,date,sp.tz??1);if(sr>0&&ss<1440)night=`<i class="nite" style="top:0;height:${sr/14.4}%"></i><i class="nite" style="top:${ss/14.4}%;height:${(1440-ss)/14.4}%"></i>`}
-    const nowl=date===todayS?`<i class="nowl" style="top:${(nowAbs()-d0)/14.4}%"></i>`:'';
+    if(sp.lat!=null){const [sr,ss]=sunTimes(sp.lat,sp.lng,date,sp.tz??1);if(sr>0&&ss<1440)night=`<i class="nite" style="top:0;height:${yPos(sr)}%"></i><i class="nite" style="top:${yPos(ss)}%;height:${100-yPos(ss)}%"></i>`}
+    const nowl=date===todayS?`<i class="nowl" style="top:${yPos(nowAbs()-d0)}%"></i>`:'';
     const eh='';void MV.map(m=>dateOf(m.t)===date?`<div class="edge${drag&&drag.k===m.k?' on':''}" data-k="${m.k}" style="top:${(m.t-d0)/14.4}%" title="${esc(`${modeName(m.mode)} ${hm(m.t)} → ${m.to}${m.name?' · '+m.name:''} · ${fmtDur(m.minutes)}. Drag to move, hold 1 s to edit.`)}"><span>${icon(m.mode,12)}${esc(hm(m.t))}</span></div>`:'').join('');
     const names=[...new Set(bands.filter(b=>b.kind==='c').map(b=>legName(b.li)))];
     const acts=isOut?[]:DATA.activities.filter(a=>a.date===date).sort((a,b)=>toMin(a.start)-toMin(b.start));
@@ -1231,6 +1231,10 @@ function draw(){
   summary();
 }
 
+// Vertical scale of a day block. Week view: plain 24 hours. Month view: the day "starts" at 5 AM —
+// midnight to 5 AM is squeezed into the top 4%, and 5 AM to midnight fills the rest.
+function yPos(min){min=Math.max(0,Math.min(1440,min));if(VIEW==='week')return min/14.4;return min<300?min/300*4:4+(min-300)/1140*96}
+
 // Month view: place each event strip near its real time of day, squeezed into the space
 // between the date row and the hotel line, never on top of a city name or another strip.
 function placeMonth(){
@@ -1248,7 +1252,7 @@ function placeMonth(){
     const down=(t,h)=>{for(let i=0,z;i<8&&(z=hit(t,h));i++)t=z[1];return t};
     const up=(t,h)=>{for(let i=0,z;i<8&&(z=hit(t,h));i++)t=z[0]-h;return t};
     let prev=top0;
-    for(let i=0;i<n;i++){const m=Math.min(1440,+items[i].dataset.m||0),ideal=top0+m/1440*Math.max(0,bot-top0-hs[i]);y[i]=down(Math.max(prev,ideal),hs[i]);prev=y[i]+hs[i]+1}
+    for(let i=0;i<n;i++){const m=Math.min(1440,+items[i].dataset.m||0),ideal=top0+yPos(m)/100*Math.max(0,bot-top0-hs[i]);y[i]=down(Math.max(prev,ideal),hs[i]);prev=y[i]+hs[i]+1}
     let lim=bot;
     for(let i=n-1;i>=0;i--){if(y[i]+hs[i]>lim)y[i]=up(lim-hs[i],hs[i]);lim=y[i]-1}
     const fits=y.every((t,i)=>t>=top0&&t+hs[i]<=bot+1&&!hit(t,hs[i]));
@@ -1921,7 +1925,7 @@ $('#trToEvent').onclick=()=>{const d=$('#trDate').value;closeTravel();openEvent(
 $('#addHome').onclick=()=>{const n=nowAbs(),t=MV.length&&n>=MV[0].t&&n<MV[MV.length-1].arr?dateOf(n):(MV.length?dateOf(MV[0].arr):dateOf(n));openEvent(null,t)};
 
 // ---------- now line ticks every minute ----------
-setInterval(()=>{const d=document.querySelector('.day[data-d] .nowl');if(!d){return}const cell=d.closest('.day');if(dateOf(nowAbs())!==cell.dataset.d){draw();return}d.style.top=`${(nowAbs()-dayNum(cell.dataset.d)*1440)/14.4}%`},60000);
+setInterval(()=>{const d=document.querySelector('.day[data-d] .nowl');if(!d){return}const cell=d.closest('.day');if(dateOf(nowAbs())!==cell.dataset.d){draw();return}d.style.top=`${yPos(nowAbs()-dayNum(cell.dataset.d)*1440)}%`},60000);
 
 // ---------- Route map ----------
 let routeMap=null;
