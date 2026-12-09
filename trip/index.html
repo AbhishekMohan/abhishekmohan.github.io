@@ -1490,7 +1490,7 @@ window.addEventListener('pointermove',e=>{if(evHold&&Math.hypot(e.clientX-evHold
 window.addEventListener('pointerup',evCancel);window.addEventListener('pointercancel',evCancel);
 $('#grid').addEventListener('click',e=>{const ad=e.target.closest('.add');if(ad){openEvent(null,ad.dataset.add);return}const d=e.target.closest('.day[data-d]');if(d)showDay(d.dataset.d)});
 $('#pBody').addEventListener('click',e=>{const dk=e.target.closest('[data-delk]');if(dk){armConfirm(dk,()=>{edK=+dk.dataset.delk;deleteMove(+dk.dataset.delk)});return}
-  const dh=e.target.closest('[data-delhotel]');if(dh){armConfirm(dh,()=>{hist.push(JSON.stringify(DATA));delete DATA.stops[+dh.dataset.delhotel].hotel;save();draw();if(curDay)showDay(curDay)});return}
+  const dh=e.target.closest('[data-delhotel]');if(dh){armConfirm(dh,()=>{hist.push(JSON.stringify(DATA));for(const k of stayGroup(+dh.dataset.delhotel))delete DATA.stops[k].hotel;save();draw();if(curDay)showDay(curDay)});return}
   const ho=e.target.closest('[data-hotel]');if(ho){openHotel(+ho.dataset.hotel);return}const ad=e.target.closest('[data-addday]');if(ad){openEvent(null,ad.dataset.addday);return}const v=e.target.closest('[data-view]');if(v){openViewer(v.dataset.view);return}const b=e.target.closest('.ch');if(b){showAct(b.dataset.a);return}const m=e.target.closest('.mv .edit');if(m){closePanel();openEditor(+m.dataset.k)}});
 $('#pBack').onclick=()=>curDay&&showDay(curDay);
 $('#pClose').onclick=closePanel;$('#scrim').onclick=closePanel;
@@ -1652,6 +1652,13 @@ attachSuggest($('#hotName'),$('#hotSug'),hotBias,p=>{$('#hotName').value=p.name|
 attachSuggest($('#hotAddr'),$('#hotAddrSug'),hotBias,p=>{const v=p.address||p.name;$('#hotAddr').value=v;hotPick={address:v,lat:p.lat,lng:p.lng};$('#hotMsg').textContent='Address set.'});
 $('#hotName').addEventListener('input',()=>{hotPick=null});
 function openHotel(i){hotK=i;hotPick=null;$('#hotSug').innerHTML='';$('#hotAddrSug').innerHTML='';const st=DATA.stops[i],h=st.hotel||{};$('#hotTitle').textContent=`Hotel in ${st.city}`;$('#hotName').value=h.name||'';$('#hotAddr').value=h.address||'';$('#hotPhone').value=h.phone||'';$('#hotMsg').textContent='';$('#hot').hidden=false;$('#hotScrim').hidden=false}
+// One stay can be split around a day trip (Interlaken → Zermatt → back to Interlaken the same day).
+// These are the stop indexes that share the hotel with stop i.
+function stayGroup(i){const S=DATA.stops,c=S[i]&&S[i].city,g=[i];
+  const dayTrip=j=>MV[j]&&MV[j+1]&&dateOf(MV[j].t)===dateOf(MV[j+1].t);
+  for(let k=i;k+2<S.length&&S[k+2].city===c&&dayTrip(k+1);k+=2)g.push(k+2);
+  for(let k=i;k-2>=0&&S[k-2].city===c&&dayTrip(k-1);k-=2)g.unshift(k-2);
+  return g}
 function closeHotel(){$('#hot').hidden=true;$('#hotScrim').hidden=true;hotK=null}
 $('#hotCancel').onclick=closeHotel;$('#hotScrim').onclick=closeHotel;
 $('#hot').addEventListener('submit',async e=>{e.preventDefault();const i=hotK,st=DATA.stops[i],old=st.hotel||{};
@@ -1661,7 +1668,7 @@ $('#hot').addEventListener('submit',async e=>{e.preventDefault();const i=hotK,st
   else if(h.address||h.name){$('#hotMsg').textContent='Finding the address…';
     try{const q=new URLSearchParams({format:'jsonv2',limit:'1',q:h.address||`${h.name}, ${st.city}`});if(st.lat!=null)q.set('viewbox',[st.lng-0.5,st.lat+0.3,st.lng+0.5,st.lat-0.3].join(','));
       const j=await (await fetch('https://nominatim.openstreetmap.org/search?'+q)).json();if(j&&j[0]){h.lat=+(+j[0].lat).toFixed(5);h.lng=+(+j[0].lon).toFixed(5)}}catch(err){}}
-  hist.push(JSON.stringify(DATA));st.hotel=h;closeHotel();save();draw();if(!$('#now').hidden)renderNow();else if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});
+  hist.push(JSON.stringify(DATA));for(const k of stayGroup(i))DATA.stops[k].hotel={...h};closeHotel();save();draw();if(!$('#now').hidden)renderNow();else if(curDay&&$('#panel').classList.contains('on'))showDay(curDay)});
 // ---------- Now screen ----------
 function nowAbs(){const n=new Date();return dayNum(ymd(n.getFullYear(),n.getMonth()+1,n.getDate()))*1440+n.getHours()*60+n.getMinutes()}
 const inTxt=d=>{d=Math.max(0,Math.round(d));const D=Math.floor(d/1440),H=Math.floor(d%1440/60),M=d%60;return D?(H?`${D} d ${H} h`:`${D} d`):H?(M?`${H} h ${M} min`:`${H} h`):`${M} min`};
