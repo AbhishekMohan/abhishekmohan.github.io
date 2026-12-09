@@ -1231,20 +1231,22 @@ function draw(){
   summary();
 }
 
-// Vertical scale of a day block. Week view: plain 24 hours. Month view: the day "starts" at 5 AM —
-// midnight to 5 AM is squeezed into the top 4%, and 5 AM to midnight fills the rest.
-function yPos(min){min=Math.max(0,Math.min(1440,min));if(VIEW==='week')return min/14.4;return min<300?min/300*4:4+(min-300)/1140*96}
+// Vertical scale of a day block. Week view: plain 24 hours. Month view: the block runs 5 AM to midnight,
+// so 5 AM is the very top; anything before 5 AM is pinned to the top edge.
+function yPos(min){min=Math.max(0,Math.min(1440,min));if(VIEW==='week')return min/14.4;return min<300?0:(min-300)/1140*100}
 
-// Month view: place each event strip near its real time of day, squeezed into the space
-// between the date row and the hotel line, never on top of a city name or another strip.
+// Month view: put each event strip's top edge at its real time on the 5 AM–midnight scale, like the
+// travel bands. It only moves if that spot would cover the date row, the hotel line, a city name,
+// a travel icon or another strip.
 function placeMonth(){
   if(VIEW==='week')return;
-  const grid=$('#grid');if(!grid)return;
+  const grid=$('#grid');if(!grid||!grid.offsetHeight)return;
+  // Take every strip out of the normal flow first, so a busy day can't stretch its row while we measure.
+  for(const e of grid.querySelectorAll('.day:not(.out) .ev,.day:not(.out) .more'))e.classList.add('tp');
   for(const day of grid.querySelectorAll('.day:not(.out)')){
     if(!day.offsetHeight)continue;
     const inner=day.querySelector('.inner'),items=[...inner.querySelectorAll('.ev,.more')];if(!items.length)continue;
-    for(const e of items)e.classList.add('tp');
-    const ir=inner.getBoundingClientRect(),hd=inner.querySelector('.hd').getBoundingClientRect(),hot=day.querySelector('.hotl');
+    const dr=day.getBoundingClientRect(),ir=inner.getBoundingClientRect(),hd=inner.querySelector('.hd').getBoundingClientRect(),hot=day.querySelector('.hotl');
     const top0=hd.bottom-ir.top+1,bot=(hot?hot.getBoundingClientRect().top-ir.top:ir.height-2)-1;
     const zones=[...day.querySelectorAll('.bcc,.ti')].map(z=>{const r=z.getBoundingClientRect();return [r.top-ir.top-1,r.bottom-ir.top+1]});
     const hs=items.map(e=>e.offsetHeight),n=items.length,y=new Array(n);
@@ -1252,7 +1254,7 @@ function placeMonth(){
     const down=(t,h)=>{for(let i=0,z;i<8&&(z=hit(t,h));i++)t=z[1];return t};
     const up=(t,h)=>{for(let i=0,z;i<8&&(z=hit(t,h));i++)t=z[0]-h;return t};
     let prev=top0;
-    for(let i=0;i<n;i++){const m=Math.min(1440,+items[i].dataset.m||0),ideal=top0+yPos(m)/100*Math.max(0,bot-top0-hs[i]);y[i]=down(Math.max(prev,ideal),hs[i]);prev=y[i]+hs[i]+1}
+    for(let i=0;i<n;i++){const m=Math.min(1440,+items[i].dataset.m||0),ideal=dr.top+yPos(m)/100*dr.height-ir.top;y[i]=down(Math.max(prev,ideal),hs[i]);prev=y[i]+hs[i]+1}
     let lim=bot;
     for(let i=n-1;i>=0;i--){if(y[i]+hs[i]>lim)y[i]=up(lim-hs[i],hs[i]);lim=y[i]-1}
     const fits=y.every((t,i)=>t>=top0&&t+hs[i]<=bot+1&&!hit(t,hs[i]));
