@@ -1030,6 +1030,8 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 /* month view: strips placed near their time by placeMonth() */
 .grid:not(.wk) .ev.tp,.grid:not(.wk) .more.tp{position:absolute;left:7px;right:7px;z-index:1;margin:0}
 .grid:not(.wk) .ev.tp{align-items:flex-start;box-sizing:border-box}
+.grid:not(.wk) .ev.tp.tall{white-space:normal}
+.grid:not(.wk) .ev.tp.tall span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-overflow:clip}
 @media(max-width:640px){.grid:not(.wk) .ev.tp,.grid:not(.wk) .more.tp{left:2px;right:2px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -1250,7 +1252,7 @@ function placeMonth(){
     const dr=day.getBoundingClientRect(),ir=inner.getBoundingClientRect(),hd=inner.querySelector('.hd').getBoundingClientRect(),hot=day.querySelector('.hotl');
     const top0=hd.bottom-ir.top+1,bot=(hot?hot.getBoundingClientRect().top-ir.top:ir.height-2)-1;
     const zones=[...day.querySelectorAll('.bcc,.ti')].map(z=>{const r=z.getBoundingClientRect();return [r.top-ir.top-1,r.bottom-ir.top+1]});
-    for(const e of items)e.style.height='';
+    for(const e of items){e.style.height='';e.classList.remove('tall');const sp=e.querySelector('span');if(sp){sp.style.webkitLineClamp='';sp.style.lineClamp=''}}
     const hs=items.map(e=>e.offsetHeight),n=items.length,y=new Array(n);
     const hit=(t,h)=>zones.find(z=>t<z[1]&&t+h>z[0]);
     const down=(t,h)=>{for(let i=0,z;i<8&&(z=hit(t,h));i++)t=z[1];return t};
@@ -1267,7 +1269,13 @@ function placeMonth(){
       const en=+e.dataset.e;if(!(en>0))return;
       let lim=i+1<n?y[i+1]-1:bot;for(const z of zones)if(z[0]>=y[i]+hs[i]-0.5&&z[0]<lim)lim=z[0];
       const want=dr.top+yPos(en)/100*dr.height-ir.top,h=Math.min(want,lim)-y[i];
-      if(h>hs[i])e.style.height=Math.round(h)+'px';
+      if(h>hs[i]){e.style.height=Math.round(h)+'px';
+        // Room for more than one line: let the title wrap onto as many whole lines as fit.
+        const sp=e.querySelector('span');if(!sp)return;
+        const cs=getComputedStyle(e),lh=parseFloat(getComputedStyle(sp).lineHeight)||10,pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+        const lines=Math.floor((Math.round(h)-pad+0.5)/lh);if(lines<2)return;
+        e.classList.add('tall');sp.style.webkitLineClamp=String(lines);sp.style.lineClamp=String(lines);
+      }
     });
   }
 }

@@ -1,5 +1,5 @@
 // Europe Trip: offline support. App shell and the map tiles you've viewed are cached; the plan itself is kept in localStorage by the page.
-const SHELL='trip-shell-v11',TILES='trip-osm';
+const SHELL='trip-shell-v12',TILES='trip-osm';
 const CORE=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
