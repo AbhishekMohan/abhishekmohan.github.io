@@ -998,12 +998,12 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 @media(max-width:600px){.bcc{right:2px;max-width:calc(100% - 3px);font-size:10.5px;font-stretch:62%;letter-spacing:-.01em;margin-top:2px}}
 
 /* week view: hour lines at 6, 9, 12, 15, 18, 21 */
-.hrs{position:absolute;inset:0;pointer-events:none}
-.hrs i{position:absolute;left:0;right:0;height:0;border-top:1px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
+.hgrid{position:absolute;inset:0;pointer-events:none}
+.hgrid i{position:absolute;left:0;right:0;height:0;border-top:1px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
 
-.hrs b{display:none;position:absolute;left:3px;transform:translateY(calc(-100% - 1px));font-family:var(--disp);font-stretch:70%;font-weight:600;font-size:10px;line-height:1;color:color-mix(in srgb,var(--ink) 75%,transparent);white-space:nowrap}
-.grid.wk .day:nth-child(7n+1) .hrs b{display:block}
-@media(max-width:600px){.hrs b{left:2px;font-size:9px;font-stretch:64%}}
+.hgrid b{display:none;position:absolute;left:3px;transform:translateY(calc(-100% - 1px));font-family:var(--disp);font-stretch:70%;font-weight:600;font-size:10px;line-height:1;color:color-mix(in srgb,var(--ink) 75%,transparent);white-space:nowrap}
+.grid.wk .day:nth-child(7n+1) .hgrid b{display:block}
+@media(max-width:600px){.hgrid b{left:2px;font-size:9px;font-stretch:64%}}
 
 /* hotel card in the day panel */
 .stay2{background:var(--cell);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -1200,7 +1200,7 @@ function draw(){
   const cell=(date,label,isOut)=>{
     const d0=dayNum(date)*1440,bands=dayBands(date),allOff=bands.every(b=>b.kind==='off');
     const fb=bands.find(b=>b.kind==='c'),firstCity=fb?legName(fb.li):'';
-    const hrs=VIEW==='week'&&!isOut?`<div class="hrs" aria-hidden="true">${[6,9,12,15,18,21].map(h=>`<i style="top:${h/24*100}%"></i><b style="top:${h/24*100}%">${h%12||12} ${h<12?'AM':'PM'}</b>`).join('')}</div>`:'';
+    const hrs=VIEW==='week'&&!isOut?`<div class="hgrid" aria-hidden="true">${[6,9,12,15,18,21].map(h=>`<i style="top:${h/24*100}%"></i><b style="top:${h/24*100}%">${h%12||12} ${h<12?'AM':'PM'}</b>`).join('')}</div>`:'';
     const bh=bands.map(b=>{const st=`top:${yPos(b.s)}%;height:${yPos(b.e)-yPos(b.s)}%`;
       if(b.kind==='c')return `<div style="${st};background:color-mix(in oklab,${esc(bandColor(b))} var(--tp),var(--cell))"></div>`+(!isOut&&legName(b.li)!==firstCity&&b.e-b.s>=180?`<span class="bcc" style="top:${yPos(b.s)}%">${esc(legName(b.li))}</span>`:'');
       if(b.kind==='t'){const m=MV[b.mi];return `<div class="t" style="${st}">${m&&b.e-b.s>=150?`<i class="ti">${icon(m.mode,15)}</i>`:''}</div>`}
@@ -1540,6 +1540,7 @@ $('#evd').addEventListener('submit',async e=>{e.preventDefault();
   const a=old?{...old}:{id:uid('e')};
   Object.assign(a,{title,date:$('#evDate').value||evDate,start,end:hm(toMin(start)+dur),notes:$('#evNotes').value.trim(),priority:$('#evLow').checked?'low':undefined,type:evType||undefined,suggested:false});
   const pk=$('#evAddr')._pick;
+  if(old&&a.ohSrc&&(pk&&pk.address===addr?pk.lat!==old.lat||pk.lng!==old.lng:(old.address||old.place||'')!==addr))delete a.ohSrc;
   if(pk&&pk.address===addr){a.address=addr;a.lat=pk.lat;a.lng=pk.lng;delete a.approx;if(pk.osm)a.osm=pk.osm;else delete a.osm;if(pk.place)a.place=pk.place;else delete a.place}
   else if(!old||(old.address||old.place||'')!==addr){delete a.osm;
     a.address=addr;delete a.place;delete a.lat;delete a.lng;delete a.approx;
@@ -1859,8 +1860,8 @@ const CC={AT:'at',CH:'ch',DE:'de',FR:'fr'};
 const clock=d=>ap(d.getHours()*60+d.getMinutes());
 async function checkHours(a){
   if(a.lat==null)return;const st=stopFor(a.date,a.start),cc=(st&&CC[st.country])||null;
-  let raw=null,osm=a.osm||null;
-  try{
+  let raw=null,osm=a.osm||null;const src=a.ohSrc&&a.ohSrc.raw?a.ohSrc:null;
+  if(src)raw=src.raw;else try{
     if(osm){const j=await (await fetch(`https://nominatim.openstreetmap.org/lookup?format=json&extratags=1&osm_ids=${osm}`)).json();if(j&&j[0])raw=(j[0].extratags||{}).opening_hours||null}
     else{const q=new URLSearchParams({format:'jsonv2',limit:'1',extratags:'1',q:a.place||a.title+(a.address?', '+a.address:'')});q.set('viewbox',[a.lng-0.02,a.lat+0.015,a.lng+0.02,a.lat-0.015].join(','));q.set('bounded','1');
       const j=await (await fetch('https://nominatim.openstreetmap.org/search?'+q)).json();if(j&&j[0]){raw=(j[0].extratags||{}).opening_hours||null;osm=j[0].osm_type[0].toUpperCase()+j[0].osm_id}}
@@ -1871,7 +1872,7 @@ async function checkHours(a){
   const nom={lat:a.lat,lon:a.lng,address:{country_code:cc||'de'}};
   let isPH=false;try{isPH=new OH('PH',nom).getState(start)}catch(e){}
   const eve=(m===12&&(d===24||d===31));
-  let r={s:'unknown',note:'',raw,at:new Date().toISOString()};
+  let r={s:'unknown',note:'',raw,at:new Date().toISOString()};if(src)r.src=src.src;
   if(raw){try{const oh=new OH(raw,nom),open=oh.getState(start),nx=oh.getNextChange(start);
       if(open){r=nx&&nx<end?{...r,s:'limited',note:`closes at ${clock(nx)}, before you finish`}:{...r,s:'open',note:'for your whole visit'}}
       else{r=nx&&nx<end?{...r,s:'limited',note:`opens at ${clock(nx)}, after you arrive`}:{...r,s:'closed',note:isPH?'on the public holiday':'at that time'}}
@@ -1881,7 +1882,7 @@ async function checkHours(a){
   a.osm=osm||undefined;a.hours=r;if(!a.osm)delete a.osm;
 }
 const HS={open:['Open','#22c55e'],limited:['Limited hours:','#f59e0b'],closed:['Closed','#ef4444'],holiday:['Check hours:','#f59e0b'],unknown:['Hours unknown','#8a93a3']};
-const hoursHTML=a=>{const h=a.hours;if(!h||(h.s==='unknown'&&!h.note))return '';const [lab,c]=HS[h.s];return `<div class="hrs" style="--h:${c}"><b>${esc(lab)}</b> ${esc(h.note)}${h.raw?`<span class="small"> · Listed hours: ${esc(h.raw)}</span>`:''}<span class="small"> · From OpenStreetMap</span></div>`};
+const hoursHTML=a=>{const h=a.hours;if(!h||(h.s==='unknown'&&!h.note))return '';const [lab,c]=HS[h.s];return `<div class="hrs" style="--h:${c}"><b>${esc(lab)}</b> ${esc(h.note)}${h.raw?`<span class="small"> · Listed hours: ${esc(h.raw)}</span>`:''}<span class="small"> · From ${esc(h.src||'OpenStreetMap')}</span></div>`};
 let hrsBusy=false;
 async function checkAllHours(force){
   if(hrsBusy||!navigator.onLine)return;hrsBusy=true;let changed=false;
