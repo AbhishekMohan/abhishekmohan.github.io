@@ -1413,15 +1413,32 @@ let KEY=null,dirty=LS.get('tripDirty')==='1',syncing=false,lastSync=LS.get('trip
 function setStatus(s){status=s;const el=$('#st');if(el)el.textContent=s}
 async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'apikey':SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));return r.json()}
 const cacheLocal=()=>LS.set('tripPlan',JSON.stringify(DATA));
+// Last copy both sides agreed on. Used to merge, so a save from this phone never wipes changes made elsewhere in the meantime.
+const J=x=>JSON.stringify(x);let BASE=null;try{BASE=JSON.parse(LS.get('tripBase')||'null')}catch(e){}
+const setBase=d=>{BASE=JSON.parse(J(d));LS.set('tripBase',J(BASE))};
+const isIdList=v=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object'&&x.id!=null);
+function mergeObj(b,l,s){const o={};for(const k of new Set([...Object.keys(l),...Object.keys(s)])){const v=J(l[k])===J(b[k])?s[k]:l[k];if(v!==undefined)o[k]=v}return o}
+function mergeList(b,l,s){const bm=new Map(b.map(x=>[x.id,x])),lm=new Map(l.map(x=>[x.id,x])),sm=new Map(s.map(x=>[x.id,x])),out=[];
+  for(const x of l){const bx=bm.get(x.id),sx=sm.get(x.id);if(!bx){out.push(x);continue}if(!sx){if(J(x)!==J(bx))out.push(x);continue}out.push(mergeObj(bx,x,sx))}
+  for(const x of s){if(lm.has(x.id))continue;const bx=bm.get(x.id);if(!bx||J(x)!==J(bx))out.push(x)}
+  return out}
+function merge3(b,l,s){const o={};for(const k of new Set([...Object.keys(l),...Object.keys(s)])){const lv=l[k],sv=s[k],bv=b[k];let v;
+    if(k==='payments'||k==='paymentsDeleted')v=lv;
+    else if(isIdList(lv)&&isIdList(sv)&&isIdList(bv))v=mergeList(bv,lv,sv);
+    else v=J(lv)===J(bv)?sv:lv;
+    if(v!==undefined)o[k]=v}
+  return o}
 const since=()=>{const t=lastSync?new Date(lastSync):null;return t&&!isNaN(t)?` from ${t.toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`:''};
 function save(){cacheLocal();dirty=true;LS.set('tripDirty','1');push()}
 async function push(){
   if(!KEY||syncing)return;if(!navigator.onLine){setStatus('Offline · changes saved on this phone');return}
   syncing=true;setStatus('Saving…');
-  try{try{const r=await rpc('get_plan',{p_key:KEY});if(r&&r.data){const del=new Set([...(DATA.paymentsDeleted||[]),...(r.data.paymentsDeleted||[])]),seen=new Set(),all=[];
+  let merged=false;
+  try{try{const r=await rpc('get_plan',{p_key:KEY});if(r&&r.data){if(BASE&&r.updated_at!==lastSync){DATA=merge3(BASE,DATA,r.data);merged=true}
+      const del=new Set([...(DATA.paymentsDeleted||[]),...(r.data.paymentsDeleted||[])]),seen=new Set(),all=[];
       for(const p of [...(DATA.payments||[]),...(r.data.payments||[])])if(!seen.has(p.id)&&!del.has(p.id)){seen.add(p.id);all.push(p)}
       DATA.payments=all;DATA.paymentsDeleted=[...del];cacheLocal()}}catch(e){}
-    const t=await rpc('save_plan',{p_key:KEY,p_data:DATA});dirty=false;LS.set('tripDirty','0');lastSync=t;LS.set('tripSynced',t);setStatus('Saved');setTimeout(()=>{if(status==='Saved')setStatus('')},2500)}
+    const t=await rpc('save_plan',{p_key:KEY,p_data:DATA});dirty=false;LS.set('tripDirty','0');lastSync=t;LS.set('tripSynced',t);setBase(DATA);cacheLocal();if(merged)draw();setStatus('Saved');setTimeout(()=>{if(status==='Saved')setStatus('')},2500)}
   catch(e){setStatus(navigator.onLine?'Couldn’t save, will retry':'Offline · changes saved on this phone')}
   syncing=false;
 }
@@ -1430,7 +1447,7 @@ async function pull(){
   if(dirty){push();return}
   try{const r=await rpc('get_plan',{p_key:KEY});
     if(!r||!r.data){setStatus('Your private link’s key wasn’t recognised. Open the exact link again.');return}
-    if(r.updated_at!==lastSync){DATA=r.data;lastSync=r.updated_at;LS.set('tripSynced',lastSync);cacheLocal();draw()}
+    if(r.updated_at!==lastSync){DATA=r.data;lastSync=r.updated_at;LS.set('tripSynced',lastSync);setBase(r.data);cacheLocal();draw()}else if(!BASE)setBase(r.data);
     if(status!=='Saved')setStatus('')}
   catch(e){setStatus(`${navigator.onLine?'No connection':'Offline'} · saved copy${since()}${dirty?' (your edits will sync later)':''}`)}
 }
@@ -1592,7 +1609,7 @@ function showKeyBox(){
     if(!m){$('#keyMsg').textContent='That doesn\u2019t look like the trip link.';return}
     $('#keyMsg').textContent='Checking…';
     try{const r=await rpc('get_plan',{p_key:m[1]});if(!r||!r.data){$('#keyMsg').textContent='That key wasn\u2019t recognised.';return}
-      KEY=m[1];LS.set('tripKey',KEY);DATA=r.data;lastSync=r.updated_at;LS.set('tripSynced',lastSync);cacheLocal();box.remove();draw();setStatus('');
+      KEY=m[1];LS.set('tripKey',KEY);DATA=r.data;lastSync=r.updated_at;LS.set('tripSynced',lastSync);setBase(r.data);cacheLocal();box.remove();draw();setStatus('');
       setInterval(pull,30000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
     catch(err){$('#keyMsg').textContent='No connection. Try again when you\u2019re online.'}});
 }
