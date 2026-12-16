@@ -1053,6 +1053,17 @@ body{padding-bottom:calc(50px + env(safe-area-inset-bottom))}
 body.kb .ttabs{display:none!important}
 @media print{.ttabs{display:none!important}}
 </style>
+<style>
+/* multi-step travel legs */
+.mvc .mvsteps{padding:2px 12px 14px 42px}.mvc .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.mvc .steps li{display:grid;grid-template-columns:66px 18px 1fr;gap:8px;align-items:start}
+.mvc .spt{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;padding-top:1px;white-space:nowrap}
+.mvc .spi{color:var(--mute);padding-top:2px}
+.mvc .spx{font-size:15px;line-height:1.3}.mvc .spx .small{display:block;margin-top:3px}.mvc .spx .small b{color:var(--ink)}
+.mvc .mvcost{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:baseline;margin-top:8px;font-size:14px;line-height:1.35}.mvc .steps+.mvcost{margin-top:12px}
+.mvc .lbl{font-size:12px;font-weight:600;color:var(--mute);flex:none}
+</style>
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -1088,6 +1099,7 @@ const ICON={
  train:'<rect x="3" y="1.5" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 7h10M5.2 12l-2 3M10.8 12l2 3" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="5.6" cy="9.3" r="1" fill="currentColor"/><circle cx="10.4" cy="9.3" r="1" fill="currentColor"/>',
  rail:'<path d="M1 3.2 15 1" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.2V5" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="5" width="9" height="8.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 9h9" stroke="currentColor" stroke-width="1.5"/>',
  bus:'<rect x="2.5" y="1.8" width="11" height="10.7" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8h11M4.6 12.5v2M11.4 12.5v2" stroke="currentColor" stroke-width="1.5"/><circle cx="5.2" cy="10.3" r="1" fill="currentColor"/><circle cx="10.8" cy="10.3" r="1" fill="currentColor"/>',
+ walk:'<circle cx="8.6" cy="2.4" r="1.4" fill="currentColor"/><path d="M7.6 5.2 5.6 8.6M7.6 5.2l2.4 1.9 2 .3M7.6 5.2l.4 4.3-2.2 4.6M8 9.5l2.6 1.6.6 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
  car:'<path d="M2 9.4 3.4 5.6a1.6 1.6 0 0 1 1.5-1h6.2a1.6 1.6 0 0 1 1.5 1L14 9.4V13H2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="4.9" cy="10.9" r="1" fill="currentColor"/><circle cx="11.1" cy="10.9" r="1" fill="currentColor"/>'
 };
 const TICON={
@@ -1115,7 +1127,7 @@ let MV=[],L=[];
 const place=k=>k<0||k>=DATA.stops.length?{name:DATA.home.name,tz:DATA.home.tz??4}:{name:DATA.stops[k].city,tz:DATA.stops[k].tz??1};
 function derive(){
   MV=DATA.moves.map((m,k)=>{const a=abs(m.at),fr=place(k-1),to=place(k);
-    return {k,t:a,arr:a+(+m.minutes||0)+60*((to.tz)-(fr.tz)),mode:m.mode||'train',name:m.name||'',minutes:+m.minutes||0,from:fr.name,to:to.name,fromPlace:m.fromPlace||'',lat:m.lat,lng:m.lng,sug:!!m.fromSuggested}});
+    return {k,t:a,arr:a+(+m.minutes||0)+60*((to.tz)-(fr.tz)),mode:m.mode||'train',name:m.name||'',minutes:+m.minutes||0,from:fr.name,to:to.name,fromPlace:m.fromPlace||'',lat:m.lat,lng:m.lng,sug:!!m.fromSuggested,steps:Array.isArray(m.steps)?m.steps:null,cost:m.cost||'',tip:m.tip||'',alt:m.alt||''}});
   L=DATA.stops.map((s,i)=>({i,country:s.country,city:s.city,s:MV[i]?MV[i].arr:0,e:MV[i+1]?MV[i+1].t:0}));
 }
 const legName=i=>L[i]?L[i].city:'';
@@ -1414,6 +1426,7 @@ $('#ed').addEventListener('submit',async e=>{e.preventDefault();if($('#edSave').
   if(st&&toTxt!==st.city&&!edToPick){$('#edToNote').textContent='Pick the new city from the list, so the app knows where it is.';$('#edTo').focus();return}
   if(from&&from!==(mv.fromPlace||'')&&!edFromPick&&navigator.onLine){$('#edArr').textContent='Pick where it leaves from in the list, so the app knows the exact spot.';$('#edArr').classList.add('bad');$('#edFrom').focus();return}
   hist.push(JSON.stringify(DATA));
+  if(mv.steps&&fromAbs(at)!==mv.at)delete mv.steps;
   Object.assign(mv,{at:fromAbs(at),minutes,mode:edMode,name:$('#edName').value.trim()});
   if(st&&edToPick){const nm=edToPick.name||edToPick.address;let cc=(edToPick.cc||'').toUpperCase()||st.country;
     if(nm!==st.city||cc!==st.country||st.lat==null||kmBetween(st.lat,st.lng,edToPick.lat,edToPick.lng)>2){
@@ -1490,7 +1503,13 @@ function showDay(date){
   const nowM=nowAbs()-dayNum(date)*1440,tk=nowM>=0&&nowM<1440?`<b class="nowt" style="left:${(nowM/14.4).toFixed(2)}%"></b>`:'';
   $('#pTop').innerHTML=dayInfoHTML(date)+`<div class="tlg"><span class="lb">Where</span><div class="tl" aria-hidden="true">${tl}${tk}</div><span class="lb">Plans</span><div class="tle" aria-hidden="true">${tk}${acts.map(a=>{const st=toMin(a.start),d=Math.min(actDur(a),1440-st);return `<i title="${esc(a.title)}" style="left:${st/14.4}%;width:${d/14.4}%;background:${esc(tcol(a))}"></i>`}).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div></div>`;
   const d0=dayNum(date)*1440;
-  const mvCard=m=>`<div class="card mvc"><div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${esc(modeName(m.mode))}${m.name?' · '+esc(m.name):''} · ${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span>${m.fromPlace?`<br><span class="small">Departs from <b>${esc(m.fromPlace)}</b>${m.sug?' (suggested, check your ticket)':''}</span>`:'<br><span class="small">Departure point not set. Tap the pencil to add it.</span>'}</span><span class="sb">${m.k>=1&&m.k<=DATA.stops.length-1?`<button class="edit ico del" data-delk="${m.k}" aria-label="Delete travel">${TRASH}</button>`:''}<button class="edit ico" data-k="${m.k}" aria-label="Edit travel">${PENCIL}</button></span></div>${m.lat!=null&&dateOf(m.t)===date?`<div class="mapwrap"><div class="map sm" data-mmap="${m.k}"></div><button class="mapover" data-view="mv${m.k}" aria-label="Open map of departure point"></button></div><div class="dirs"><a href="${aLink({lat:m.lat,lng:m.lng,title:m.fromPlace})}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink({lat:m.lat,lng:m.lng})}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`;
+  const extraHTML=m=>[['Cost',m.cost],['Note',m.tip],['Backup',m.alt]].filter(x=>x[1]).map(([l,v])=>`<span class="mvcost"><span class="lbl">${l}</span><span>${esc(v)}</span></span>`).join('');
+  const stepsHTML=m=>{if(!m.steps||!m.steps.length)return extraHTML(m);
+    const rows=m.steps.map(s=>{const walk=s.mode==='walk',pf=p=>p?`, platform <b>${esc(p)}</b>`:'';
+      const sub=[walk?'':`From ${esc(s.from||'')}${pf(s.fromPf)}`,s.arr?`Arrive ${esc(apS(s.arr))}${pf(s.toPf)}`:''].filter(Boolean).map(x=>`<span class="small">${x}</span>`).join('');
+      return `<li><span class="spt">${esc(s.dep?apS(s.dep):'')}</span><span class="spi">${icon(s.mode||'train',15)}</span><span class="spx"><b>${walk?'Walk':esc(s.line||modeName(s.mode))}</b>${walk&&s.min?` ${esc(s.min)} min`:''} → ${esc(s.to||'')}${sub}</span></li>`}).join('');
+    return `<ol class="steps">${rows}</ol>${extraHTML(m)}`};
+  const mvCard=m=>`<div class="card mvc"><div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${m.steps?'':esc(modeName(m.mode))+(m.name?' · '+esc(m.name):'')+' · '}${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span>${m.fromPlace?`<br><span class="small">Departs from <b>${esc(m.fromPlace)}</b>${m.sug?' (suggested, check your ticket)':''}</span>`:'<br><span class="small">Departure point not set. Tap the pencil to add it.</span>'}</span><span class="sb">${m.k>=1&&m.k<=DATA.stops.length-1?`<button class="edit ico del" data-delk="${m.k}" aria-label="Delete travel">${TRASH}</button>`:''}<button class="edit ico" data-k="${m.k}" aria-label="Edit travel">${PENCIL}</button></span></div>${(()=>{const h=stepsHTML(m);return h?`<div class="mvsteps">${h}</div>`:''})()}${m.lat!=null&&dateOf(m.t)===date?`<div class="mapwrap"><div class="map sm" data-mmap="${m.k}"></div><button class="mapover" data-view="mv${m.k}" aria-label="Open map of departure point"></button></div><div class="dirs"><a href="${aLink({lat:m.lat,lng:m.lng,title:m.fromPlace})}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink({lat:m.lat,lng:m.lng})}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`;
   const actCard=a=>`<div class="card" style="--c:${esc(tcol(a))}"><button class="ch" data-a="${esc(a.id)}"><b>${esc(apS(a.start))} – ${esc(ap(toMin(a.start)+actDur(a)))}</b><span class="ct">${esc(a.title)}${typeTag(a)}${a.priority==='low'?' <span class="tag">Low priority</span>':''}</span>${hoursHTML(a)}${(a.place&&a.place!==a.title)||(!a.place&&a.address)?`<span class="small">${esc(a.place&&a.place!==a.title?a.place:a.address)}</span>`:''}</button>${a.lat!=null?`<div class="mapwrap"><div class="map sm" data-map="${esc(a.id)}"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open map of ${esc(a.title)}"></button></div><div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`;
   // Travel and events in one list, by start time (travel that began the day before counts as midnight).
   const items=[...moves.map(m=>({t:Math.max(0,m.t-d0),o:0,h:mvCard(m)})),...acts.map(a=>({t:toMin(a.start),o:1,h:actCard(a)}))].sort((x,y)=>x.t-y.t||x.o-y.o);
