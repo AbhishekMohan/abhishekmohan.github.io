@@ -48,8 +48,9 @@ button{font:inherit;color:inherit}
 .legend .of{background:#ffffff30}
 </style>
 <header class="abar" id="abar"><div class="abin">
-  <div class="abt"><p id="abSub"></p><h1 id="mTitle">Trip</h1></div>
+  <div class="abt"><h1 id="mTitle">Trip</h1><p id="abSub"></p></div>
   <button type="button" class="abwx" id="wxNow" aria-label="Weather now" hidden></button>
+  <button type="button" class="addb" id="addHome" aria-label="Add" hidden><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <button type="button" class="abnext" id="abNext" hidden></button>
 <p class="abst" id="abSt" role="status" hidden></p></header>
@@ -63,7 +64,7 @@ button{font:inherit;color:inherit}
   <div class="homebox paybox" id="homeBox"><p class="homet" id="homeT">Take me home</p><div class="homeb"><a class="home" id="homeBtn" target="_blank" rel="noopener">Take me home</a><a class="homeg" id="homeG" target="_blank" rel="noopener" hidden>Google Maps</a></div></div>
 </div></div>
 <div class="tpane" id="paneCal" role="tabpanel" hidden>
-<div class="cardw pane psegw"><div class="segrow"><div class="vtabs seg3" id="planSeg" role="tablist" aria-label="Plan views"><button role="tab" data-pv="cal">Calendar</button><button role="tab" data-pv="map">Map</button><button role="tab" data-pv="stays">Stays</button></div><button type="button" class="addb" id="addHome" aria-label="Add event"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+<div class="cardw pane psegw"><div class="vtabs seg3" id="planSeg" role="tablist" aria-label="Plan views"><button role="tab" data-pv="cal">Calendar</button><button role="tab" data-pv="map">Map</button><button role="tab" data-pv="stays">Stays</button></div></div>
 <div class="spane" id="planCal">
 <div class="legend" id="legend"></div>
 
@@ -1297,56 +1298,76 @@ div.merow{cursor:default}
 .homeb .home,.homeb .homeg{border-radius:var(--r-s)!important}
 </style>
 <style>
-/* ===== v4: one fade language. --here is the colour of the place you're in ===== */
-:root{--here:var(--lamp)}
-/* top bar and tab bar melt into the page instead of ending in a line */
-.abar{background:linear-gradient(180deg,color-mix(in oklab,var(--here) 30%,var(--bg)) 0%,color-mix(in oklab,var(--here) 10%,var(--bg)) 68%,var(--bg) 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important}
-.abar::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
-.ttabs{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:0!important}
-.ttabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:26px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
-.abnext{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.abnext:has(.abni.lv){background:linear-gradient(100deg,color-mix(in oklab,var(--lamp) 26%,transparent) 0%,color-mix(in srgb,var(--ink) 8%,transparent) 70%)}
-.abnext:has(.abni.live){background:linear-gradient(100deg,color-mix(in oklab,#22c55e 24%,transparent) 0%,color-mix(in srgb,var(--ink) 8%,transparent) 70%)}
-.abwx{background:color-mix(in srgb,var(--ink) 9%,transparent)}
-/* plain cards: a whisper of the place colour from the top-left corner */
-.paybox,.pform,.tdw,.melist,.tixr,.favr,.pcard,.bform,.stay,.keybox{background:linear-gradient(150deg,color-mix(in oklab,var(--here) 11%,var(--cell)) 0%,var(--cell) 58%)!important}
-/* cards that have their own colour: the same fade, in that colour */
-.itc,.cards .card{border-left:0!important;background:linear-gradient(105deg,color-mix(in oklab,var(--c,var(--mute)) 24%,var(--cell)) 0%,color-mix(in oklab,var(--c,var(--mute)) 7%,var(--cell)) 46%,var(--cell) 82%)!important}
-.cards .card.mvc{--c:var(--mute)}
-.hero,.spend,.ptot{background:linear-gradient(140deg,color-mix(in oklab,var(--c,var(--here)) 36%,var(--cell)) 0%,color-mix(in oklab,var(--c,var(--here)) 11%,var(--cell)) 58%,var(--cell) 100%)!important}
-.leave,.tday .leave{border-left:0!important;background:linear-gradient(120deg,color-mix(in oklab,var(--lamp) 30%,var(--cell)) 0%,color-mix(in oklab,var(--lamp) 9%,var(--cell)) 60%,var(--cell) 100%)!important}
-.qab{background:linear-gradient(180deg,color-mix(in oklab,var(--lamp) 14%,var(--cell)) 0%,var(--cell) 72%)!important}
-.itd{background:color-mix(in oklab,var(--c) 42%,var(--bg))}
-/* sheets open with the colour of their day or place */
-.panel,.nowv,.pop{background:linear-gradient(180deg,color-mix(in oklab,var(--pc,var(--here)) 24%,var(--panel)) 0,color-mix(in oklab,var(--pc,var(--here)) 6%,var(--panel)) 150px,var(--panel) 260px)!important}
-.ptop,.nowv .nh,.panel .ph{background:transparent!important}
-.ptop{border-bottom-color:color-mix(in srgb,var(--ink) 7%,transparent)}
+/* ===== v5: calm, ordered surfaces. One gutter, one card, one section title. Fade only on feature cards ===== */
+:root{--here:var(--lamp);--r:16px;--r-s:12px;--gut:16px}
+/* top bar: page title, one line of context, actions on the right */
+.abar{background:color-mix(in srgb,var(--bg) 92%,transparent)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line)!important;padding-left:max(var(--gut),env(safe-area-inset-left))!important;padding-right:max(var(--gut),env(safe-area-inset-right))!important;padding-bottom:10px}
+.abin{align-items:center;gap:8px}
+.abt p{order:0;margin:3px 0 0;font-size:13px;font-weight:500;color:var(--mute)}
+.abt h1{font-size:26px;font-weight:800;letter-spacing:-.035em;line-height:1.08}
+.abwx{background:var(--fill2);height:40px;min-height:40px}
+.abar .addb{width:40px;height:40px;min-height:40px}
+.abar .addb[hidden]{display:none}
+.abnext{background:var(--cell);box-shadow:inset 0 0 0 .5px var(--line);margin-top:10px}
+/* bottom bar: a floating capsule; the tab you're on gets a filled pill */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom)*.5)!important}
+.ttabs{left:12px!important;right:12px!important;bottom:calc(env(safe-area-inset-bottom)*.5 + 10px)!important;max-width:520px;margin:0 auto!important;padding:0!important;border:0!important;border-radius:34px!important;background:color-mix(in srgb,var(--cell) 88%,transparent)!important;-webkit-backdrop-filter:saturate(180%) blur(24px)!important;backdrop-filter:saturate(180%) blur(24px)!important;box-shadow:0 10px 30px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.12),inset 0 0 0 .5px var(--line)!important}
+.ttabs::before{display:none}
+.ttin{padding:6px!important;gap:2px!important;max-width:none!important}
+.ttin button{min-height:54px!important;padding:7px 0 0!important;border-radius:28px!important;gap:3px!important;transition:background .18s ease,color .18s ease}
+.ttin button[aria-selected="true"]{background:color-mix(in srgb,var(--lamp) 15%,transparent)!important;color:var(--lamp)!important}
+.ttin button[aria-selected="true"] svg .f{fill-opacity:.28}
+.ttin .tbi{width:24px;height:24px}
+.ttin .tbi svg{width:24px;height:24px}
+.ttin .tbl{font-size:11px!important;font-weight:650!important}
+.tbadge{box-shadow:0 0 0 2px var(--cell)}
+/* one gutter */
+.cardw,.cardw.pane{padding-left:max(var(--gut),env(safe-area-inset-left))!important;padding-right:max(var(--gut),env(safe-area-inset-right))!important}
+.psegw{padding-top:14px!important}
+/* one card: flat surface, hairline in dark, soft shadow in light */
+.paybox,.pform,.tdw,.melist,.tixr,.favr,.pcard,.bform,.itc,.qab,.leave{background:var(--cell)!important}
+.card,.ncard,.stay,.pform,.bud,.bform,.tdw,.paybox,.melist,.itc,.hero,.leave,.pcard,.qab{border-radius:var(--r)!important}
+@media (prefers-color-scheme:light){.pcard{box-shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06)}}
+@media (prefers-color-scheme:dark){.pcard{box-shadow:inset 0 0 0 .5px var(--hair)}}
+/* feature cards keep the fade: Today, Spent today, Profile */
+.hero,.spend{background:linear-gradient(140deg,color-mix(in oklab,var(--c,var(--here)) 34%,var(--cell)) 0%,color-mix(in oklab,var(--c,var(--here)) 10%,var(--cell)) 58%,var(--cell) 100%)!important}
+/* one section title */
+.tday .nb h4,.meh,.tixg>h4,.favg>h4,#tixList h4,#favList h4{font-family:var(--disp);font-size:20px!important;font-weight:800!important;letter-spacing:-.03em;color:var(--ink)!important;margin:28px 0 12px!important}
+/* Today */
+.tday{padding-top:14px!important}
+.tday .leave{margin:12px 0 0;padding:14px 16px;border-left:0!important;box-shadow:inset 3px 0 0 var(--lamp)}
+.tday .leave b{font-size:20px;letter-spacing:-.03em;line-height:1.15}
+.qa{margin:12px 0 0;gap:10px}
+.qab{padding:14px 4px 13px}
+.qai{background:var(--fill2);color:var(--ink)}
+.itc{margin:0 0 10px}
+.itd{background:color-mix(in oklab,var(--c) 30%,var(--cell));box-shadow:0 0 0 3px var(--bg)}
+/* Plan */
+#planCal .legend{padding:0 var(--gut);margin:12px 0 0}
+#planCal .vbar{padding-left:var(--gut)!important;padding-right:var(--gut)!important}
 /* Money sections */
-.pcard{border-radius:var(--r);padding:14px 14px 12px;margin:0 0 12px}
-.pcard h4{margin:0 0 8px!important}
+.pcard{padding:14px 16px 12px;margin:0 0 12px}
+.pcard h4{margin:0 0 8px!important;font-size:13px!important;font-weight:600!important;color:var(--mute)!important;font-family:inherit!important;letter-spacing:0!important}
 .pcard .pcty>div:last-child,.pcard .plist>.prow:last-child{border-bottom:0!important}
 .ptot{margin-top:0!important;padding:16px 16px 18px!important}
 .pcard .chart{margin-top:4px}
 .pcard .pday:first-child{margin-top:4px}
-@media (prefers-color-scheme:light){.pcard{box-shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06)}}
-@media (prefers-color-scheme:dark){.pcard{box-shadow:inset 0 0 0 .5px var(--hair)}}
-/* Stays: one card per country, in the country's colour */
+.spend{margin-bottom:12px!important}
+/* Stays: one card per country */
 @media (max-width:719px){
   #sumT thead{display:none}
   #sumT,#sumT tbody,#sumT tfoot{display:block}
-  #sumT tbody tr{border:0!important;border-radius:var(--r);padding:14px 14px 12px;margin:0 0 12px;background:linear-gradient(120deg,color-mix(in oklab,var(--c) 26%,var(--cell)) 0%,color-mix(in oklab,var(--c) 7%,var(--cell)) 52%,var(--cell) 100%)}
-  #sumT tfoot tr{border:0!important;border-radius:var(--r);padding:14px;background:var(--fill)}
+  #sumT tbody tr{border:0!important;border-radius:var(--r);padding:14px 16px 12px;margin:0 0 12px;background:var(--cell);box-shadow:inset 3px 0 0 var(--c)}
+  #sumT tfoot tr{border:0!important;border-radius:var(--r);padding:14px 16px;background:var(--fill2)}
 }
 /* day sheet: where you are through the day, as chips you can swipe */
 .wchs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -16px 2px;padding:0 16px}
 .wchs::-webkit-scrollbar{display:none}
-.wch{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 9px;border-radius:15px;background:color-mix(in oklab,var(--c,var(--mute)) 22%,color-mix(in srgb,var(--ink) 8%,transparent));font-size:13px;color:color-mix(in srgb,var(--ink) 78%,transparent);white-space:nowrap}
+.wch{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 9px;border-radius:15px;background:var(--fill2);font-size:13px;color:var(--mute);white-space:nowrap}
 .wch i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .wch b{color:var(--ink);font-weight:700}
-/* small tinted tiles */
-.fth,.tth,.mei,.empt .empi{background:color-mix(in oklab,var(--here) 16%,var(--fill2))!important}
-/* primary buttons get a soft top light */
-.sact:not(.ghost),.addb,.pop .acts .pri,.homeb .home,#paySubmit,.pbtn.pri{background-image:linear-gradient(180deg,color-mix(in srgb,var(--bg) 0%,transparent),color-mix(in srgb,var(--bg) 9%,transparent))}
+/* sheets: plain surface */
+.panel,.nowv,.pop{background:var(--panel)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -1455,14 +1476,15 @@ function payStrip(){
   const bar=(v,max)=>{if(!has||v==null)return'';const r=v/max,cls=r>1?'over':r>.8?'near':'';
     return `<div class="bt"><i class="${cls}" style="width:${Math.min(100,r*100)}%"></i></div><span class="left ${r>1?'over':''}">${r>1?`${esc(money(v-max,cur))} over`:`${esc(money(max-v,cur))} left`}</span>`};
   const tv=val(te||0),av=val(ae||0);
+  PAYG=has?`${fm(te||0)} of ${money(B.daily,cur)} today`:`${fm(te||0)} spent today`;try{paintBar()}catch(e){}
   $('#pstrip').innerHTML=`<div class="sph"><span class="psl">Spent today</span>${has?`<span class="sb"><button type="button" class="bedit ico" id="bSet" aria-label="Edit daily budget">${PENCIL}</button><button type="button" class="bedit ico del" id="bDel" aria-label="Remove budget">${TRASH}</button></span>`:''}</div>
     <b class="big">${esc(fm(te||0))}${has?` <em>of ${esc(money(B.daily,cur))} a day</em>`:''}</b>${bar(tv,B&&B.daily)}
     <div class="trip"><div class="tr"><span class="psl">Trip so far</span><b>${esc(fm(ae||0))}${has?` <em>of ${esc(money(B.daily*days,cur))}</em>`:''}</b></div>${bar(av,has&&B.daily*days)}</div>`;
 }
-let TRIP={title:'',range:'',days:0,nights:0,countries:0,stops:0,state:''};
+let TRIP={title:'',range:'',days:0,nights:0,countries:0,stops:0,state:'',big:'',st:''};
 function header(){
   const title=(DATA.title||'').trim()||'My trip';document.title=title;
-  if(!MV.length){document.documentElement.style.removeProperty('--here');$('#mTitle').textContent=title;$('#abSub').textContent='No travel added yet';$('#abNext').hidden=true;$('#tripBar').innerHTML='';TRIP={title,range:'',days:0,nights:0,countries:0,stops:0,state:'empty',day:0,prog:0};return}
+  if(!MV.length){document.documentElement.style.removeProperty('--here');GLANCE='';$('#tripBar').innerHTML='';TRIP={title,range:'',days:0,nights:0,countries:0,stops:0,state:'empty',day:0,prog:0,big:title,st:'No travel added yet'};paintBar();return}
   const first=MV[0].t,last=MV[MV.length-1].arr,t=nowAbs();
   const d0=Math.floor(first/1440),d1=Math.floor((last-1)/1440),days=d1-d0+1,nights=L.reduce((a,l)=>{let n=0;for(let d=Math.floor(l.s/1440);d<=Math.floor(l.e/1440);d++){const x=(d+1)*1440+120;if(x>=l.s&&x<l.e)n++}return a+n},0);
   let st,state,big,day=0;
@@ -1485,11 +1507,22 @@ function header(){
   if(onWay>=0){const m=MV[onWay],f=Math.min(1,Math.max(0,(t-m.t)/(m.arr-m.t)));stH+=`<i class="mover" style="left:${X(onWay)+f*X(1)}%"></i>`}
   const y0=dateOf(first).slice(0,4),y1=dateOf(last).slice(0,4),range=`${shortD(dateOf(first))}${y0!==y1?' '+y0:''} – ${shortD(dateOf(last))} ${y1}`;
   {const l=L.find(l=>t>=l.s&&t<l.e),m=MV.find(m=>t>=m.t&&t<m.arr);const c=state!=='during'?'':l?stopColor(l.i):m&&m.k<DATA.stops.length?stopColor(m.k):'';const rs=document.documentElement.style;c?rs.setProperty('--here',c):rs.removeProperty('--here')}
-  $('#mTitle').textContent=big;$('#abSub').textContent=st;
-  {const g=glance(t),el=$('#abNext');el.hidden=!g;el.innerHTML=g?`${g}${CHEV}`:''}
+  GLANCE=glance(t);
   $('#tripBar').innerHTML=`<div class="tline" role="img" aria-label="Route: ${esc([home,...DATA.stops.map(s=>s.city),home].join(', '))}"><div class="rail">${segH}${stH}${lbH}</div></div>`;
-  TRIP={title,range,days,nights,countries,stops:L.length,state,st,day,prog:state==='during'?Math.min(1,Math.max(0,(t-first)/(last-first))):state==='after'?1:0};
+  TRIP={title,range,days,nights,countries,stops:L.length,state,st,big,day,prog:state==='during'?Math.min(1,Math.max(0,(t-first)/(last-first))):state==='after'?1:0};
+  paintBar();
 }
+// top bar: every tab gets its own title and one line that matters there
+let GLANCE='',PAYG='';
+function paintBar(){const T=TRIP,t=typeof TAB==='string'?TAB:'today';let h,s,next=false,add=false;
+  if(t==='cal'){h='Plan';s=T.range?`${T.range} · ${T.stops} ${T.stops===1?'stop':'stops'}`:T.title;next=true;add=true}
+  else if(t==='pay'){h='Money';s=PAYG||T.title;add=true}
+  else if(t==='saved'){const n=(DATA.todos||[]).filter(x=>!x.done).length,k=(DATA.tickets||[]).length,f=(DATA.favs||[]).length;h='Saved';s=`${n} to do · ${k} ${k===1?'ticket':'tickets'} · ${f} ${f===1?'favourite':'favourites'}`;add=true}
+  else if(t==='me'){h='Profile';s=T.title}
+  else{h=T.big||T.title;s=T.st||'';next=true}
+  $('#mTitle').textContent=h||'';$('#abSub').textContent=s||'';
+  const el=$('#abNext'),show=next&&!!GLANCE;el.hidden=!show;if(show)el.innerHTML=GLANCE+CHEV;
+  $('#addHome').hidden=!add||!KEY;$('#addHome').setAttribute('aria-label',t==='pay'?'Add payment':t==='saved'?'Add to Saved':'Add event')}
 // what's on now and what's next, shared by the top bar and the Today tab
 function nowItems(t){const items=[];
   for(const a of DATA.activities||[]){const s=dayNum(a.date)*1440+toMin(a.start);items.push({kind:'a',s,e:s+actDur(a),a})}
@@ -2343,7 +2376,10 @@ $('#trd').addEventListener('submit',async e=>{e.preventDefault();const p=trPlan(
   closeTravel();save();draw();showDay(dateOf(p.at))});
 $('#evToTravel').onclick=()=>{const d=$('#evDate').value||evDate;closeEvent();openTravel(d)};
 $('#trToEvent').onclick=()=>{const d=$('#trDate').value;closeTravel();openEvent(null,d)};
-$('#addHome').onclick=()=>{const n=nowAbs(),t=MV.length&&n>=MV[0].t&&n<MV[MV.length-1].arr?dateOf(n):(MV.length?dateOf(MV[0].arr):dateOf(n));openEvent(null,t)};
+$('#addHome').onclick=()=>{
+  if(TAB==='pay'){setPay('add');$('#payName').focus();return}
+  if(TAB==='saved'){if(SUB==='tix')$('#tixAddBtn').click();else if(SUB==='fav')$('#favAddBtn').click();else $('#tdIn').focus();return}
+  const n=nowAbs(),t=MV.length&&n>=MV[0].t&&n<MV[MV.length-1].arr?dateOf(n):(MV.length?dateOf(MV[0].arr):dateOf(n));openEvent(null,t)};
 
 // ---------- now line ticks every minute ----------
 setInterval(()=>{const d=document.querySelector('.day[data-d] .nowl');if(!d){return}const cell=d.closest('.day');if(dateOf(nowAbs())!==cell.dataset.d){draw();return}d.style.top=`${yPos(nowAbs()-dayNum(cell.dataset.d)*1440)}%`},60000);
@@ -2518,7 +2554,7 @@ const TICK='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><
 let tdEdit=null,tdDrag=null;
 function renderTodos(){
   const T=DATA.todos||[],done=T.filter(t=>t.done).length;
-  $('#todoCount').textContent=T.length?`${done} of ${T.length} done`:'';$('#todoBadge').textContent=T.length-done||'';$('#svTodoN').textContent=T.length-done||'';
+  $('#todoCount').textContent=T.length?`${done} of ${T.length} done`:'';$('#todoBadge').textContent=T.length-done||'';$('#svTodoN').textContent=T.length-done||'';try{paintBar()}catch(e){}
   $('#tdList').innerHTML=T.length?T.map(t=>`<li data-id="${esc(t.id)}" class="${t.done?'done':''}${tdDrag&&tdDrag.id===t.id?' drag':''}"><span class="grip" aria-label="Drag to reorder">${GRIP}</span><button class="ck" data-tck="${esc(t.id)}" aria-label="${t.done?'Mark not done':'Mark done'}" aria-pressed="${!!t.done}">${t.done?TICK:''}</button>
     <span class="tx" data-ted="${esc(t.id)}">${tdEdit===t.id?`<input id="tdEditIn" value="${esc(t.text)}" autocomplete="off">`:esc(t.text)}</span>
     <span class="acts2"><button class="edit ico" data-tedit="${esc(t.id)}" aria-label="Edit">${PENCIL}</button><button class="edit ico del" data-tdel="${esc(t.id)}" aria-label="Delete">${TRASH}</button></span></li>`).join(''):'<li class="empty"><div class="empt"><span class="empi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M7.5 8.5l1.5 1.5 2.5-2.5M13.8 9h2.7M7.5 15l1.5 1.5 2.5-2.5M13.8 15.5h2.7"/></svg></span><b>Nothing to do yet</b><p>Add things to book, buy or remember.</p></div></li>';
@@ -2881,7 +2917,7 @@ function setTab(t,quiet){if(SUBS.includes(t)){SUB=t;t='saved'}if(!TABS.includes(
   if(t==='pay'){derive();setPay(payEdit?'add':PAYV);if(was!=='pay'||!payEdit)resetPayForm();renderPay();payStrip();renderConv();fetchRates().then(()=>{if(TAB==='pay'&&!$('#bForm')){renderPay();payStrip();renderConv()}})}
   if(t==='saved')setSub(SUB);
   if(t==='me')renderMe();
-  if(!quiet)scrollTo({top:0})}
+  paintBar();if(!quiet)scrollTo({top:0})}
 $('#ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab===TAB)scrollTo({top:0,behavior:'smooth'});else setTab(b.dataset.tab)});
 $('#savedSeg').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b)setSub(b.dataset.sv)});
 $('#planSeg').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b)setPlan(b.dataset.pv)});
