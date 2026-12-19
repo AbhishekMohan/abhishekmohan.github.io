@@ -1296,6 +1296,58 @@ div.merow{cursor:default}
 .homeb .home{background:var(--ink)!important;color:var(--bg)!important}
 .homeb .home,.homeb .homeg{border-radius:var(--r-s)!important}
 </style>
+<style>
+/* ===== v4: one fade language. --here is the colour of the place you're in ===== */
+:root{--here:var(--lamp)}
+/* top bar and tab bar melt into the page instead of ending in a line */
+.abar{background:linear-gradient(180deg,color-mix(in oklab,var(--here) 30%,var(--bg)) 0%,color-mix(in oklab,var(--here) 10%,var(--bg)) 68%,var(--bg) 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important}
+.abar::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.ttabs{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:0!important}
+.ttabs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:26px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.abnext{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.abnext:has(.abni.lv){background:linear-gradient(100deg,color-mix(in oklab,var(--lamp) 26%,transparent) 0%,color-mix(in srgb,var(--ink) 8%,transparent) 70%)}
+.abnext:has(.abni.live){background:linear-gradient(100deg,color-mix(in oklab,#22c55e 24%,transparent) 0%,color-mix(in srgb,var(--ink) 8%,transparent) 70%)}
+.abwx{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+/* plain cards: a whisper of the place colour from the top-left corner */
+.paybox,.pform,.tdw,.melist,.tixr,.favr,.pcard,.bform,.stay,.keybox{background:linear-gradient(150deg,color-mix(in oklab,var(--here) 11%,var(--cell)) 0%,var(--cell) 58%)!important}
+/* cards that have their own colour: the same fade, in that colour */
+.itc,.cards .card{border-left:0!important;background:linear-gradient(105deg,color-mix(in oklab,var(--c,var(--mute)) 24%,var(--cell)) 0%,color-mix(in oklab,var(--c,var(--mute)) 7%,var(--cell)) 46%,var(--cell) 82%)!important}
+.cards .card.mvc{--c:var(--mute)}
+.hero,.spend,.ptot{background:linear-gradient(140deg,color-mix(in oklab,var(--c,var(--here)) 36%,var(--cell)) 0%,color-mix(in oklab,var(--c,var(--here)) 11%,var(--cell)) 58%,var(--cell) 100%)!important}
+.leave,.tday .leave{border-left:0!important;background:linear-gradient(120deg,color-mix(in oklab,var(--lamp) 30%,var(--cell)) 0%,color-mix(in oklab,var(--lamp) 9%,var(--cell)) 60%,var(--cell) 100%)!important}
+.qab{background:linear-gradient(180deg,color-mix(in oklab,var(--lamp) 14%,var(--cell)) 0%,var(--cell) 72%)!important}
+.itd{background:color-mix(in oklab,var(--c) 42%,var(--bg))}
+/* sheets open with the colour of their day or place */
+.panel,.nowv,.pop{background:linear-gradient(180deg,color-mix(in oklab,var(--pc,var(--here)) 24%,var(--panel)) 0,color-mix(in oklab,var(--pc,var(--here)) 6%,var(--panel)) 150px,var(--panel) 260px)!important}
+.ptop,.nowv .nh,.panel .ph{background:transparent!important}
+.ptop{border-bottom-color:color-mix(in srgb,var(--ink) 7%,transparent)}
+/* Money sections */
+.pcard{border-radius:var(--r);padding:14px 14px 12px;margin:0 0 12px}
+.pcard h4{margin:0 0 8px!important}
+.pcard .pcty>div:last-child,.pcard .plist>.prow:last-child{border-bottom:0!important}
+.ptot{margin-top:0!important;padding:16px 16px 18px!important}
+.pcard .chart{margin-top:4px}
+.pcard .pday:first-child{margin-top:4px}
+@media (prefers-color-scheme:light){.pcard{box-shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06)}}
+@media (prefers-color-scheme:dark){.pcard{box-shadow:inset 0 0 0 .5px var(--hair)}}
+/* Stays: one card per country, in the country's colour */
+@media (max-width:719px){
+  #sumT thead{display:none}
+  #sumT,#sumT tbody,#sumT tfoot{display:block}
+  #sumT tbody tr{border:0!important;border-radius:var(--r);padding:14px 14px 12px;margin:0 0 12px;background:linear-gradient(120deg,color-mix(in oklab,var(--c) 26%,var(--cell)) 0%,color-mix(in oklab,var(--c) 7%,var(--cell)) 52%,var(--cell) 100%)}
+  #sumT tfoot tr{border:0!important;border-radius:var(--r);padding:14px;background:var(--fill)}
+}
+/* day sheet: where you are through the day, as chips you can swipe */
+.wchs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -16px 2px;padding:0 16px}
+.wchs::-webkit-scrollbar{display:none}
+.wch{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px 0 9px;border-radius:15px;background:color-mix(in oklab,var(--c,var(--mute)) 22%,color-mix(in srgb,var(--ink) 8%,transparent));font-size:13px;color:color-mix(in srgb,var(--ink) 78%,transparent);white-space:nowrap}
+.wch i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.wch b{color:var(--ink);font-weight:700}
+/* small tinted tiles */
+.fth,.tth,.mei,.empt .empi{background:color-mix(in oklab,var(--here) 16%,var(--fill2))!important}
+/* primary buttons get a soft top light */
+.sact:not(.ghost),.addb,.pop .acts .pri,.homeb .home,#paySubmit,.pbtn.pri{background-image:linear-gradient(180deg,color-mix(in srgb,var(--bg) 0%,transparent),color-mix(in srgb,var(--bg) 9%,transparent))}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -1410,7 +1462,7 @@ function payStrip(){
 let TRIP={title:'',range:'',days:0,nights:0,countries:0,stops:0,state:''};
 function header(){
   const title=(DATA.title||'').trim()||'My trip';document.title=title;
-  if(!MV.length){$('#mTitle').textContent=title;$('#abSub').textContent='No travel added yet';$('#abNext').hidden=true;$('#tripBar').innerHTML='';TRIP={title,range:'',days:0,nights:0,countries:0,stops:0,state:'empty',day:0,prog:0};return}
+  if(!MV.length){document.documentElement.style.removeProperty('--here');$('#mTitle').textContent=title;$('#abSub').textContent='No travel added yet';$('#abNext').hidden=true;$('#tripBar').innerHTML='';TRIP={title,range:'',days:0,nights:0,countries:0,stops:0,state:'empty',day:0,prog:0};return}
   const first=MV[0].t,last=MV[MV.length-1].arr,t=nowAbs();
   const d0=Math.floor(first/1440),d1=Math.floor((last-1)/1440),days=d1-d0+1,nights=L.reduce((a,l)=>{let n=0;for(let d=Math.floor(l.s/1440);d<=Math.floor(l.e/1440);d++){const x=(d+1)*1440+120;if(x>=l.s&&x<l.e)n++}return a+n},0);
   let st,state,big,day=0;
@@ -1432,6 +1484,7 @@ function header(){
     lbH+=`<span class="lab ${cls}" style="left:${X(i)}%">${esc(name)}</span>`}
   if(onWay>=0){const m=MV[onWay],f=Math.min(1,Math.max(0,(t-m.t)/(m.arr-m.t)));stH+=`<i class="mover" style="left:${X(onWay)+f*X(1)}%"></i>`}
   const y0=dateOf(first).slice(0,4),y1=dateOf(last).slice(0,4),range=`${shortD(dateOf(first))}${y0!==y1?' '+y0:''} – ${shortD(dateOf(last))} ${y1}`;
+  {const l=L.find(l=>t>=l.s&&t<l.e),m=MV.find(m=>t>=m.t&&t<m.arr);const c=state!=='during'?'':l?stopColor(l.i):m&&m.k<DATA.stops.length?stopColor(m.k):'';const rs=document.documentElement.style;c?rs.setProperty('--here',c):rs.removeProperty('--here')}
   $('#mTitle').textContent=big;$('#abSub').textContent=st;
   {const g=glance(t),el=$('#abNext');el.hidden=!g;el.innerHTML=g?`${g}${CHEV}`:''}
   $('#tripBar').innerHTML=`<div class="tline" role="img" aria-label="Route: ${esc([home,...DATA.stops.map(s=>s.city),home].join(', '))}"><div class="rail">${segH}${stH}${lbH}</div></div>`;
@@ -1583,7 +1636,7 @@ function summary(){
   const allDays=new Set();for(let d=Math.floor(first/1440);d*1440<last;d++)allDays.add(d);
   const R=Object.values(rows),tn=R.reduce((a,r)=>a+r.nights,0);
   $('#sumT').innerHTML=`<thead><tr><th>Country</th><th>Stops</th><th class="n">Nights</th><th class="n">Days</th><th class="n">Hours there</th></tr></thead><tbody>`+
-   R.map(r=>{const c=cInfo(r.code);return `<tr><td data-l="Country"><span class="sw"><i style="background:${esc(c.color)}"></i>${esc(c.name)}</span></td>
+   R.map(r=>{const c=cInfo(r.code);return `<tr style="--c:${esc(c.color)}"><td data-l="Country"><span class="sw"><i style="background:${esc(c.color)}"></i>${esc(c.name)}</span></td>
    <td data-l="Stops"><div class="stops">${r.stops.map(s=>`<span>${esc(s.name)} <em>${s.from===s.to?esc(shortD(s.from)):`${esc(shortD(s.from))} – ${esc(shortD(s.to))}`} · ${s.n?`${s.n} ${s.n===1?'night':'nights'}`:'stopover'} · ${s.dd} ${s.dd===1?'day':'days'}</em></span>`).join('')}</div></td>
    <td class="n" data-l="Nights"><b>${r.nights}</b></td><td class="n" data-l="Days"><b>${r.days.size}</b></td><td class="n" data-l="Hours there">${Math.round(r.hours)} h</td></tr>`}).join('')+
    `</tbody><tfoot><tr><td data-l="">Whole trip</td><td data-l="Dates">${esc(shortD(dateOf(first)))} – ${esc(shortD(dateOf(last)))}</td><td class="n" data-l="Nights">${tn}</td><td class="n" data-l="Days">${allDays.size}</td><td class="n" data-l="Hours"></td></tr></tfoot>`;
@@ -1751,8 +1804,9 @@ function showDay(date){
   dropMaps();curDay=date;$('#pBack').hidden=true;
   const bands=dayBands(date),acts=DATA.activities.filter(a=>a.date===date).sort((a,b)=>toMin(a.start)-toMin(b.start));
   $('#pTitle').textContent=longDate(date);
-  const parts=bands.filter(b=>b.kind!=='off').map(b=>{const r=`${ap(b.s)} – ${ap(b.e)}`;if(b.kind==='c')return `${legName(b.li)} ${r}`;const m=MV[b.mi];return m?`${modeName(m.mode)} to ${m.to} ${r}`:`Travelling ${r}`});
-  $('#pWhen').textContent=parts.length?parts.join(' · '):'Not on the trip';
+  {const b0=bands.filter(b=>b.kind==='c').sort((x,y)=>(y.e-y.s)-(x.e-x.s))[0];b0?$('#panel').style.setProperty('--pc',bandColor(b0)):$('#panel').style.removeProperty('--pc')}
+  const parts=bands.filter(b=>b.kind!=='off').map(b=>{const r=`${ap(b.s)} – ${ap(b.e)}`;if(b.kind==='c')return `<span class="wch" style="--c:${esc(bandColor(b))}"><i></i><b>${esc(legName(b.li))}</b>${esc(r)}</span>`;const m=MV[b.mi];return `<span class="wch mv">${icon(m?m.mode:'train',14)}<b>${m?esc('to '+m.to):'Travelling'}</b>${esc(r)}</span>`});
+  $('#pWhen').innerHTML=parts.length?`<div class="wchs">${parts.join('')}</div>`:'Not on the trip';
   const tl=bands.map(b=>`<div style="width:${(b.e-b.s)/14.4}%;background:${b.kind==='c'?esc(bandColor(b)):b.kind==='t'?'repeating-linear-gradient(135deg,#8888 0 3px,transparent 3px 7px)':'var(--off)'}"></div>`).join('');
   const moves=MV.filter(m=>dateOf(m.t)===date||dateOf(m.arr)===date);
   const nowM=nowAbs()-dayNum(date)*1440,tk=nowM>=0&&nowM<1440?`<b class="nowt" style="left:${(nowM/14.4).toFixed(2)}%"></b>`:'';
@@ -2139,11 +2193,11 @@ function renderPay(){
   const both=(o)=>usedCurs(o).map(c=>money(o[c],c,true)).join(' + ')||money(0,tripCurs()[0],true);
   const inEur=o=>{let e=0;for(const c of usedCurs(o)){const x=toEUR(o[c],c);if(x==null)return null;e+=x}return e};
   const e=inEur(tot);
-  $('#payList').innerHTML=`<div class="ptot"><span class="small">Total so far</span><b>${esc(both(tot))}</b>${(()=>{const H=homeCur(),hv=e!=null?fromEUR(e,H):null;return hv!=null&&!(Object.keys(tot).length===1&&tot[H])?`<span class="aed">≈ ${esc(money(hv,H))}</span>`:''})()}${e!=null&&Object.keys(tot).length>1&&homeCur()!=='EUR'?`<span class="small">≈ ${esc(money(e,'EUR'))} in euros</span>`:''}</div>
-    ${Object.keys(byC).length?`<h4>By country</h4><div class="pcty">${Object.entries(byC).map(([k,o])=>{const ci=k==='?'?{name:'Other',color:'#8a93a3'}:cInfo(k);return `<div><i style="background:${esc(ci.color)}"></i><span>${esc(ci.name)} <em>${o.n} ${o.n===1?'payment':'payments'}</em></span><b>${esc(both(o))}</b></div>`}).join('')}</div>`:''}
-    ${chartHTML()}
-    <h4>${P.length?'All payments':'No payments yet'}</h4>
-    <div class="plist">${(()=>{const g={};for(const p of P)(g[p.at.slice(0,10)]=g[p.at.slice(0,10)]||[]).push(p);return Object.keys(g).sort().reverse().map(d=>{const t2={};g[d].forEach(p=>t2[p.cur]=(t2[p.cur]||0)+p.amount);const de=inEur(t2)??NaN;return `<div class="pday">${esc(longDate(d))}<span>${esc(both(t2))}${isNaN(de)?'':`<em>≈ ${esc(conv(de))}</em>`}</span></div>`+g[d].map(p=>`<div class="prow"><span><b>${esc(p.name)}</b><br><span class="small">${pIcon(p.type)} ${esc(pName(p.type))} · ${esc(ap(toMin(p.at.slice(11))))}${p.country?' · '+esc(cInfo(p.country).name):''}</span></span><b class="pa">${esc(money(p.amount,p.cur,true))}</b><span class="pbtns"><button class="edit ico" data-pedit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">${PENCIL}</button><button class="edit ico del" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">${TRASH}</button></span></div>`).join('')}).join('')})()}</div>`;
+  $('#payList').innerHTML=`<div class="ptot pcard"><span class="small">Total so far</span><b>${esc(both(tot))}</b>${(()=>{const H=homeCur(),hv=e!=null?fromEUR(e,H):null;return hv!=null&&!(Object.keys(tot).length===1&&tot[H])?`<span class="aed">≈ ${esc(money(hv,H))}</span>`:''})()}${e!=null&&Object.keys(tot).length>1&&homeCur()!=='EUR'?`<span class="small">≈ ${esc(money(e,'EUR'))} in euros</span>`:''}</div>
+    ${Object.keys(byC).length?`<section class="pcard"><h4>By country</h4><div class="pcty">${Object.entries(byC).map(([k,o])=>{const ci=k==='?'?{name:'Other',color:'#8a93a3'}:cInfo(k);return `<div><i style="background:${esc(ci.color)}"></i><span>${esc(ci.name)} <em>${o.n} ${o.n===1?'payment':'payments'}</em></span><b>${esc(both(o))}</b></div>`}).join('')}</div></section>`:''}
+    ${(h=>h?`<section class="pcard">${h}</section>`:'')(chartHTML())}
+    <section class="pcard"><h4>${P.length?'All payments':'No payments yet'}</h4>
+    <div class="plist">${(()=>{const g={};for(const p of P)(g[p.at.slice(0,10)]=g[p.at.slice(0,10)]||[]).push(p);return Object.keys(g).sort().reverse().map(d=>{const t2={};g[d].forEach(p=>t2[p.cur]=(t2[p.cur]||0)+p.amount);const de=inEur(t2)??NaN;return `<div class="pday">${esc(longDate(d))}<span>${esc(both(t2))}${isNaN(de)?'':`<em>≈ ${esc(conv(de))}</em>`}</span></div>`+g[d].map(p=>`<div class="prow"><span><b>${esc(p.name)}</b><br><span class="small">${pIcon(p.type)} ${esc(pName(p.type))} · ${esc(ap(toMin(p.at.slice(11))))}${p.country?' · '+esc(cInfo(p.country).name):''}</span></span><b class="pa">${esc(money(p.amount,p.cur,true))}</b><span class="pbtns"><button class="edit ico" data-pedit="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">${PENCIL}</button><button class="edit ico del" data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">${TRASH}</button></span></div>`).join('')}).join('')})()}</div></section>`;
 }
 const liveConv=()=>{const v=parseFloat(($('#payAmt').value||'').replace(',','.'));$('#payConv').textContent=v>0&&RATES?`≈ ${conv(toEUR(v,payCur))}`:''};
 $('#payAmt').addEventListener('input',liveConv);
