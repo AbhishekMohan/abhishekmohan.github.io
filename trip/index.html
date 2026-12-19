@@ -1469,6 +1469,13 @@ body.kb .tbfade{display:none}
 #planStays .sum{padding-top:18px!important}
 #planStays #sumH{font-size:20px!important;font-weight:800!important;letter-spacing:-.03em;line-height:1.2;margin:0 0 6px!important}
 .prow .small{white-space:nowrap}
+/* The document never scrolls: <body> is the scroller. Fixed bars are tied to the screen, so the
+   bounce at the top and bottom happens inside the page and can't drag them along. */
+html{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:relative;height:100%;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
+body::after{content:"";position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none}
+body.locked{position:relative!important;top:auto!important;overflow:hidden!important}
+@media print{html,body{height:auto;overflow:visible}body::after{display:none}}
 /* Saved: one way to add, the + in the top bar */
 #paneTix .tadd,#paneFav .tadd{display:none!important}
 </style>
@@ -1937,7 +1944,8 @@ async function pull(){
 
 // ---------- panel ----------
 let curDay=null;
-let lockY=0;function lock(on){const b=document.body;if(on&&!b.classList.contains('locked')){lockY=scrollY;b.style.top=-lockY+'px';b.classList.add('locked')}else if(!on&&b.classList.contains('locked')){b.classList.remove('locked');b.style.top='';scrollTo(0,lockY)}}
+// the page scrolls inside <body>, so the document itself never moves and the bars stay put
+function lock(on){document.body.classList.toggle('locked',!!on)}
 function openPanel(){lock(true);$('#pBody').scrollTop=0;$('#panel').classList.add('on');$('#scrim').classList.add('on');$('#panel').setAttribute('aria-hidden','false')}
 function closePanel(){dropMaps();lock(false);$('#panel').classList.remove('on');$('#scrim').classList.remove('on');$('#panel').setAttribute('aria-hidden','true')}
 function showDay(date){
@@ -3048,8 +3056,8 @@ function setTab(t,quiet){if(SUBS.includes(t)){SUB=t;t='saved'}if(!TABS.includes(
   if(t==='pay'){derive();setPay(payEdit?'add':PAYV);if(was!=='pay'||!payEdit)resetPayForm();renderPay();payStrip();renderConv();fetchRates().then(()=>{if(TAB==='pay'&&!$('#bForm')){renderPay();payStrip();renderConv()}})}
   if(t==='saved')setSub(SUB);
   if(t==='me')renderMe();
-  paintBar();if(!quiet)scrollTo({top:0})}
-$('#ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab===TAB)scrollTo({top:0,behavior:'smooth'});else setTab(b.dataset.tab)});
+  paintBar();if(!quiet)document.body.scrollTo({top:0})}
+$('#ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab===TAB)document.body.scrollTo({top:0,behavior:'smooth'});else setTab(b.dataset.tab)});
 $('#savedSeg').addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(b)setSub(b.dataset.sv)});
 $('#planSeg').addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b)setPlan(b.dataset.pv)});
 $('#paySeg').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b)setPay(b.dataset.mv)});
