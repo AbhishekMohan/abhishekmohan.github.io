@@ -1,6 +1,6 @@
 {
-  "name": "Europe Trip",
-  "short_name": "Europe Trip",
+  "name": "Trips",
+  "short_name": "Trips",
   "scope": "./",
   "display": "standalone",
   "background_color": "#10233f",
