@@ -1382,13 +1382,14 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom)*.5)!important}
 #abar .abnt b{color:var(--ink)}
 #abar .abnin{color:var(--lamp)}
 /* bottom bar: a capsule; the pill inside shares its curve (32 outside, 5 gap, 27 inside) */
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom)*.5 + 32px)!important}
-#ttabs{left:16px!important;right:16px!important;bottom:calc(env(safe-area-inset-bottom)*.5 + 8px)!important;padding:0!important;border-radius:32px!important;overflow:hidden;background:color-mix(in srgb,var(--cell) 92%,transparent)!important;box-shadow:0 8px 28px rgba(0,0,0,.26),0 1px 3px rgba(0,0,0,.14),inset 0 0 0 .5px var(--line)!important}
+:root{--tbb:max(10px,calc(env(safe-area-inset-bottom) - 20px))}
+body{padding-bottom:calc(64px + var(--tbb) + 24px)!important}
+#ttabs{left:16px!important;right:16px!important;bottom:var(--tbb)!important;padding:0!important;border-radius:32px!important;overflow:hidden;background:color-mix(in srgb,var(--cell) 92%,transparent)!important;box-shadow:0 8px 28px rgba(0,0,0,.26),0 1px 3px rgba(0,0,0,.14),inset 0 0 0 .5px var(--line)!important}
 #ttabs .ttin{padding:5px!important;gap:0!important}
 #ttabs .ttin button{min-height:54px!important;padding:0!important;border-radius:27px!important;justify-content:center!important;gap:3px!important;color:var(--mute)!important}
 #ttabs .ttin button[aria-selected="true"]{background:color-mix(in srgb,var(--lamp) 16%,transparent)!important;color:var(--lamp)!important}
 #ttabs .tbadge{box-shadow:0 0 0 2px var(--cell)!important}
-.tbfade{position:fixed;left:0;right:0;bottom:0;z-index:39;height:calc(64px + env(safe-area-inset-bottom)*.5 + 44px);background:linear-gradient(to bottom,transparent,var(--bg) 64%);pointer-events:none}
+.tbfade{position:fixed;left:0;right:0;bottom:0;z-index:39;height:calc(64px + var(--tbb) + 40px);background:linear-gradient(to bottom,transparent,var(--bg) 60%);pointer-events:none}
 body.kb .tbfade{display:none}
 @media print{.tbfade{display:none}}
 /* Today: what's next, three shortcuts, weather, then the schedule */
