@@ -52,13 +52,13 @@ button{font:inherit;color:inherit}
   <div class="wxnow" id="wxNow"></div>
   <div class="trip" id="tripBar"></div>
   <div class="route" id="route" hidden></div>
-  <div class="tb"><button class="tdy" id="nowBtn">Now</button><button class="tdy" id="today">Today</button><button class="tdy near" id="nearBtn"><span aria-hidden="true">🪄</span> Discover</button><button class="tdy" id="phrBtn">Phrases</button></div>
+  <div class="tb"><button class="tdy" id="nowBtn"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>Now</span></button><button class="tdy" id="today"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle class="dot" cx="12" cy="15.2" r="1.7"/></svg><span>Today</span></button><button class="tdy near" id="nearBtn"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z"/></svg><span>Discover</span></button><button class="tdy" id="phrBtn"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><path d="M7.5 9h9M7.5 12.2h5.5"/></svg><span>Phrases</span></button></div>
 </header>
 <nav class="ttabs" id="ttabs" role="tablist" aria-label="Sections"><div class="ttin">
   <button role="tab" data-tab="cal" aria-selected="true"><span class="tbi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="f" x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></svg></span><span class="tbl">Calendar</span></button><button role="tab" data-tab="pay" aria-selected="false"><span class="tbi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="f" x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/></svg></span><span class="tbl">Payments</span></button><button role="tab" data-tab="todo" aria-selected="false"><span class="tbi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="f" x="4" y="3" width="16" height="18" rx="2.5"/><path d="M7.5 8.5l1.5 1.5 2.5-2.5M13.8 9h2.7M7.5 15l1.5 1.5 2.5-2.5M13.8 15.5h2.7"/></svg><span class="tbadge" id="todoBadge"></span></span><span class="tbl">To do</span></button><button role="tab" data-tab="tix" aria-selected="false"><span class="tbi"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 6h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4V7a1 1 0 0 1 1-1z"/><path d="M15 7.5v1.5M15 11.25v1.5M15 15v1.5"/></svg></span><span class="tbl">Tickets</span></button><button role="tab" data-tab="fav" aria-selected="false"><span class="tbi"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 20.5S3 15 3 9.2A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 2.2C21 15 12 20.5 12 20.5z"/></svg></span><span class="tbl">Favourites</span></button>
 </div></nav>
 <div class="tpane" id="paneCal" role="tabpanel">
-<div class="shead"><h2 class="sect">Schedule</h2><button class="sact" id="addHome">+ Add event</button></div>
+<div class="shead"><h2 class="sect">Schedule</h2><button class="sact" id="addHome"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add event</button></div>
 <div class="legend" id="legend"></div>
 
 <style>
@@ -165,12 +165,12 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   </div>
 </div></div>
 <div class="tpane" id="paneTix" role="tabpanel" hidden><div class="cardw pane">
-  <button type="button" class="sact tadd" id="tixAddBtn">+ Add ticket</button><input type="file" id="tixIn" accept="image/*,application/pdf" hidden>
+  <button type="button" class="sact tadd" id="tixAddBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add ticket</button><input type="file" id="tixIn" accept="image/*,application/pdf" hidden>
   <p class="tixmsg" id="tixMsg" aria-live="polite"></p>
   <div id="tixList"></div>
 </div></div>
 <div class="tpane" id="paneFav" role="tabpanel" hidden><div class="cardw pane">
-  <button type="button" class="sact tadd" id="favAddBtn">+ Add favourite</button>
+  <button type="button" class="sact tadd" id="favAddBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add favourite</button>
   <div id="favList"></div>
 </div></div>
 
@@ -1065,6 +1065,54 @@ body.kb .ttabs{display:none!important}
 </style>
 
 
+<style>
+/* ===== app polish: softer shapes, icons on actions, press feedback ===== */
+:root{--r:14px;--r-s:10px}
+button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:var(--br,var(--r-s))!important}
+.phr,.phlang button{--br:0}
+.pcur button{--br:7px}
+.vtabs button{border-radius:8px!important}
+.card,.ncard,.stay,.pform,.bud,.bform,.tdw,.paybox{border-radius:var(--r)!important}
+.tixr,.favr,.leave,.stay2{border-radius:var(--r)}
+.tth,.fth,.stay2 .si,.stay2 .stel,.tvimg,.tvpage{border-radius:var(--r-s)}
+.qin input{border-radius:var(--r-s)}
+.panel,.nowv,.pop{border-radius:20px 20px 0 0!important}
+#evd.sheet,#trd.sheet,#ed.sheet,#hot.sheet,.pop.sheet{border-radius:20px 20px 0 0!important}
+.today .num{border-radius:6px!important}
+.tdl .ck{border-radius:6px!important}
+.tbadge,.tixg em,.tag{border-radius:6px!important}
+.ttin .tbadge{border-radius:9px!important}
+.spend .bt{border-radius:3px}
+/* quick actions: icon over label */
+.tb{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px!important;max-width:440px;margin-left:0!important;margin-right:auto!important}
+.tb .tdy{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px!important;padding:9px 2px 8px!important;border-radius:var(--r)!important;font-size:13.5px!important;font-weight:650!important;letter-spacing:-.005em!important;line-height:1}
+.qi{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qi .dot{fill:currentColor;stroke:none}
+/* plus icon in add buttons */
+.sact,.addday{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.sact[hidden],.addday[hidden]{display:none}
+.addday{display:flex}
+.bi{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round}
+/* directions links get an arrow */
+.dirs a::before,.homeb a::before{content:"";flex:none;width:15px;height:15px;margin-right:7px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M3.5 11 20.5 3.5 13 20.5l-2.3-7.2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M3.5 11 20.5 3.5 13 20.5l-2.3-7.2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.dirs:not(.big) a{border-radius:0!important}.dirs button{--br:0}
+.dirs.three a::before{display:none}
+/* empty states */
+.empt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:30px 18px 26px;color:var(--mute)}
+.empt .empi{width:60px;height:60px;border-radius:50%;background:var(--fill2);display:grid;place-items:center;color:var(--ink);margin-bottom:8px}
+.empt svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.empt b{font-family:var(--disp);font-weight:700;font-size:18px;letter-spacing:-.02em;color:var(--ink)}
+.empt p{margin:0;font-size:14.5px;line-height:1.45;max-width:30em}
+.tdl li.empty{padding:0!important;border:0!important}
+/* press feedback */
+button,a,.day,.tixr{-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:no-preference){
+  .tb .tdy,.sact,.pbtn,.addday,.pscan,.bset,.leaveadd,.tixchip,.tvsh,.pop .acts button,.dirs a,.homeb a,.edit.ico,.bedit.ico,.ttin .tbi,.tixr{transition:transform .12s ease,opacity .12s ease}
+  .tb .tdy:active,.sact:active,.pbtn:active,.addday:active,.pscan:active,.bset:active,.leaveadd:active,.tixchip:active,.tvsh:active,.pop .acts button:active,.homeb a:active{transform:scale(.97);opacity:.85}
+  .edit.ico:active,.bedit.ico:active,.ttin button:active .tbi{transform:scale(.9)}
+  .dirs a:active,.tixr:active{opacity:.6}
+}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -1514,7 +1562,7 @@ function showDay(date){
   // Travel and events in one list, by start time (travel that began the day before counts as midnight).
   const items=[...moves.map(m=>({t:Math.max(0,m.t-d0),o:0,h:mvCard(m)})),...acts.map(a=>({t:toMin(a.start),o:1,h:actCard(a)}))].sort((x,y)=>x.t-y.t||x.o-y.o);
   $('#pBody').innerHTML=tixDayHTML(date)+(items.length?`<div class="cards">${items.map(x=>x.h).join('')}</div>`:'')+
-   (acts.length?'':`<p class="small">Nothing planned yet.</p>`)+stayHTML(date)+`<button class="addday" data-addday="${date}">+ Add Event</button>`;
+   (acts.length?'':`<p class="small">Nothing planned yet.</p>`)+stayHTML(date)+`<button class="addday" data-addday="${date}"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add event</button>`;
   openPanel();
   for(const el of $('#pBody').querySelectorAll('[data-mmap]')){const m=MV[+el.dataset.mmap];if(m&&m.lat!=null)mountMap(el,[{id:'mv'+m.k,lat:m.lat,lng:m.lng,title:m.fromPlace}],'mv'+m.k,false)}
   for(const el of $('#pBody').querySelectorAll('[data-map]')){const a=acts.find(x=>x.id===el.dataset.map);if(a)mountMap(el,[a],a.id,false)}
@@ -2189,7 +2237,7 @@ function renderTodos(){
   $('#todoCount').textContent=T.length?`${done} of ${T.length} done`:'';$('#todoBadge').textContent=T.length-done||'';
   $('#tdList').innerHTML=T.length?T.map(t=>`<li data-id="${esc(t.id)}" class="${t.done?'done':''}${tdDrag&&tdDrag.id===t.id?' drag':''}"><span class="grip" aria-label="Drag to reorder">${GRIP}</span><button class="ck" data-tck="${esc(t.id)}" aria-label="${t.done?'Mark not done':'Mark done'}" aria-pressed="${!!t.done}">${t.done?TICK:''}</button>
     <span class="tx" data-ted="${esc(t.id)}">${tdEdit===t.id?`<input id="tdEditIn" value="${esc(t.text)}" autocomplete="off">`:esc(t.text)}</span>
-    <span class="acts2"><button class="edit ico" data-tedit="${esc(t.id)}" aria-label="Edit">${PENCIL}</button><button class="edit ico del" data-tdel="${esc(t.id)}" aria-label="Delete">${TRASH}</button></span></li>`).join(''):'<li class="empty">Nothing yet. Add things to book, buy or remember.</li>';
+    <span class="acts2"><button class="edit ico" data-tedit="${esc(t.id)}" aria-label="Edit">${PENCIL}</button><button class="edit ico del" data-tdel="${esc(t.id)}" aria-label="Delete">${TRASH}</button></span></li>`).join(''):'<li class="empty"><div class="empt"><span class="empi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M7.5 8.5l1.5 1.5 2.5-2.5M13.8 9h2.7M7.5 15l1.5 1.5 2.5-2.5M13.8 15.5h2.7"/></svg></span><b>Nothing to do yet</b><p>Add things to book, buy or remember.</p></div></li>';
   const ei=$('#tdEditIn');if(ei){ei.focus();ei.setSelectionRange(ei.value.length,ei.value.length);
     const commit=()=>{const t=(DATA.todos||[]).find(x=>x.id===tdEdit);const v=ei.value.trim();tdEdit=null;if(t&&v&&v!==t.text){hist.push(JSON.stringify(DATA));t.text=v;save()}renderTodos()};
     ei.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit()}if(e.key==='Escape'){tdEdit=null;renderTodos()}});ei.addEventListener('blur',commit,{once:true})}
@@ -2294,7 +2342,7 @@ function cityOn(d){const t=abs(d+' 12:00'),l=L.find(l=>t>=l.s&&t<l.e);if(l)retur
 const kb=n=>n>=1048576?`${(n/1048576).toFixed(1)} MB`:`${Math.max(1,Math.round(n/1024))} KB`;
 function renderTix(){const box=$('#tixList');if(!box)return;thumbURLs.forEach(u=>URL.revokeObjectURL(u));thumbURLs=[];
   const T=allTix();
-  if(!T.length){box.innerHTML='<p class="tixempty">Add train tickets, boarding passes, hotel bookings and museum tickets as photos, screenshots or PDFs. Each one is also kept on this phone, so it opens without signal.</p>';return}
+  if(!T.length){box.innerHTML='<div class="empt"><span class="empi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4V7a1 1 0 0 1 1-1z"/><path d="M15 7.5v1.5M15 11.25v1.5M15 15v1.5"/></svg></span><b>No tickets yet</b><p>Add train tickets, boarding passes, hotel bookings and museum tickets as photos, screenshots or PDFs. Each one is also kept on this phone, so it opens without signal.</p></div>';return}
   const today=nowLocal().slice(0,10),days=[...new Set(T.map(t=>t.day||''))].sort((a,b)=>a===''?1:b===''?-1:a<b?-1:1);
   box.innerHTML=days.map(d=>{const c=d?cityOn(d):'';return `<h3 class="tixg">${d?esc(longDate(d)):'Any day'}${c?`<span>${esc(c)}</span>`:''}${d===today?'<em>Today</em>':''}</h3>`+
     T.filter(t=>(t.day||'')===d).sort((a,b)=>(a.added||'')<(b.added||'')?-1:1).map(t=>`<div class="tixr" data-tixopen="${esc(t.id)}"><span class="tth" data-th="${esc(t.id)}">${t.mime===PDFT?'<b>PDF</b>':''}</span><span class="ttx"><b>${esc(t.title||'Untitled ticket')}</b><span class="small" data-ts="${esc(t.id)}">${t.mime===PDFT?'PDF':'Photo'}</span></span><span class="acts2"><button type="button" class="edit ico" data-tixedit="${esc(t.id)}" aria-label="Edit ticket">${PENCIL}</button><button type="button" class="edit ico del" data-tixdel="${esc(t.id)}" aria-label="Delete ticket">${TRASH}</button></span></div>`).join('')}).join('');
@@ -2382,7 +2430,7 @@ function favCity(f){if(f.lat==null)return f.city||'';let best=null,bd=40;for(con
 const favDist=f=>{const p=favPos||nearPos;return p&&f.lat!=null?kmBetween(p.lat,p.lng,f.lat,f.lng):null};
 const fmtKm=d=>d<1?`${Math.round(d*1000/10)*10} m`:`${d<10?d.toFixed(1):Math.round(d)} km`;
 function renderFavs(){const F=favs(),box=$('#favList');if(!box)return;
-  if(!F.length){box.innerHTML='<p class="tixempty">Save cafés, restaurants, sights and anything else you want to get to. Add them here, or tap the star on any place in Discover. They work offline.</p>';return}
+  if(!F.length){box.innerHTML='<div class="empt"><span class="empi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3 15 3 9.2A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 2.2C21 15 12 20.5 12 20.5z"/></svg></span><b>No favourites yet</b><p>Save cafés, restaurants, sights and anything else you want to get to. Add them here, or tap the star on any place in Discover. They work offline.</p></div>';return}
   const order=[...new Set(DATA.stops.map(s=>s.city))],groups={};for(const f of F){const c=favCity(f)||'';(groups[c]=groups[c]||[]).push(f)}
   const keys=Object.keys(groups).sort((a,b)=>(a===''?1e3:order.indexOf(a)<0?999:order.indexOf(a))-(b===''?1e3:order.indexOf(b)<0?999:order.indexOf(b)));
   box.innerHTML=keys.map(c=>`<h3 class="favg">${esc(c||'Other places')}</h3>`+groups[c].map(f=>({f,d:favDist(f)})).sort((a,b)=>a.d!=null&&b.d!=null?a.d-b.d:(a.f.added||'')<(b.f.added||'')?-1:1).map(({f,d})=>{const kn=(FKINDS.find(k=>k[0]===f.kind)||FKINDS[5])[1];
