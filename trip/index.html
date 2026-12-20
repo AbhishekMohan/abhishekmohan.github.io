@@ -1506,6 +1506,11 @@ body{padding-top:var(--abh,calc(env(safe-area-inset-top) + 88px))!important;scro
 #abar .abt h1{text-shadow:0 1px 10px color-mix(in srgb,var(--bg) 70%,transparent)}
 #abar .abt p{color:color-mix(in srgb,var(--ink) 78%,transparent);text-shadow:0 1px 8px color-mix(in srgb,var(--bg) 80%,transparent)}
 @media print{#abar::before{display:none}}
+/* Weather: 12 hours in a row that scrolls sideways; six and a half show, so the next one peeks in */
+.wxc .wxhs{display:flex!important;gap:0!important;margin:2px -16px 10px!important;padding:10px 12px 0!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding:0 12px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;box-shadow:none!important;background:linear-gradient(var(--line),var(--line)) 16px 0/calc(100% - 32px) .5px no-repeat}
+.wxc .wxhs::-webkit-scrollbar{display:none}
+.wxc .wxhs span{flex:0 0 calc(100%/6.5);min-width:0;scroll-snap-align:start}
+.wxc .wxhs:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:8px}
 /* Saved: one way to add, the + in the top bar */
 #paneTix .tadd,#paneFav .tadd{display:none!important}
 </style>
@@ -2429,9 +2434,9 @@ let WXNOW=null;try{WXNOW=JSON.parse(LS.get('tripWxNow')||'null')}catch(e){}
 function herePlace(){const t=nowAbs();if(MV.length&&(t<MV[0].t||t>=MV[MV.length-1].arr))return {name:(DATA.home&&DATA.home.name)||'Home',...homeLL()};
   const l=L.find(l=>t>=l.s&&t<l.e),m=MV.find(m=>t>=m.t&&t<m.arr),st=l?DATA.stops[l.i]:m&&DATA.stops[m.k]?DATA.stops[m.k]:null;return st&&st.lat!=null?{name:st.city,lat:st.lat,lng:st.lng}:null}
 let WXTO=null;try{WXTO=JSON.parse(LS.get('tripWxTo')||'null')}catch(e){}
-const WXURL=p=>`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lng}&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=9&timezone=auto`;
-const wxParse=(p,j)=>{const c=j.current,H=j.hourly||{},hrs=[];(H.time||[]).forEach((x,i)=>{if(x.slice(0,13)>String(c.time).slice(0,13)&&hrs.length<7)hrs.push({x,t:Math.round(H.temperature_2m[i]),c:H.weather_code[i],p:H.precipitation_probability?H.precipitation_probability[i]:null})});
-  return {name:p.name,at:Date.now(),off:j.utc_offset_seconds||0,t:Math.round(c.temperature_2m),f:Math.round(c.apparent_temperature),c:c.weather_code,hrs}};
+const WXURL=p=>`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lng}&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=15&timezone=auto`;
+const wxParse=(p,j)=>{const c=j.current,H=j.hourly||{},hrs=[];(H.time||[]).forEach((x,i)=>{if(x.slice(0,13)>String(c.time).slice(0,13)&&hrs.length<14)hrs.push({x,t:Math.round(H.temperature_2m[i]),c:H.weather_code[i],p:H.precipitation_probability?H.precipitation_probability[i]:null})});
+  return {name:p.name,v:2,at:Date.now(),off:j.utc_offset_seconds||0,t:Math.round(c.temperature_2m),f:Math.round(c.apparent_temperature),c:c.weather_code,hrs}};
 // the place you're heading to next (within the next 14 hours), if it isn't where you already are
 function nextPlace(){const t=nowAbs();if(!MV.length)return null;const m=MV.find(m=>m.arr>t&&m.t-t<14*60);if(!m||t>=m.t)return null;
   const st=m.k<DATA.stops.length?DATA.stops[m.k]:{city:(DATA.home&&DATA.home.name)||'Home',...homeLL()};if(!st||st.lat==null)return null;
@@ -2439,8 +2444,8 @@ function nextPlace(){const t=nowAbs();if(!MV.length)return null;const m=MV.find(
 // Today's weather cards: where you are, and where you're going next, each with the coming hours
 function paintWx(){const el=$('#nowWxc');if(!el)return;if(!TRIP||TRIP.state!=='during'){el.innerHTML='';return}
   const t=nowAbs(),today=dateOf(t),cap=x=>x.replace(/^./,c=>c.toUpperCase()),hl=h=>`${h%12||12} ${h<12?'AM':'PM'}`;
-  const hours=w=>{if(!w||!w.hrs)return '';const nowL=new Date(Date.now()+(w.off||0)*1000).toISOString().slice(0,13),a=w.hrs.filter(x=>x.x.slice(0,13)>nowL).slice(0,6);
-    return a.length?`<div class="wxhs" role="list" aria-label="Next hours">${a.map(x=>`<span role="listitem"><i>${hl(+x.x.slice(11,13))}</i>${wsvg(wkind(x.c),18)}<b>${x.t}°</b><em>${x.p!=null&&x.p>=30?x.p+'%':''}</em></span>`).join('')}</div>`:''};
+  const hours=w=>{if(!w||!w.hrs)return '';const nowL=new Date(Date.now()+(w.off||0)*1000).toISOString().slice(0,13),a=w.hrs.filter(x=>x.x.slice(0,13)>nowL).slice(0,12);
+    return a.length?`<div class="wxhs" role="list" tabindex="0" aria-label="Next ${a.length} hours, scroll sideways for more">${a.map(x=>`<span role="listitem"><i>${hl(+x.x.slice(11,13))}</i>${wsvg(wkind(x.c),18)}<b>${x.t}°</b><em>${x.p!=null&&x.p>=30?x.p+'%':''}</em></span>`).join('')}</div>`:''};
   const block=(p,tag,w,date,sun)=>{const d=WX[p.name]&&WX[p.name].days[date],old=w&&Date.now()-w.at>3600e3;
     const line=w?`<div class="wxr"><span class="wxi">${wsvg(wkind(w.c),20)}</span><span class="wxm"><b>${w.t}°</b> ${esc(cap(wword(w.c)))} · feels ${w.f}°${old?` · as of ${new Date(w.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`:''}</span>${d?`<span class="wxe">${d.lo}° to ${d.hi}°</span>`:''}</div>`
       :d?`<div class="wxr"><span class="wxi">${wsvg(wkind(d.c),20)}</span><span class="wxm">${esc(cap(wword(d.c)))}</span><span class="wxe">${d.lo}° to ${d.hi}°</span></div>`:'';
@@ -2455,7 +2460,7 @@ function nowWx(){const p=herePlace(),el=$('#wxNow');if(!el)return;
   const w=WXNOW&&p&&WXNOW.name===p.name?WXNOW:null;
   el.hidden=!w;el.innerHTML=w?`${wsvg(wkind(w.c),17)}<b>${w.t}°</b>`:'';if(w)el.setAttribute('aria-label',`${p.name} now: ${w.t} degrees, ${wword(w.c)}`);
   paintWx();
-  const get=(q,cur,set)=>{if(q&&navigator.onLine&&(!cur||!cur.hrs||Date.now()-cur.at>20*60e3)&&!get.busy[q.name]){get.busy[q.name]=1;fetch(WXURL(q)).then(r=>r.json()).then(j=>{if(j.current)set(wxParse(q,j))}).catch(()=>{}).finally(()=>setTimeout(()=>{delete get.busy[q.name]},60e3))}};get.busy=nowWx.busy;
+  const get=(q,cur,set)=>{if(q&&navigator.onLine&&(!cur||!cur.hrs||cur.v!==2||Date.now()-cur.at>20*60e3)&&!get.busy[q.name]){get.busy[q.name]=1;fetch(WXURL(q)).then(r=>r.json()).then(j=>{if(j.current)set(wxParse(q,j))}).catch(()=>{}).finally(()=>setTimeout(()=>{delete get.busy[q.name]},60e3))}};get.busy=nowWx.busy;
   get(p,w,x=>{WXNOW=x;LS.set('tripWxNow',JSON.stringify(x));nowWx()});
   const d=nextPlace();get(d,d&&WXTO&&WXTO.name===d.name?WXTO:null,x=>{WXTO=x;LS.set('tripWxTo',JSON.stringify(x));paintWx()})}
 nowWx.busy={};
