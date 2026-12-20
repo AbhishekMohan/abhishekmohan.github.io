@@ -1472,11 +1472,34 @@ body.kb .tbfade{display:none}
 .prow .small{white-space:nowrap}
 /* The document never scrolls: <body> is the scroller. Fixed bars are tied to the screen, so the
    bounce at the top and bottom happens inside the page and can't drag them along. */
-html{height:100%;overflow:hidden;overscroll-behavior:none}
+html{height:100%;height:var(--app-h,100dvh);overflow:hidden;overscroll-behavior:none}
 body{position:relative;height:100%;box-sizing:border-box;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
 body::after{content:"";position:absolute;left:0;top:0;width:1px;height:calc(100% + 1px);pointer-events:none}
 body.locked{position:relative!important;top:auto!important;overflow:hidden!important}
 @media print{html,body{height:auto;overflow:visible}body::after{display:none}}
+/* Both bars are fixed to the screen. The top bar's height is measured; the bottom bar is placed from the
+   top by the app's height, so a short page can't lift it. Content bounces underneath them. */
+#abar{position:fixed!important;top:0;left:0;right:0}
+body{padding-top:var(--abh,calc(env(safe-area-inset-top) + 88px))!important;scroll-padding-top:var(--abh,120px)}
+#ttabs{bottom:auto!important;top:calc(var(--app-h,100dvh) - 64px - var(--tbb))!important}
+.tbfade{bottom:auto;top:calc(var(--app-h,100dvh) - 104px - var(--tbb))}
+/* Plan: air between the view switch, the legend and the calendar controls */
+#planCal .legend{margin:16px 0 0!important}
+#planCal .wrap{margin-top:14px!important}
+/* weather cards: place, now, the next hours */
+.wxc{padding:4px 16px 2px}
+.wxh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 0 2px}
+.wxh b{font-family:var(--disp);font-weight:800;font-size:17px;letter-spacing:-.02em}
+.wxh span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wxc .wxr{border-top:0!important;min-height:40px}
+.wxc .wxr~.wxr{box-shadow:inset 0 .5px 0 var(--line)}
+.wxhs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:2px -4px 10px;padding-top:10px;box-shadow:inset 0 .5px 0 var(--line)}
+.wxhs span{display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 0}
+.wxhs i{font-style:normal;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+.wxhs svg{color:var(--ink)}
+.wxhs b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.wxhs em{font-style:normal;font-size:11px;font-weight:650;color:var(--lamp);min-height:13px;line-height:13px}
+.wxhs~.wxr{box-shadow:inset 0 .5px 0 var(--line)}
 /* Saved: one way to add, the + in the top bar */
 #paneTix .tadd,#paneFav .tadd{display:none!important}
 </style>
@@ -1624,6 +1647,16 @@ function header(){
   paintBar();
 }
 function railCenter(){const tl=document.querySelector('#tripBar .tline');if(!tl||!tl.clientWidth)return;const h=tl.querySelector('.stn.here,.mover');if(h)tl.scrollLeft=h.offsetLeft+tl.querySelector('.rail').offsetLeft-tl.clientWidth/2}
+// The screen, measured. An iPhone home-screen app can report a page shorter than the screen, which lifts
+// everything pinned to the bottom; there the real height is the screen's. The top bar is fixed, so the
+// page starts below it by its measured height.
+(function(){const de=document.documentElement,ab=$('#abar');
+  const fitH=()=>{if(/iPhone|iPod/.test(navigator.userAgent)&&navigator.standalone===true){const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);de.style.setProperty('--app-h',(matchMedia('(orientation:landscape)').matches?b:a)+'px')}};
+  fitH();addEventListener('resize',fitH);addEventListener('orientationchange',()=>setTimeout(fitH,250));
+  const fitB=()=>{const h=ab.offsetHeight;if(h)de.style.setProperty('--abh',h+'px')};fitB();if(window.ResizeObserver)new ResizeObserver(fitB).observe(ab);addEventListener('resize',fitB);
+  // the document itself must stay at 0; only the page inside it scrolls
+  const typing=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('input,textarea,select'))},home=()=>{if((scrollY||scrollX)&&!typing())scrollTo(0,0)};
+  addEventListener('scroll',home,{passive:true});document.addEventListener('focusout',()=>setTimeout(home,350))})();
 // top bar: every tab gets its own title and one line that matters there
 let GLANCE='',PAYG='';
 function paintBar(){const T=TRIP,t=typeof TAB==='string'?TAB:'today';let h,s,next=false,add=false;
@@ -2220,11 +2253,6 @@ function renderNow(){
   else if(n)hero=card({k:`Next · ${dayLab(n.s)}`,r:`in ${inTxt(n.s-t)}`,h:n.a.title,ic:ticon(n.a.type,15),s:`${clockAt(n.s)} – ${clockAt(n.e)}${subOf(n)?` · ${subOf(n)}`:''}`,then:next[1],p:n.a,day:n.a.date,c:colOf(n)});
   else hero=card({k:'Today',h:'Nothing else planned',s:'Add something in Plan, or see what’s nearby with Discover.'});
   $('#nowHead').innerHTML=hero;
-  // weather and daylight for where you are today
-  {const ds=dayStop(today),el=$('#nowWxc');let wh='';
-    if(ds&&ds.lat!=null&&T.state==='during'){const [sr,ss]=sunTimes(ds.lat,ds.lng,today,ds.tz??1),w=WX[ds.city]&&WX[ds.city].days[today];
-      wh=`<div class="wxc"><div class="wxr" id="wxRow"${w?'':' hidden'}><span class="wxi" id="wxIc">${w?wsvg(wkind(w.c),20):''}</span><span class="wxm" id="wxLine">${w?esc(wword(w.c).replace(/^./,c=>c.toUpperCase())):''}</span>${w?`<span class="wxe">${w.lo}° to ${w.hi}° today</span>`:''}</div><div class="wxr"><span class="wxi">${wsvg('sun',20)}</span><span class="wxm"><b>${esc(ap(sr))} – ${esc(ap(ss))}</b></span><span class="wxe">${Math.floor((ss-sr)/60)} h ${(ss-sr)%60} m of daylight</span></div></div>`}
-    if(el)el.innerHTML=wh}
   const row=x=>{const live=x.s<=t,day=x.m?dateOf(x.m.t):x.a.date,tm=clockAt(x.s).split(' '),sub=subOf(x);
     return `<div class="scr${live?' live':''}" data-day="${day}" role="button" tabindex="0" style="--c:${esc(colOf(x))}"><span class="sct"><b>${esc(tm[0])}</b><i>${esc(tm[1]||'')}</i></span><span class="sci">${itemIcon(x,16)}</span><span class="scx"><b>${esc(itemTitle(x))}</b>${sub?`<span>${esc(sub)}</span>`:''}${live?`<em>Now · until ${esc(clockAt(x.e))}</em>`:x.s-t<180?`<em>in ${esc(inTxt(x.s-t))}</em>`:''}</span>${CHEV}</div>`};
   const groups=[];for(const x of [...cur,...next].slice(0,9)){const d=dateOf(Math.max(x.s,t)),g=groups[groups.length-1];if(g&&g.d===d)g.items.push(x);else groups.push({d,items:[x]})}
@@ -2394,11 +2422,37 @@ $('#payCancelEdit').onclick=()=>{resetPayForm();renderPay()};
 let WXNOW=null;try{WXNOW=JSON.parse(LS.get('tripWxNow')||'null')}catch(e){}
 function herePlace(){const t=nowAbs();if(MV.length&&(t<MV[0].t||t>=MV[MV.length-1].arr))return {name:(DATA.home&&DATA.home.name)||'Home',...homeLL()};
   const l=L.find(l=>t>=l.s&&t<l.e),m=MV.find(m=>t>=m.t&&t<m.arr),st=l?DATA.stops[l.i]:m&&DATA.stops[m.k]?DATA.stops[m.k]:null;return st&&st.lat!=null?{name:st.city,lat:st.lat,lng:st.lng}:null}
+let WXTO=null;try{WXTO=JSON.parse(LS.get('tripWxTo')||'null')}catch(e){}
+const WXURL=p=>`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lng}&current=temperature_2m,apparent_temperature,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&forecast_hours=9&timezone=auto`;
+const wxParse=(p,j)=>{const c=j.current,H=j.hourly||{},hrs=[];(H.time||[]).forEach((x,i)=>{if(x.slice(0,13)>String(c.time).slice(0,13)&&hrs.length<7)hrs.push({x,t:Math.round(H.temperature_2m[i]),c:H.weather_code[i],p:H.precipitation_probability?H.precipitation_probability[i]:null})});
+  return {name:p.name,at:Date.now(),off:j.utc_offset_seconds||0,t:Math.round(c.temperature_2m),f:Math.round(c.apparent_temperature),c:c.weather_code,hrs}};
+// the place you're heading to next (within the next 14 hours), if it isn't where you already are
+function nextPlace(){const t=nowAbs();if(!MV.length)return null;const m=MV.find(m=>m.arr>t&&m.t-t<14*60);if(!m||t>=m.t)return null;
+  const st=m.k<DATA.stops.length?DATA.stops[m.k]:{city:(DATA.home&&DATA.home.name)||'Home',...homeLL()};if(!st||st.lat==null)return null;
+  const here=herePlace();if(here&&here.name===st.city)return null;return {name:st.city,lat:st.lat,lng:st.lng,tz:st.tz,m}}
+// Today's weather cards: where you are, and where you're going next, each with the coming hours
+function paintWx(){const el=$('#nowWxc');if(!el)return;if(!TRIP||TRIP.state!=='during'){el.innerHTML='';return}
+  const t=nowAbs(),today=dateOf(t),cap=x=>x.replace(/^./,c=>c.toUpperCase()),hl=h=>`${h%12||12} ${h<12?'AM':'PM'}`;
+  const hours=w=>{if(!w||!w.hrs)return '';const nowL=new Date(Date.now()+(w.off||0)*1000).toISOString().slice(0,13),a=w.hrs.filter(x=>x.x.slice(0,13)>nowL).slice(0,6);
+    return a.length?`<div class="wxhs" role="list" aria-label="Next hours">${a.map(x=>`<span role="listitem"><i>${hl(+x.x.slice(11,13))}</i>${wsvg(wkind(x.c),18)}<b>${x.t}°</b><em>${x.p!=null&&x.p>=30?x.p+'%':''}</em></span>`).join('')}</div>`:''};
+  const block=(p,tag,w,date,sun)=>{const d=WX[p.name]&&WX[p.name].days[date],old=w&&Date.now()-w.at>3600e3;
+    const line=w?`<div class="wxr"><span class="wxi">${wsvg(wkind(w.c),20)}</span><span class="wxm"><b>${w.t}°</b> ${esc(cap(wword(w.c)))} · feels ${w.f}°${old?` · as of ${new Date(w.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`:''}</span>${d?`<span class="wxe">${d.lo}° to ${d.hi}°</span>`:''}</div>`
+      :d?`<div class="wxr"><span class="wxi">${wsvg(wkind(d.c),20)}</span><span class="wxm">${esc(cap(wword(d.c)))}</span><span class="wxe">${d.lo}° to ${d.hi}°</span></div>`:'';
+    if(!line&&!sun)return '';
+    return `<section class="wxc"><div class="wxh"><b>${esc(p.name)}</b><span>${esc(tag)}</span></div>${line}${hours(w)}${sun||''}</section>`};
+  const p=herePlace(),d=nextPlace();let h='';
+  if(p){const st=DATA.stops.find(x=>x.city===p.name),[sr,ss]=sunTimes(p.lat,p.lng,today,st?st.tz??1:(DATA.home&&DATA.home.tz)??1);
+    h+=block(p,MV.some(m=>t>=m.t&&t<m.arr)?'Where you’re arriving':'Where you are',WXNOW&&WXNOW.name===p.name?WXNOW:null,today,`<div class="wxr"><span class="wxi">${wsvg('sun',20)}</span><span class="wxm"><b>${esc(ap(sr))} – ${esc(ap(ss))}</b></span><span class="wxe">${Math.floor((ss-sr)/60)} h ${(ss-sr)%60} m of daylight</span></div>`)}
+  if(d){const day=dateOf(d.m.t),card=block(d,`Next stop · leaving ${day===today?'':day===dateOf(t+1440)?'tomorrow ':''}${clockAt(d.m.t)}`,WXTO&&WXTO.name===d.name?WXTO:null,dateOf(d.m.arr),'');h=d.m.t-t<=180?card+h:h+card}
+  el.innerHTML=h}
 function nowWx(){const p=herePlace(),el=$('#wxNow');if(!el)return;
   const w=WXNOW&&p&&WXNOW.name===p.name?WXNOW:null;
   el.hidden=!w;el.innerHTML=w?`${wsvg(wkind(w.c),17)}<b>${w.t}°</b>`:'';if(w)el.setAttribute('aria-label',`${p.name} now: ${w.t} degrees, ${wword(w.c)}`);
-  const ln=$('#wxLine'),ic=$('#wxIc'),rw=$('#wxRow');if(ln&&w){ln.innerHTML=`<b>${w.t}°</b> ${esc(wword(w.c).replace(/^./,c=>c.toUpperCase()))} · feels ${w.f}°${Date.now()-w.at>3600e3?` · as of ${new Date(w.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`:''}`;if(ic)ic.innerHTML=wsvg(wkind(w.c),20);if(rw)rw.hidden=false}
-  if(p&&navigator.onLine&&(!w||Date.now()-w.at>20*60e3))fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lng}&current=temperature_2m,apparent_temperature,weather_code`).then(r=>r.json()).then(j=>{if(!j.current)return;WXNOW={name:p.name,at:Date.now(),t:Math.round(j.current.temperature_2m),f:Math.round(j.current.apparent_temperature),c:j.current.weather_code};LS.set('tripWxNow',JSON.stringify(WXNOW));nowWx()}).catch(()=>{})}
+  paintWx();
+  const get=(q,cur,set)=>{if(q&&navigator.onLine&&(!cur||!cur.hrs||Date.now()-cur.at>20*60e3)&&!get.busy[q.name]){get.busy[q.name]=1;fetch(WXURL(q)).then(r=>r.json()).then(j=>{if(j.current)set(wxParse(q,j))}).catch(()=>{}).finally(()=>setTimeout(()=>{delete get.busy[q.name]},60e3))}};get.busy=nowWx.busy;
+  get(p,w,x=>{WXNOW=x;LS.set('tripWxNow',JSON.stringify(x));nowWx()});
+  const d=nextPlace();get(d,d&&WXTO&&WXTO.name===d.name?WXTO:null,x=>{WXTO=x;LS.set('tripWxTo',JSON.stringify(x));paintWx()})}
+nowWx.busy={};
 // ---------- budget ----------
 const toEUR=(v,c)=>c==='EUR'?v:RATES&&RATES[c]?v/RATES[c]:null;
 const fromEUR=(v,c)=>c==='EUR'?v:RATES&&RATES[c]?v*RATES[c]:null;
