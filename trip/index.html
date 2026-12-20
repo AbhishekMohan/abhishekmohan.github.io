@@ -988,7 +988,7 @@ button:not(.x):not(.ck):not(.tdy):not([role=tab]){border-radius:2px!important}
 
 /* phrases */
 .phb{padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
-.phlang{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:0 0 6px}
+.phlang{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid var(--line);margin:0 0 6px}
 .phlang button{border:0;background:none;color:var(--mute);font-family:var(--disp);font-weight:700;font-size:17px;min-height:44px;box-shadow:inset 0 -3px 0 transparent;border-radius:0!important;cursor:pointer}
 .phlang button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
 .phwhy{margin:6px 0 4px}.phwhy:empty{display:none}
@@ -3056,32 +3056,45 @@ const WHERE=[
  ['the Christmas market','Wo ist der Weihnachtsmarkt?','voh ist dair VY-nakhts-markt','Où est le marché de Noël ?','oo eh luh mar-SHAY duh noh-EL','xmas'],
  ['our hotel','Wo ist das Hotel {hotel}?','voh ist dahs hoh-TEL {hotel}','Où est l’hôtel {hotel} ?','oo eh loh-TEL {hotel}','hotel'],
 ];
+// Italian, in the same order as PHR and WHERE: [italian, sounds-like]
+const PHR_IT=[
+ [['Buongiorno','bwon-JOR-noh'],['Buongiorno','bwon-JOR-noh'],['Buonasera','bwoh-nah-SEH-rah'],['Arrivederci','ah-ree-veh-DAIR-chee'],['Per favore','pair fah-VOH-reh'],['Grazie','GRAHT-see-eh'],['Grazie mille','GRAHT-see-eh MEE-leh'],['Prego','PREH-goh'],['Scusi','SKOO-zee'],['Mi dispiace','mee dees-PYAH-cheh'],['Permesso, posso passare?','pair-MESS-oh, POSS-oh pah-SAH-reh'],['Sì','see'],['No','noh'],['Parla inglese?','PAR-lah een-GLEH-zeh'],['Non capisco','non kah-PEES-koh'],['Me lo può scrivere, per favore?','meh loh pwoh SKREE-veh-reh, pair fah-VOH-reh'],['Quanto costa?','KWAHN-toh KOS-tah']],
+ [['Un tavolo per due, per favore','oon TAH-voh-loh pair DOO-eh, pair fah-VOH-reh'],['Il menù, per favore','eel meh-NOO, pair fah-VOH-reh'],['Acqua del rubinetto, per favore','AHK-wah del roo-bee-NET-toh, pair fah-VOH-reh'],['È vegetariano?','eh veh-jeh-tah-RYAH-noh'],['Senza carne, per favore','SEN-tsah KAR-neh, pair fah-VOH-reh'],['Il conto, per favore','eel KON-toh, pair fah-VOH-reh'],['Posso pagare con la carta?','POSS-oh pah-GAH-reh kon lah KAR-tah'],['Buonissimo!','bwoh-NEES-see-moh'],['Salute!','sah-LOO-teh']],
+ [['Un biglietto per {city}, per favore','oon beel-YET-toh pair {city}, pair fah-VOH-reh'],['Quale binario?','KWAH-leh bee-NAH-ryoh'],['Questo treno va a {city}?','KWES-toh TREH-noh vah ah {city}'],['È libero questo posto?','eh LEE-beh-roh KWES-toh POS-toh']],
+ [['Aiuto!','ah-YOO-toh'],['Ho bisogno di un medico','oh bee-ZOHN-yoh dee oon MEH-dee-koh'],['Chiami un’ambulanza, per favore','KYAH-mee oon ahm-boo-LAHN-tsah, pair fah-VOH-reh'],['Ho perso il passaporto','oh PAIR-soh eel pahs-sah-POR-toh']],
+];
+const WHERE_IT=[['Dov’è il bagno?','doh-VEH eel BAHN-yoh'],['Dov’è la stazione?','doh-VEH lah stah-TSYOH-neh'],['Dov’è l’uscita?','doh-VEH loo-SHEE-tah'],['Dov’è la fermata dell’autobus?','doh-VEH lah fair-MAH-tah del-OW-toh-boos'],['Dov’è la biglietteria?','doh-VEH lah beel-yet-teh-REE-ah'],['Dov’è il deposito bagagli?','doh-VEH eel deh-POH-zee-toh bah-GAHL-yee'],['Dov’è l’ascensore?','doh-VEH lah-shen-SOH-reh'],['Dov’è una farmacia?','doh-VEH OO-nah far-mah-CHEE-ah'],['Dov’è l’ospedale?','doh-VEH loss-peh-DAH-leh'],['Dov’è un supermercato?','doh-VEH oon soo-pair-mair-KAH-toh'],['Dov’è un bancomat?','doh-VEH oon BAHN-koh-maht'],['Dove sono i taxi?','DOH-veh SOH-noh ee TAHK-see'],['Dov’è la funivia?','doh-VEH lah foo-nee-VEE-ah'],['Dov’è il mercatino di Natale?','doh-VEH eel mair-kah-TEE-noh dee nah-TAH-leh'],['Dov’è l’hotel {hotel}?','doh-VEH loh-TEL {hotel}']];
+const PLANGS=[['de','German'],['fr','French'],['it','Italian']],PLNAME={de:'German',fr:'French',it:'Italian'},PLCODE={de:'de-DE',fr:'fr-FR',it:'it-IT'};
+// The phrase in one language: [text, sounds-like]. sec is the PHR section index, or 'w' for WHERE.
+const phL=(p,lang,sec,i)=>lang==='de'?[p[1],p[2]]:lang==='fr'?[p[3],p[4]]:(sec==='w'?WHERE_IT[i]:PHR_IT[sec][i]);
 // Local spellings of trip cities, used inside phrases.
-const CITYLOC={Vienna:{de:'Wien',fr:'Vienne'},Zurich:{de:'Zürich',fr:'Zurich'},Munich:{de:'München',fr:'Munich'},Lucerne:{de:'Luzern',fr:'Lucerne'},Geneva:{de:'Genf',fr:'Genève'},Strasbourg:{de:'Straßburg',fr:'Strasbourg'},Cologne:{de:'Köln',fr:'Cologne'},Basel:{de:'Basel',fr:'Bâle'},Bern:{de:'Bern',fr:'Berne'}};
+const CITYLOC={Vienna:{de:'Wien',fr:'Vienne',it:'Vienna'},Zurich:{de:'Zürich',fr:'Zurich',it:'Zurigo'},Munich:{de:'München',fr:'Munich',it:'Monaco di Baviera'},Lucerne:{de:'Luzern',fr:'Lucerne',it:'Lucerna'},Geneva:{de:'Genf',fr:'Genève',it:'Ginevra'},Strasbourg:{de:'Straßburg',fr:'Strasbourg',it:'Strasburgo'},Cologne:{de:'Köln',fr:'Cologne',it:'Colonia'},Basel:{de:'Basel',fr:'Bâle',it:'Basilea'},Bern:{de:'Bern',fr:'Berne',it:'Berna'},Rome:{de:'Rom',fr:'Rome',it:'Roma'},Milan:{de:'Mailand',fr:'Milan',it:'Milano'},Florence:{de:'Florenz',fr:'Florence',it:'Firenze'},Venice:{de:'Venedig',fr:'Venise',it:'Venezia'},Naples:{de:'Neapel',fr:'Naples',it:'Napoli'},Turin:{de:'Turin',fr:'Turin',it:'Torino'},Genoa:{de:'Genua',fr:'Gênes',it:'Genova'},Frankfurt:{de:'Frankfurt',fr:'Francfort',it:'Francoforte'},Paris:{de:'Paris',fr:'Paris',it:'Parigi'}};
 const FRCITY=/montreux|gen[eè]v|lausanne|vevey|neuch|fribourg|sion|strasbourg|colmar|paris|lyon|nice|annecy|chamonix/i;
-const PHCC=new Set(['DE','AT','CH','LI','FR','MC']);const hasPhrases=()=>(DATA.stops||[]).some(s=>PHCC.has(s.country));
-const langOf=st=>!st?'de':st.country==='FR'||(st.country==='CH'&&FRCITY.test(st.city))?'fr':'de';
+const ITCITY=/lugano|locarno|bellinzona|ascona|mendrisio|chiasso/i;
+const PHCC=new Set(['DE','AT','CH','LI','FR','MC','IT','SM','VA']);const hasPhrases=()=>(DATA.stops||[]).some(s=>PHCC.has(s.country));
+const langOf=st=>!st?'de':/^(IT|SM|VA)$/.test(st.country)||(st.country==='CH'&&ITCITY.test(st.city))?'it':/^(FR|MC)$/.test(st.country)||(st.country==='CH'&&FRCITY.test(st.city))?'fr':'de';
 let phLang=null;
 function phCtx(){const t=nowAbs(),si=nowStopIndex(),st=si!=null?DATA.stops[si]:(MV.length&&t<MV[0].t?DATA.stops[0]:null);
   const nm=MV.find(m=>m.t>t&&m.k<DATA.stops.length);const dest=nm?nm.to:(st?st.city:'');const h=st&&st.hotel&&st.hotel.name?st.hotel.name.replace(/^hotel\s+/i,''):'';
-  return {st,dest,hotel:h}}
+  return {st,dest,hotel:h,ref:st||(nm?DATA.stops[nm.k]:null)}}
 function fill(s,lang,c){const city=c.dest?((CITYLOC[c.dest]||{})[lang]||c.dest):'…';return s.replace(/\{city\}/g,city).replace(/\{hotel\}/g,c.hotel||'…')}
 const PNOTE={de:{hello:st=>st&&st.country==='AT'?'In Austria people usually say Grüß Gott (grüss GOT).':st&&st.country==='CH'?'In Switzerland people usually say Grüezi (GRÜ-et-see).':'Guten Tag (GOO-ten tahk) is the polite version.',
     thanks:st=>st&&st.country==='CH'?'In Switzerland, Merci is common too.':'',bill:st=>st&&st.country==='AT'?'In Austria you’ll often hear Zahlen, bitte (TSAH-len BIT-teh).':'',
     ticket:st=>st&&st.country==='CH'?'In Switzerland a ticket is a Billett (bil-YET).':'',office:st=>st&&st.country==='CH'?'In Switzerland: Billettschalter.':'',
     hospital:st=>st&&st.country==='CH'?'In Switzerland a hospital is a Spital (shpee-TAHL).':'',atm:st=>st&&st.country==='CH'?'In Switzerland: Bancomat.':'',xmas:st=>st&&st.country==='AT'?'In Austria it’s often called a Christkindlmarkt.':'',help:()=>'Emergency number anywhere in Europe: 112.'},
-  fr:{sorryfr:()=>'A woman says désolée (same sound).',atm:st=>st&&st.country==='CH'?'In Switzerland: un bancomat.':'',help:()=>'Emergency number anywhere in Europe: 112.'}};
-function phRow(p,lang,c,i,sec){const L2=lang==='de'?[p[1],p[2]]:[p[3],p[4]];return `<button type="button" class="phr" data-ph="${sec}:${i}"><span class="phe">${esc(fill(p[0],lang,c))}</span><b>${esc(fill(L2[0],lang,c))}</b><span class="phs">${esc(fill(L2[1],lang,c))}</span></button>`}
-function renderPhrases(){const c=phCtx();if(!phLang)phLang=langOf(c.st);const lang=phLang;
-  $('#phLang').innerHTML=[['de','German'],['fr','French']].map(([k,n])=>`<button type="button" data-pl="${k}" aria-selected="${k===lang}">${n}</button>`).join('');
-  const auto=langOf(c.st);$('#phWhy').textContent=c.st?(auto===lang?`${lang==='de'?'German':'French'} is spoken in ${c.st.city}.`:`${c.st.city} speaks ${auto==='de'?'German':'French'}.`):'';
+  fr:{sorryfr:()=>'A woman says désolée (same sound).',atm:st=>st&&st.country==='CH'?'In Switzerland: un bancomat.':'',help:()=>'Emergency number anywhere in Europe: 112.'},
+  it:{hello:()=>'Buongiorno until mid-afternoon, then Buonasera. Ciao (chow) is for friends.',bill:()=>'Many restaurants add a coperto, a small cover charge per person.',help:()=>'Emergency number anywhere in Europe: 112.'}};
+function phRow(p,lang,c,i,sec){const L2=phL(p,lang,sec,i);return `<button type="button" class="phr" data-ph="${sec}:${i}"><span class="phe">${esc(fill(p[0],lang,c))}</span><b>${esc(fill(L2[0],lang,c))}</b><span class="phs">${esc(fill(L2[1],lang,c))}</span></button>`}
+function renderPhrases(){const c=phCtx();if(!phLang)phLang=langOf(c.ref);const lang=phLang;
+  $('#phLang').innerHTML=PLANGS.map(([k,n])=>`<button type="button" data-pl="${k}" aria-selected="${k===lang}">${n}</button>`).join('');
+  const auto=langOf(c.ref);$('#phWhy').textContent=c.ref?(auto===lang?`${PLNAME[lang]} is spoken in ${c.ref.city}.`:`${c.ref.city} speaks ${PLNAME[auto]}.`):'';
   $('#phBody').innerHTML=`<h4>Where is …?</h4><div class="phwhere">${WHERE.map((w,i)=>`<button type="button" data-ph="w:${i}">${esc(fill(w[0],lang,c))}</button>`).join('')}</div>`+
     PHR.map(([title,rows],si)=>`<h4>${esc(title)}</h4>${rows.map((p,i)=>phRow(p,lang,c,i,si)).join('')}`).join('')}
-function phGet(key){const [a,b]=key.split(':');if(a==='w'){const w=WHERE[+b];return {en:`Where is ${w[0]}?`,de:[w[1],w[2]],fr:[w[3],w[4]],note:w[5]}}const p=PHR[+a][1][+b];return {en:p[0],de:[p[1],p[2]],fr:[p[3],p[4]],note:p[5]}}
+function phGet(key){const [a,b]=key.split(':');if(a==='w'){const w=WHERE[+b];return {en:`Where is ${w[0]}?`,de:[w[1],w[2]],fr:[w[3],w[4]],it:WHERE_IT[+b],note:w[5]}}const p=PHR[+a][1][+b];return {en:p[0],de:[p[1],p[2]],fr:[p[3],p[4]],it:PHR_IT[+a][+b],note:p[5]}}
 function showPhrase(key){const c=phCtx(),lang=phLang,p=phGet(key),L2=p[lang],nf=p.note&&PNOTE[lang][p.note],note=nf?nf(c.st):'';
   $('#phcText').textContent=fill(L2[0],lang,c);$('#phcSay').textContent=`Sounds like: ${fill(L2[1],lang,c)}`;$('#phcEn').textContent=fill(p.en,lang,c);$('#phcNote').textContent=note;
   $('#phc').dataset.lang=lang;$('#phcText').setAttribute('lang',lang);$('#phc').hidden=false;$('#phcSpeak').hidden=!('speechSynthesis' in window)}
-function speak(){try{const u=new SpeechSynthesisUtterance($('#phcText').textContent.replace(/…/g,''));u.lang=$('#phc').dataset.lang==='fr'?'fr-FR':'de-DE';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(){try{const u=new SpeechSynthesisUtterance($('#phcText').textContent.replace(/…/g,''));u.lang=PLCODE[$('#phc').dataset.lang]||'de-DE';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function openPhrases(){phLang=null;renderPhrases();showSheet($('#phr'))}
 $('#phrBtn').onclick=openPhrases;$('#phrClose').onclick=()=>hideSheet($('#phr'));
 sheetDrag($('#phr'),[$('#phr .grab'),$('#phr .nh')],()=>hideSheet($('#phr')));
