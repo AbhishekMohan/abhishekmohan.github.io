@@ -362,6 +362,28 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <p class="arr" id="tdMsg" aria-live="polite"></p>
   <div class="acts"><button type="button" id="tdCancel">Cancel</button><button class="pri" id="tdSave">Save</button></div>
 </form>
+<div class="pscrim" id="ntScrim" hidden></div>
+<form class="pop" id="ntd" hidden aria-labelledby="ntTitle" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto">
+  <h3 id="ntTitle">New trip</h3>
+  <label>Trip name<input id="ntName" maxlength="60" autocomplete="off" placeholder="e.g. Japan in spring"></label>
+  <label>Home city<input id="ntHome" autocomplete="off" autocorrect="off" placeholder="Start typing your home city"></label><div class="sug" id="ntHomeSug"></div>
+  <label>First place you’re going<input id="ntTo" autocomplete="off" autocorrect="off" placeholder="Start typing a city"></label><div class="sug" id="ntToSug"></div>
+  <div class="r2"><label>Leave home on<input type="date" id="ntD1"></label><label>At<input type="time" id="ntT1" step="300"></label></div>
+  <div class="r2"><label>Head back home on<input type="date" id="ntD2"></label><label>At<input type="time" id="ntT2" step="300"></label></div>
+  <div class="modes" id="ntModes" role="group" aria-label="How you travel there and back"></div>
+  <div class="r2"><label>Journey, hours<input type="number" id="ntH" min="0" max="30" inputmode="numeric"></label><label>Minutes<input type="number" id="ntM" min="0" max="59" step="5" inputmode="numeric"></label></div>
+  <p class="small tdhint">Once the trip is open you can add more cities, change either journey and add events.</p>
+  <p class="arr" id="ntMsg" aria-live="polite"></p>
+  <div class="acts"><button type="button" id="ntCancel">Cancel</button><button class="pri" id="ntSave">Create trip</button></div>
+</form>
+<div class="pscrim" id="alScrim" hidden></div>
+<form class="pop" id="ald" hidden aria-labelledby="alTitle" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 24px))">
+  <h3 id="alTitle">Add a trip from a link</h3>
+  <label>Private trip link<input id="alIn" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Paste the link you were sent"></label>
+  <p class="small tdhint">The trip is added to this phone and opens straight away. Your other trips stay in the list.</p>
+  <p class="arr" id="alMsg" aria-live="polite"></p>
+  <div class="acts"><button type="button" id="alCancel">Cancel</button><button class="pri" id="alSave">Add trip</button></div>
+</form>
 <div class="pscrim" id="hotScrim" hidden></div>
 <form class="pop" id="hot" hidden aria-labelledby="hotTitle" style="left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 24px))">
   <h3 id="hotTitle">Hotel</h3>
@@ -379,7 +401,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <div class="modes" id="trModes" role="group" aria-label="Type of travel"></div>
   <label>Going to<input id="trTo" autocomplete="off" autocorrect="off" placeholder="Start typing a city, station or airport"></label>
   <div class="sug" id="trSug"></div>
-  <div class="r2"><label>Date<input type="date" id="trDate" min="2026-11-01" max="2027-01-31"></label><label>Departs<input type="time" id="trTime" step="300"></label></div>
+  <div class="r2"><label>Date<input type="date" id="trDate"></label><label>Departs<input type="time" id="trTime" step="300"></label></div>
   <div class="r2"><label>Hours<input type="number" id="trH" min="0" max="30" inputmode="numeric"></label><label>Minutes<input type="number" id="trM" min="0" max="59" step="5" inputmode="numeric"></label></div>
   <label>Name<input id="trName" autocomplete="off" placeholder="e.g. IC 812 or EY 41 (optional)"></label>
   <label>Departs from<input id="trFrom" autocomplete="off" autocorrect="off" placeholder="Start typing a station or airport (optional)"></label><div class="sug" id="trFromSug"></div>
@@ -393,8 +415,10 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <label id="edToL">Going to<input id="edTo" placeholder="Start typing a city" autocomplete="off" autocorrect="off"></label><div class="sug" id="edToSug"></div><p class="small edtonote" id="edToNote"></p>
   <label>Name<input id="edName" placeholder="e.g. Railjet RJX 160 or EY 41" autocomplete="off"></label>
   <label>Departs from<input id="edFrom" placeholder="Start typing a station, airport or address" autocomplete="off" autocorrect="off"></label><div class="sug" id="edFromSug"></div>
-  <div class="r2"><label>Date<input type="date" id="edDate" min="2026-11-01" max="2027-01-31"></label><label>Departs<input type="time" id="edTime" step="900"></label></div>
+  <div class="sted" id="edSteps"></div>
+  <div class="r2"><label>Date<input type="date" id="edDate"></label><label>Departs<input type="time" id="edTime" step="900"></label></div>
   <div class="r2"><label>Hours<input type="number" id="edH" min="0" max="30" inputmode="numeric"></label><label>Minutes<input type="number" id="edM" min="0" max="59" step="5" inputmode="numeric"></label></div>
+  <p class="small" id="edStNote" hidden>Start time and length come from the steps.</p>
   <p class="arr" id="edArr" aria-live="polite"></p>
   <p class="small" id="edDelNote"></p>
   <div class="acts"><button type="button" class="del" id="edDel" hidden>Delete</button><button type="button" id="edCancel">Cancel</button><button class="pri" id="edSave">Save</button></div>
@@ -405,7 +429,7 @@ tfoot td{border-bottom:0;border-top:1.5px solid var(--ink);font-weight:600}
   <h3 id="evTitle">New event</h3>
   <label>Name<input id="evName" placeholder="e.g. City museum, dinner, walking tour" autocomplete="off"></label>
   <div class="modes types" id="evTypes" role="group" aria-label="Type"></div>
-  <div class="r2"><label>Date<input type="date" id="evDate" min="2026-11-01" max="2027-01-31"></label><label>Starts<input type="time" id="evStart" step="300"></label></div>
+  <div class="r2"><label>Date<input type="date" id="evDate"></label><label>Starts<input type="time" id="evStart" step="300"></label></div>
   <div class="r3"><label>Ends<input type="time" id="evEnd" step="300"></label><label>Hours<input type="number" id="evDH" min="0" max="23" inputmode="numeric"></label><label>Minutes<input type="number" id="evDM" min="0" max="59" step="5" inputmode="numeric"></label></div>
   <label>Address<input id="evAddr" placeholder="Start typing a place or address" autocomplete="off" autocorrect="off"></label>
   <div class="sug" id="evSug"></div>
@@ -1514,6 +1538,59 @@ body{padding-top:var(--abh,calc(env(safe-area-inset-top) + 88px))!important;scro
 /* Journey steps: under each departure time, when the next one of that line leaves */
 .mvc .spt .spn{display:block;margin-top:3px;font-weight:400;white-space:normal;line-height:1.3}
 .mvc .spn .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Profile: your trips */
+.merow.trow{padding:0!important;gap:0!important}
+.trgo{--br:0;flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.trgo[aria-current="true"]{cursor:default}
+.trx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.trx b{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trx .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trnow{flex:none;font-size:13px;font-weight:600;color:var(--mute)}
+.trow .edit.ico{flex:none;margin:0 8px 0 0!important;align-self:center;display:grid!important;place-items:center;padding:0!important}
+.trow .edit.ico.del.arm{width:auto!important;min-width:0!important;padding:0 14px!important;background:#e5484d!important;color:#fff!important;font-weight:700;font-size:15px}
+.keybox .knew{background:none!important;color:var(--ink)!important;text-decoration:underline;min-height:40px}
+/* Travel editor: the steps of a journey */
+.sted{display:flex;flex-direction:column;gap:8px}
+.seh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.seh b{font-weight:500}
+.sel{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r-s);background:var(--bg);overflow:hidden}
+.sel li+li{border-top:.5px solid var(--line)}
+.ser{--br:0;display:grid;grid-template-columns:64px 16px minmax(0,1fr) 16px;gap:8px;align-items:center;width:100%;min-height:48px;padding:8px 10px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.ser .set{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ser .sex{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ser svg{color:var(--mute)}
+.sef{display:flex;flex-direction:column;gap:10px;padding:12px 10px;background:var(--fill)}
+.sef .smodes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sef .smodes button span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sef .r2p{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px}
+.sef .arr:empty{display:none}
+.seacts{justify-content:space-between!important;flex-wrap:nowrap!important}
+.seacts .semv{display:flex;gap:6px}
+.seacts .semv button{min-width:44px;padding:0!important}
+.seacts button:disabled{opacity:.35}
+.pop input:disabled{opacity:.55}
+/* ===== a little more air everywhere, except the calendar ===== */
+:root{--gut:20px}
+#planCal{--gut:16px}
+.tday{padding-top:20px!important}
+#panePay .pane,#paneSaved .pane,#paneMe .pane,#paneCal .psegw{padding-top:18px!important}
+.nx{padding:20px!important}
+.tday .qa,.tday .wxc{margin-top:16px!important}
+.sch{margin:34px 2px 12px!important}
+.scr{padding:14px 14px 14px 12px!important}
+.tday .homebox{margin-top:34px!important;padding:18px!important}
+.spend{padding:18px 18px 16px!important;margin-bottom:16px!important}
+.pcard{padding:18px 18px 20px!important;margin-bottom:16px!important}
+.prow{padding:14px 0!important}
+.tdw{padding:14px!important}
+.tdl li{padding:8px 0!important}
+.tixr,.favr{padding:12px!important;margin-bottom:10px!important}
+.metrip{padding:20px 20px 22px!important}
+.meh,.tixg>h4,.favg>h4,#tixList h4,#favList h4{margin:34px 0 14px!important}
+.merow:not(.trow){padding:12px 16px!important;min-height:60px}
+.trgo{padding:12px 16px!important;min-height:64px}
+.meshare{padding:18px!important}
+.pop.sheet{padding-left:20px!important;padding-right:20px!important;gap:14px!important}
 /* Saved: one way to add, the + in the top bar */
 #paneTix .tadd,#paneFav .tadd{display:none!important}
 </style>
@@ -1552,6 +1629,8 @@ const ICON={
  rail:'<path d="M1 3.2 15 1" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.2V5" stroke="currentColor" stroke-width="1.5"/><rect x="3.5" y="5" width="9" height="8.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 9h9" stroke="currentColor" stroke-width="1.5"/>',
  bus:'<rect x="2.5" y="1.8" width="11" height="10.7" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 8h11M4.6 12.5v2M11.4 12.5v2" stroke="currentColor" stroke-width="1.5"/><circle cx="5.2" cy="10.3" r="1" fill="currentColor"/><circle cx="10.8" cy="10.3" r="1" fill="currentColor"/>',
  walk:'<circle cx="8.6" cy="2.4" r="1.4" fill="currentColor"/><path d="M7.6 5.2 5.6 8.6M7.6 5.2l2.4 1.9 2 .3M7.6 5.2l.4 4.3-2.2 4.6M8 9.5l2.6 1.6.6 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ tram:'<path d="M4.5 1.5h7M8 1.5v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="3.5" y="3.5" width="9" height="8.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 8h9M5.6 12l-1.4 2.6M10.4 12l1.4 2.6" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
+ boat:'<path d="M2 9.5h12l-1.6 4H3.6zM4.5 9.5V6h7v3.5M8 6V2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>',
  car:'<path d="M2 9.4 3.4 5.6a1.6 1.6 0 0 1 1.5-1h6.2a1.6 1.6 0 0 1 1.5 1L14 9.4V13H2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="4.9" cy="10.9" r="1" fill="currentColor"/><circle cx="11.1" cy="10.9" r="1" fill="currentColor"/>'
 };
 const TICON={
@@ -1712,6 +1791,7 @@ function note(){
 }
 
 function draw(){
+  try{tripSync()}catch(e){}
   derive();try{tixSoon();if(onTab('tix'))renderTix();if(onTab('fav'))renderFavs()}catch(e){}
   const mIdx=(y,m)=>y*12+m-1,nD=new Date(),nI=mIdx(nD.getFullYear(),nD.getMonth()+1);
   let lo=mIdx(DATA.year||nD.getFullYear(),DATA.month||nD.getMonth()+1),hi=lo;
@@ -1877,8 +1957,48 @@ function undo(){if(!hist.length)return;DATA=JSON.parse(hist.pop());save();draw()
 
 // editor popover
 let edK=null,edMode='train';
+// ---------- journey steps (inside the travel editor) ----------
+const SMODES=[['walk','Walk'],['train','Train'],['bus','Bus'],['tram','Tram, metro'],['car','Car, taxi'],['boat','Boat'],['plane','Plane'],['rail','Cable car']];
+const stName=m=>(SMODES.find(x=>x[0]===m)||[0,'Ride'])[1];
+let edSt=[],edOpen=-1,edAuto=false,edNew=false,edTouched=false,edBack=null; // edBack: the day view to return to when the editor closes
+const stAuto=st=>(st||[]).filter(x=>x.mode!=='walk'&&x.line).map(x=>x.line).join(' → ');
+// first departure and total length (minutes) of a list of steps, following the clock past midnight
+function stTimes(st){let prev=null;return st.map(x=>{if(!x.dep&&!x.arr)return null;let a=toMin(x.dep||x.arr),b=toMin(x.arr||x.dep);if(prev!=null)while(a<prev-720)a+=1440;while(b<a)b+=1440;const o={a,b,clash:prev!=null&&a<prev};prev=Math.max(prev??b,b);return o})}
+function stSpan(st){const t=stTimes(st).filter(Boolean);return t.length?{start:t[0].a,len:Math.max(...t.map(x=>x.b))-t[0].a}:null}
+function edStApply(){const sp=edSt.length?stSpan(edSt):null,lock=!!sp;
+  if(sp){const fr=place(edK-1),to=place(edK),min=Math.max(1,sp.len-60*(to.tz-fr.tz));$('#edTime').value=hm(sp.start);$('#edH').value=Math.floor(min/60);$('#edM').value=min%60}
+  for(const id of ['#edTime','#edH','#edM'])$(id).disabled=lock;$('#edStNote').hidden=!lock;
+  if(edAuto&&edSt.length){const n=stAuto(edSt);if(n)$('#edName').value=n}
+  edCheck()}
+const stRow=(x,i)=>`<button type="button" class="ser" data-se="open" data-i="${i}"><span class="set">${x.dep?esc(apS(x.dep)):''}</span>${icon(x.mode||'train',15)}<span class="sex"><b>${x.mode==='walk'?'Walk':esc(x.line||stName(x.mode))}</b>${x.to?' → '+esc(x.to):''}</span>${CHEV}</button>`;
+function stForm(x,i){const walk=x.mode==='walk',v=k=>esc(x[k]||'');
+  return `<div class="sef" data-i="${i}">
+    <div class="modes smodes" role="group" aria-label="Type of step">${SMODES.map(([id,n])=>`<button type="button" data-sm="${id}" aria-pressed="${id===(x.mode||'train')}">${icon(id,16)}<span>${n}</span></button>`).join('')}</div>
+    ${walk?'':`<label>Line or name<input data-f="line" value="${v('line')}" placeholder="e.g. IC 2, Bus 40, Metro A" autocomplete="off"></label>
+    <div class="r2p"><label>From<input data-f="from" value="${v('from')}" placeholder="Station or stop" autocomplete="off"></label><label>Platform<input data-f="fromPf" value="${v('fromPf')}" autocomplete="off"></label></div>`}
+    <div class="${walk?'':'r2p'}"><label>${walk?'Walk to':'To'}<input data-f="to" value="${v('to')}" placeholder="${walk?'e.g. the bus stop, your hotel':'Station or stop'}" autocomplete="off"></label>${walk?'':`<label>Platform<input data-f="toPf" value="${v('toPf')}" autocomplete="off"></label>`}</div>
+    <div class="r2"><label>Leaves<input type="time" data-f="dep" value="${v('dep')}"></label><label>Arrives<input type="time" data-f="arr" value="${v('arr')}"></label></div>
+    ${walk?'':`<div class="r2"><label>If you miss it, next one at<input type="time" data-f="next" value="${v('next')}"></label><label>Its name, if different<input data-f="nextLine" value="${v('nextLine')}" placeholder="e.g. IR 16" autocomplete="off"></label></div>`}
+    <p class="arr bad" data-semsg aria-live="polite"></p>
+    <div class="acts seacts"><button type="button" class="del" data-se="del">Remove</button><span class="semv"><button type="button" data-se="up" aria-label="Move this step earlier"${i===0?' disabled':''}>↑</button><button type="button" data-se="down" aria-label="Move this step later"${i===edSt.length-1?' disabled':''}>↓</button></span><button type="button" class="pri" data-se="done">Done</button></div></div>`}
+function edStRender(){const el=$('#edSteps'),st=edSt;
+  el.innerHTML=`<div class="seh"><b>Steps</b><span>${st.length?`${st.length} in this journey`:'Each ride or walk, in order'}</span></div>`+
+    (st.length?`<ol class="sel">${st.map((x,i)=>`<li>${i===edOpen?stForm(x,i):stRow(x,i)}</li>`).join('')}</ol>`:'')+
+    (()=>{const i=stTimes(st).findIndex(x=>x&&x.clash);return i>0?`<p class="arr bad sewarn">Step ${i+1} leaves before step ${i} arrives. Check the times.</p>`:''})()+
+    (edOpen<0?`<button type="button" class="sact ghost" data-se="add">${st.length?'Add another step':'Add steps'}</button>`:'');
+  edStApply()}
+// closes the step being edited; false if it still needs something
+function edStDone(){if(edOpen<0)return true;const x=edSt[edOpen];
+  if(edNew&&!edTouched){edSt.splice(edOpen,1);edOpen=-1;edNew=false;edStRender();return true}
+  const need=(t,f)=>{const m=$('#edSteps [data-semsg]');if(m)m.textContent=t;const el=$(`#edSteps [data-f="${f}"]`);if(el)el.focus();return false};
+  if(!x.dep)return need('Add the time it leaves.','dep');
+  if(x.mode!=='walk'&&!String(x.line||'').trim()&&!String(x.to||'').trim())return need('Add its name or where it goes.','line');
+  edOpen=-1;edNew=false;edStRender();return true}
+function stClean(st){return st.map(x=>{const o={mode:x.mode||'train'};for(const k of ['line','from','fromPf','to','toPf','dep','arr','next','nextLine']){const v=String(x[k]||'').trim();if(v)o[k]=v}
+  if(o.mode==='walk'){delete o.line;delete o.from;delete o.fromPf;delete o.toPf;delete o.next;delete o.nextLine;if(o.dep&&o.arr){let d=toMin(o.arr)-toMin(o.dep);if(d<0)d+=1440;o.min=d}else if(x.min)o.min=x.min}
+  if(!o.next)delete o.nextLine;return o})}
 function openEditor(k){
-  derive();const m=MV[k];if(!m)return;edK=k;edMode=m.mode;
+  derive();const m=MV[k];if(!m)return;edK=k;edMode=m.mode;edBack=null;
   const bar=document.querySelector(`.edge[data-k="${k}"]`);
   $('#edTitle').textContent=`${m.from} → ${m.to}`;
   {const can=k>=1&&k<=DATA.stops.length-1;$('#edDel').hidden=!can;$('#edDel').dataset.armed='';$('#edDel').textContent='Delete';$('#edDelNote').textContent=can?`Deleting removes ${m.to} from your route. You stay in ${m.from} until your next departure.`:'';}
@@ -1886,7 +2006,7 @@ function openEditor(k){
   edToPick=null;edFromPick=null;$('#edTo').value=m.to;$('#edToL').hidden=!(k<DATA.stops.length);$('#edToNote').textContent='';$('#edToSug').innerHTML='';$('#edFromSug').innerHTML='';
   $('#edName').value=m.name;$('#edFrom').value=m.fromPlace;$('#edDate').value=dateOf(m.t);$('#edTime').value=hm(m.t);
   $('#edH').value=Math.floor(m.minutes/60);$('#edM').value=m.minutes%60;
-  edCheck();
+  edSt=m.steps?JSON.parse(JSON.stringify(m.steps)):[];edOpen=-1;edNew=false;edAuto=!m.name||m.name===stAuto(m.steps);edStRender();
   const pop=$('#ed');pop.hidden=false;
   const r=bar?bar.getBoundingClientRect():{left:innerWidth/2,bottom:innerHeight/3};
   const w=pop.offsetWidth,h=pop.offsetHeight;
@@ -1920,16 +2040,27 @@ attachSuggest($('#edTo'),$('#edToSug'),()=>{const st=edK!=null&&edK>=1?DATA.stop
 $('#edTo').addEventListener('input',()=>{edToPick=null;$('#edToNote').textContent=''});
 attachSuggest($('#edFrom'),$('#edFromSug'),()=>{const st=edK!=null&&edK>=1?DATA.stops[edK-1]:null;return st&&st.lat!=null?st:null},p=>{edFromPick=p;$('#edFrom').value=p.name||p.address},new Set(['station','halt','aerodrome','airport','bus_station','terminal','ferry_terminal']));
 $('#edFrom').addEventListener('input',()=>{edFromPick=null});
-function closeEditor(){$('#ed').hidden=true;$('#edScrim').hidden=true;edK=null}
+function closeEditor(){$('#ed').hidden=true;$('#edScrim').hidden=true;edK=null;for(const id of ['#edTime','#edH','#edM'])$(id).disabled=false;if(edBack){const d=edBack;edBack=null;try{showDay(d)}catch(e){}}}
 $('#edModes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;edMode=b.dataset.m;for(const x of $('#edModes').children)x.setAttribute('aria-pressed',x===b)});
 for(const id of ['#edDate','#edTime','#edH','#edM'])$(id).addEventListener('input',edCheck);
 $('#edCancel').onclick=closeEditor;$('#edScrim').onclick=closeEditor;
-$('#ed').addEventListener('submit',async e=>{e.preventDefault();if($('#edSave').disabled)return;
+$('#edName').addEventListener('input',()=>{edAuto=!$('#edName').value.trim()});
+$('#edSteps').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||edOpen<0)return;edTouched=true;edSt[edOpen][f]=e.target.value;const m=$('#edSteps [data-semsg]');if(m)m.textContent='';edStApply()});
+$('#edSteps').addEventListener('click',e=>{const sm=e.target.closest('[data-sm]');
+  if(sm&&edOpen>=0){edTouched=true;edSt[edOpen].mode=sm.dataset.sm;edStRender();return}
+  const b=e.target.closest('[data-se]');if(!b)return;const a=b.dataset.se,i=edOpen;
+  if(a==='open'){if(!edStDone())return;edOpen=+b.dataset.i;edNew=false;edStRender();return}
+  if(a==='add'){const p=edSt[edSt.length-1];edSt.push({mode:'train',from:p?p.to||'':'',dep:p?p.arr||'':''});edOpen=edSt.length-1;edNew=true;edTouched=false;edStRender();const f=$('#edSteps [data-f="line"]');if(f)f.focus();return}
+  if(a==='done'){edStDone();return}
+  if(a==='del'){edSt.splice(i,1);edOpen=-1;edNew=false;edStRender();return}
+  if(a==='up'&&i>0){[edSt[i-1],edSt[i]]=[edSt[i],edSt[i-1]];edOpen=i-1;edStRender();return}
+  if(a==='down'&&i<edSt.length-1){[edSt[i+1],edSt[i]]=[edSt[i],edSt[i+1]];edOpen=i+1;edStRender()}});
+$('#ed').addEventListener('submit',async e=>{e.preventDefault();if(!edStDone()||$('#edSave').disabled)return;
   const k=edK,{at,minutes}=edVals(),mv=DATA.moves[k],from=$('#edFrom').value.trim(),st=k<DATA.stops.length?DATA.stops[k]:null,toTxt=$('#edTo').value.trim();
   if(st&&toTxt!==st.city&&!edToPick){$('#edToNote').textContent='Pick the new city from the list, so the app knows where it is.';$('#edTo').focus();return}
   if(from&&from!==(mv.fromPlace||'')&&!edFromPick&&navigator.onLine){$('#edArr').textContent='Pick where it leaves from in the list, so the app knows the exact spot.';$('#edArr').classList.add('bad');$('#edFrom').focus();return}
   hist.push(JSON.stringify(DATA));
-  if(mv.steps&&fromAbs(at)!==mv.at)delete mv.steps;
+  {const cl=stClean(edSt);if(cl.length)mv.steps=cl;else delete mv.steps}
   Object.assign(mv,{at:fromAbs(at),minutes,mode:edMode,name:$('#edName').value.trim()});
   if(st&&edToPick){const nm=edToPick.name||edToPick.address;let cc=(edToPick.cc||'').toUpperCase()||st.country;
     if(nm!==st.city||cc!==st.country||st.lat==null||kmBetween(st.lat,st.lng,edToPick.lat,edToPick.lng)>2){
@@ -1946,7 +2077,23 @@ $('#ed').addEventListener('submit',async e=>{e.preventDefault();if($('#edSave').
 
 // ---------- sync: Supabase + offline cache ----------
 const SB='https://mdpdhgwohybbffxcrxuo.supabase.co',SBK='sb_publishable_C78y8gSpZ9REkdyQHR9QEQ_PntqCUts';
-const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let FROZEN=false; // set just before the page reloads for another trip, so nothing from the old one is written into the new one's storage
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{if(FROZEN)return;try{localStorage.setItem(k,v)}catch(e){}},del:k=>{if(FROZEN)return;try{localStorage.removeItem(k)}catch(e){}}};
+// ---------- trips on this phone ----------
+// Every trip has its own private key. The one on screen lives in the plain trip* entries; the others are parked under t:<id>:<name>.
+const SLOT=['tripPlan','tripBase','tripDirty','tripSynced','tripWx','tripRoutes','tripNear','tripTixPend','tripTixDel','tripWxNow','tripWxTo'];
+let TRIPS=[];try{const a=JSON.parse(LS.get('tripList')||'[]');if(Array.isArray(a))TRIPS=a.filter(t=>t&&t.id&&t.k)}catch(e){}
+const saveTrips=()=>LS.set('tripList',JSON.stringify(TRIPS)),tripOf=k=>TRIPS.find(t=>t.k===k);
+function tripAdd(k,title){let t=tripOf(k);if(!t){t={id:uid('t'),k,title:title||'',range:'',at:Date.now()};TRIPS.push(t);saveTrips()}return t}
+function slotPark(id){for(const n of SLOT){const v=LS.get(n);if(v!=null)LS.set(`t:${id}:${n}`,v);else LS.del(`t:${id}:${n}`)}}
+function slotLoad(id){for(const n of SLOT){const v=id?LS.get(`t:${id}:${n}`):null;if(v!=null)LS.set(n,v);else LS.del(n)}}
+function slotDrop(id){for(const n of SLOT)LS.del(`t:${id}:${n}`)}
+const planTitle=d=>d&&d.title?String(d.title).split(' · ')[0]:'';
+// Opened through a link to a different trip than the one on this phone: park the open one first, so the two can never mix.
+{let hk=null;try{hk=new URLSearchParams(location.hash.slice(1)).get('k')}catch(e){}const cur=LS.get('tripKey');
+  if(cur&&!tripOf(cur)){let ti='';try{ti=planTitle(JSON.parse(LS.get('tripPlan')||'null'))}catch(e){}tripAdd(cur,ti)}
+  if(hk&&/^[\w-]{20,}$/.test(hk)&&cur&&hk!==cur){slotPark(tripOf(cur).id);const nx=tripOf(hk);slotLoad(nx?nx.id:null);LS.set('tripKey',hk)}}
+function reloadClean(){LS.set('tripTab2','today');FROZEN=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}location.reload()}
 // ---------- appearance: follow the phone, or always light / always dark (kept on this phone, not in the trip) ----------
 let THEME=LS.get('tripTheme');if(THEME!=='light'&&THEME!=='dark')THEME='';
 const TMQ=[];let TMQset=false;
@@ -2001,6 +2148,28 @@ async function pull(){
   catch(e){setStatus(`${navigator.onLine?'No connection':'Offline'} · saved copy${since()}${dirty?' (your edits will sync later)':''}`)}
 }
 
+// ---------- switching between trips ----------
+async function switchTrip(k){const nx=tripOf(k);if(!nx||k===KEY)return;
+  if(KEY&&dirty&&navigator.onLine){try{await push()}catch(e){}}
+  const cur=KEY?tripOf(KEY):null;if(cur)slotPark(cur.id);slotLoad(nx.id);LS.set('tripKey',k);nx.at=Date.now();saveTrips();reloadClean()}
+function tripSync(){if(!KEY||!TRIP.title)return;const t=tripAdd(KEY),r=TRIP.range||'';if(t.title!==TRIP.title||t.range!==r){t.title=TRIP.title;t.range=r;saveTrips()}}
+function tripRemove(id){const i=TRIPS.findIndex(t=>t.id===id);if(i<0||TRIPS[i].k===KEY)return;slotDrop(id);TRIPS.splice(i,1);saveTrips()}
+const newKey=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+// Starts a new trip on the server under a fresh private key, then opens it.
+async function createTrip(data){const k=newKey(),t=await rpc('create_plan',{p_key:k,p_data:data});
+  if(KEY&&dirty&&navigator.onLine){try{await push()}catch(e){}}
+  const cur=KEY?tripOf(KEY):null;if(cur)slotPark(cur.id);slotLoad(null);
+  LS.set('tripPlan',J(data));LS.set('tripBase',J(data));LS.set('tripSynced',t);LS.set('tripDirty','0');LS.set('tripKey',k);
+  const nt=tripAdd(k,planTitle(data));nt.at=Date.now();saveTrips();reloadClean()}
+// Adds a trip someone shared (or one of your own from another phone) and opens it.
+async function addTripFromLink(v){const m=v.match(/k=([\w-]{20,})/)||v.match(/^([\w-]{20,})$/);if(!m)return 'That doesn’t look like a trip link.';const k=m[1];
+  if(k===KEY)return 'That trip is already open.';
+  if(!tripOf(k)){if(!navigator.onLine)return 'You need a connection to add a trip.';let r;try{r=await rpc('get_plan',{p_key:k})}catch(e){return 'No connection. Try again in a moment.'}
+    if(!r||!r.data)return 'That link wasn’t recognised. Check that you copied all of it.';
+    const t=tripAdd(k,planTitle(r.data));LS.set(`t:${t.id}:tripPlan`,J(r.data));LS.set(`t:${t.id}:tripBase`,J(r.data));LS.set(`t:${t.id}:tripSynced`,r.updated_at);LS.set(`t:${t.id}:tripDirty`,'0')}
+  if(!KEY){const t=tripOf(k);slotLoad(t.id);LS.set('tripKey',k);reloadClean();return ''}
+  await switchTrip(k);return ''}
+
 // ---------- panel ----------
 let curDay=null;
 // the page scrolls inside <body>, so the document itself never moves and the bars stay put
@@ -2022,8 +2191,8 @@ function showDay(date){
   const extraHTML=m=>[['Cost',m.cost],['Note',m.tip],['Backup',m.alt]].filter(x=>x[1]).map(([l,v])=>`<span class="mvcost"><span class="lbl">${l}</span><span>${esc(v)}</span></span>`).join('');
   const stepsHTML=m=>{if(!m.steps||!m.steps.length)return extraHTML(m);
     const rows=m.steps.map(s=>{const walk=s.mode==='walk',pf=p=>p?`, platform <b>${esc(p)}</b>`:'';
-      const sub=[walk?'':`From ${esc(s.from||'')}${pf(s.fromPf)}`,s.arr?`Arrive ${esc(apS(s.arr))}${pf(s.toPf)}`:''].filter(Boolean).map(x=>`<span class="small">${x}</span>`).join('');
-      return `<li><span class="spt">${esc(s.dep?apS(s.dep):'')}${s.next?`<span class="small spn" title="If you miss it, the next one${s.nextLine?' ('+esc(s.nextLine)+')':''} leaves at ${esc(apS(s.next))}"><span class="sr">If you miss it, the next one leaves at </span>(${esc(apS(s.next)).replace(' ','\u00a0')}${s.nextLine?' '+esc(s.nextLine).replace(/ /g,'\u00a0'):''})</span>`:''}</span><span class="spi">${icon(s.mode||'train',15)}</span><span class="spx"><b>${walk?'Walk':esc(s.line||modeName(s.mode))}</b>${walk&&s.min?` ${esc(s.min)} min`:''} → ${esc(s.to||'')}${sub}</span></li>`}).join('');
+      const sub=[walk||(!s.from&&!s.fromPf)?'':`From ${esc(s.from||'')}${pf(s.fromPf)}`,s.arr?`Arrive ${esc(apS(s.arr))}${pf(s.toPf)}`:''].filter(Boolean).map(x=>`<span class="small">${x}</span>`).join('');
+      return `<li><span class="spt">${esc(s.dep?apS(s.dep):'')}${s.next?`<span class="small spn" title="If you miss it, the next one${s.nextLine?' ('+esc(s.nextLine)+')':''} leaves at ${esc(apS(s.next))}"><span class="sr">If you miss it, the next one leaves at </span>(${esc(apS(s.next)).replace(' ','\u00a0')}${s.nextLine?' '+esc(s.nextLine).replace(/ /g,'\u00a0'):''})</span>`:''}</span><span class="spi">${icon(s.mode||'train',15)}</span><span class="spx"><b>${walk?'Walk':esc(s.line||stName(s.mode))}</b>${walk&&s.min?` ${esc(s.min)} min`:''} → ${esc(s.to||'')}${sub}</span></li>`}).join('');
     return `<ol class="steps">${rows}</ol>${extraHTML(m)}`};
   const mvCard=m=>`<div class="card mvc"><div class="mv">${icon(m.mode,18)}<span><b>${esc(m.from)} → ${esc(m.to)}</b><br><span class="small">${m.steps?'':esc(modeName(m.mode))+(m.name?' · '+esc(m.name):'')+' · '}${esc(ap(m.t-dayNum(dateOf(m.t))*1440))} – ${esc(ap(m.arr-dayNum(dateOf(m.arr))*1440))} · ${esc(fmtDur(m.minutes))}</span>${m.fromPlace?`<br><span class="small">Departs from <b>${esc(m.fromPlace)}</b>${m.sug?' (suggested, check your ticket)':''}</span>`:'<br><span class="small">Departure point not set. Tap the pencil to add it.</span>'}</span><span class="sb">${m.k>=1&&m.k<=DATA.stops.length-1?`<button class="edit ico del" data-delk="${m.k}" aria-label="Delete travel">${TRASH}</button>`:''}<button class="edit ico" data-k="${m.k}" aria-label="Edit travel">${PENCIL}</button></span></div>${(()=>{const h=stepsHTML(m);return h?`<div class="mvsteps">${h}</div>`:''})()}${m.lat!=null&&dateOf(m.t)===date?`<div class="mapwrap"><div class="map sm" data-mmap="${m.k}"></div><button class="mapover" data-view="mv${m.k}" aria-label="Open map of departure point"></button></div><div class="dirs"><a href="${aLink({lat:m.lat,lng:m.lng,title:m.fromPlace})}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink({lat:m.lat,lng:m.lng})}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`;
   const actCard=a=>`<div class="card" style="--c:${esc(tcol(a))}"><button class="ch" data-a="${esc(a.id)}"><b>${esc(apS(a.start))} – ${esc(ap(toMin(a.start)+actDur(a)))}</b><span class="ct">${esc(a.title)}${typeTag(a)}${a.priority==='low'?' <span class="tag">Low priority</span>':''}</span>${hoursHTML(a)}${(a.place&&a.place!==a.title)||(!a.place&&a.address)?`<span class="small">${esc(a.place&&a.place!==a.title?a.place:a.address)}</span>`:''}</button>${a.lat!=null?`<div class="mapwrap"><div class="map sm" data-map="${esc(a.id)}"></div><button class="mapover" data-view="${esc(a.id)}" aria-label="Open map of ${esc(a.title)}"></button></div><div class="dirs"><a href="${aLink(a)}" target="_blank" rel="noopener">Apple Maps</a><a href="${gLink(a)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}</div>`;
@@ -2066,7 +2235,7 @@ window.addEventListener('pointerup',evCancel);window.addEventListener('pointerca
 $('#grid').addEventListener('click',e=>{const ad=e.target.closest('.add');if(ad){openEvent(null,ad.dataset.add);return}const d=e.target.closest('.day[data-d]');if(d)showDay(d.dataset.d)});
 $('#pBody').addEventListener('click',e=>{const dk=e.target.closest('[data-delk]');if(dk){armConfirm(dk,()=>{edK=+dk.dataset.delk;deleteMove(+dk.dataset.delk)});return}
   const dh=e.target.closest('[data-delhotel]');if(dh){armConfirm(dh,()=>{hist.push(JSON.stringify(DATA));for(const k of stayGroup(+dh.dataset.delhotel))delete DATA.stops[k].hotel;save();draw();if(curDay)showDay(curDay)});return}
-  const ho=e.target.closest('[data-hotel]');if(ho){openHotel(+ho.dataset.hotel);return}const ad=e.target.closest('[data-addday]');if(ad){openEvent(null,ad.dataset.addday);return}const v=e.target.closest('[data-view]');if(v){openViewer(v.dataset.view);return}const b=e.target.closest('.ch');if(b){showAct(b.dataset.a);return}const m=e.target.closest('.mv .edit');if(m){closePanel();openEditor(+m.dataset.k)}});
+  const ho=e.target.closest('[data-hotel]');if(ho){openHotel(+ho.dataset.hotel);return}const ad=e.target.closest('[data-addday]');if(ad){openEvent(null,ad.dataset.addday);return}const v=e.target.closest('[data-view]');if(v){openViewer(v.dataset.view);return}const b=e.target.closest('.ch');if(b){showAct(b.dataset.a);return}const m=e.target.closest('.mv .edit');if(m){const d=curDay;closePanel();openEditor(+m.dataset.k);edBack=d}});
 $('#pBack').onclick=()=>curDay&&showDay(curDay);
 $('#pClose').onclick=closePanel;$('#scrim').onclick=closePanel;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#hot').hidden){closeHotel();return}if(!$('#evd').hidden)closeEvent();else if(!$('#ed').hidden)closeEditor();else closePanel()}});
@@ -2161,8 +2330,8 @@ function openViewer(id){
 $('#mvClose').onclick=()=>{$('#mv').hidden=true;$('#mvMap').innerHTML=''};
 function showKeyBox(){
   setStatus('');const n=$('#abar');const box=document.createElement('form');box.className='keybox';box.id='keyBox';
-  box.innerHTML='<b>Connect this app to your trip</b><span>Paste your private trip link (or just the key). You only need to do this once on this phone.</span><input id="keyIn" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="https://abhishekmohan.github.io/trip/#k=…"><button>Open my trip</button><em id="keyMsg"></em>';
-  n.after(box);
+  box.innerHTML='<b>Connect this app to your trip</b><span>Paste your private trip link (or just the key). You only need to do this once on this phone.</span><input id="keyIn" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="https://abhishekmohan.github.io/trip/#k=…"><button>Open my trip</button><button type="button" class="knew" id="keyNew">Start a new trip instead</button><em id="keyMsg"></em>';
+  n.after(box);$('#keyNew').onclick=()=>openNewTrip();
   box.addEventListener('submit',async e=>{e.preventDefault();const v=$('#keyIn').value.trim(),m=v.match(/k=([\w-]{20,})/)||v.match(/^([\w-]{20,})$/);
     if(!m){$('#keyMsg').textContent='That doesn\u2019t look like the trip link.';return}
     $('#keyMsg').textContent='Checking…';
@@ -2549,7 +2718,7 @@ function showSheet(el){el.hidden=false;$('#shScrim').hidden=false;requestAnimati
 function hideSheet(el){el.classList.remove('on');$('#shScrim').hidden=true;setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true},230);lock(false)}
 $('#shScrim').onclick=()=>{const x=document.querySelector('.nowv.on .x');if(x)x.click()};
 
-for(const [f,close] of [['#evd',()=>closeEvent()],['#trd',()=>closeTravel()],['#ed',()=>closeEditor()],['#hot',()=>closeHotel()],['#tixd',()=>closeTixForm()],['#favd',()=>closeFav()],['#tripd',()=>closeTripForm()]]){const el=$(f);el.classList.add('sheet');const g=document.createElement('div');g.className='grab';g.setAttribute('aria-hidden','true');el.prepend(g);sheetDrag(el,[g],close)}
+for(const [f,close] of [['#evd',()=>closeEvent()],['#trd',()=>closeTravel()],['#ed',()=>closeEditor()],['#hot',()=>closeHotel()],['#tixd',()=>closeTixForm()],['#favd',()=>closeFav()],['#tripd',()=>closeTripForm()],['#ntd',()=>closeNewTrip()],['#ald',()=>closeAddTrip()]]){const el=$(f);el.classList.add('sheet');const g=document.createElement('div');g.className='grab';g.setAttribute('aria-hidden','true');el.prepend(g);sheetDrag(el,[g],close)}
 (function(){const vv=window.visualViewport;if(!vv)return;
   const fit=()=>{const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--kb',kb+'px');document.documentElement.style.setProperty('--vvh',vv.height+'px')};
   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();
@@ -3176,15 +3345,60 @@ $('#tripd').addEventListener('submit',async e=>{e.preventDefault();const bad=t=>
   const c=$('#tdCur').value,al=$('#tdAlso').value;if(c!==homeCur())DATA.homeCur=c;if(al!==(alsoCur()[0]||''))DATA.alsoCur=al&&al!==c?[al]:[];
   closeTripForm();save();draw();fetchRates().then(()=>{payStrip();if(TAB==='pay'){renderPay();renderConv()}})});
 
+// ---------- new trip ----------
+let ntHome=null,ntTo=null,ntMode='plane';
+function openNewTrip(){const hm0=DATA.home&&DATA.home.lat!=null?DATA.home:null;ntHome=hm0?{name:hm0.name,lat:hm0.lat,lng:hm0.lng,tz:hm0.tz}:null;ntTo=null;ntMode='plane';
+  $('#ntName').value='';$('#ntHome').value=ntHome?ntHome.name:'';$('#ntTo').value='';$('#ntHomeSug').innerHTML='';$('#ntToSug').innerHTML='';
+  const day=n=>{const d=new Date(Date.now()+n*864e5);return ymd(d.getFullYear(),d.getMonth()+1,d.getDate())};
+  $('#ntD1').value=day(14);$('#ntT1').value='09:00';$('#ntD2').value=day(21);$('#ntT2').value='17:00';$('#ntH').value=3;$('#ntM').value=0;
+  $('#ntModes').innerHTML=MODES.map(([id,n])=>`<button type="button" data-m="${id}" aria-pressed="${id===ntMode}">${icon(id,16)}<span>${n}</span></button>`).join('');
+  $('#ntMsg').textContent='';$('#ntMsg').classList.remove('bad');$('#ntSave').disabled=false;$('#ntd').hidden=false;$('#ntScrim').hidden=false}
+function closeNewTrip(){$('#ntd').hidden=true;$('#ntScrim').hidden=true}
+$('#ntCancel').onclick=closeNewTrip;$('#ntScrim').onclick=closeNewTrip;
+$('#ntModes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ntMode=b.dataset.m;for(const x of $('#ntModes').children)x.setAttribute('aria-pressed',x===b)});
+attachSuggest($('#ntHome'),$('#ntHomeSug'),()=>homeLL(),p=>{ntHome={name:p.name||p.address,lat:p.lat,lng:p.lng};$('#ntHome').value=ntHome.name},new Set(['city','town','village']),true);
+$('#ntHome').addEventListener('input',()=>{ntHome=null});
+attachSuggest($('#ntTo'),$('#ntToSug'),()=>ntHome||homeLL(),p=>{ntTo=p;$('#ntTo').value=p.name||p.address},new Set(['city','town','village']),true);
+$('#ntTo').addEventListener('input',()=>{ntTo=null});
+$('#ntd').addEventListener('input',()=>{$('#ntMsg').textContent='';$('#ntMsg').classList.remove('bad')});
+$('#ntd').addEventListener('submit',async e=>{e.preventDefault();const bad=(t,f)=>{$('#ntMsg').textContent=t;$('#ntMsg').classList.add('bad');if(f)$(f).focus()};
+  const name=$('#ntName').value.trim().slice(0,60),d1=$('#ntD1').value,d2=$('#ntD2').value,t1=$('#ntT1').value||'09:00',t2=$('#ntT2').value||'17:00',dur=(+$('#ntH').value||0)*60+(+$('#ntM').value||0);
+  if(!name)return bad('Give the trip a name.','#ntName');
+  if(!ntHome)return bad('Pick your home city from the list, so the app knows where it is.','#ntHome');
+  if(!ntTo)return bad('Pick the first place from the list, so the app knows where it is.','#ntTo');
+  if(!d1||!d2)return bad('Set both dates.',!d1?'#ntD1':'#ntD2');
+  if(!(dur>0))return bad('Set how long the journey takes.','#ntH');
+  if(!navigator.onLine)return bad('You need a connection to start a new trip.');
+  $('#ntSave').disabled=true;$('#ntMsg').classList.remove('bad');$('#ntMsg').textContent='Setting up your trip…';
+  try{const tzH=ntHome.tz??(await tzAt(ntHome.lat,ntHome.lng,d1))??0,tzT=(await tzAt(ntTo.lat,ntTo.lng,d1))??tzH,a1=abs(`${d1} ${t1}`),a2=abs(`${d2} ${t2}`);
+    if(a2<=a1+dur+60*(tzT-tzH)){$('#ntSave').disabled=false;return bad('You’d head back before you arrive. Check the dates and times.','#ntD2')}
+    const cc=(ntTo.cc||'').toUpperCase()||'XX';
+    await createTrip({title:name,home:{name:ntHome.name,tz:tzH,lat:ntHome.lat,lng:ntHome.lng},year:+d1.slice(0,4),month:+d1.slice(5,7),countries:{[cc]:{name:ntTo.country||cc,color:PAL[0]}},
+      stops:[{country:cc,city:ntTo.name||ntTo.address,tz:tzT,lat:ntTo.lat,lng:ntTo.lng}],moves:[{at:`${d1} ${t1}`,minutes:dur,mode:ntMode,name:''},{at:`${d2} ${t2}`,minutes:dur,mode:ntMode,name:''}],
+      activities:[],todos:[],payments:[],paymentsDeleted:[],tickets:[],favs:[],homeCur:homeCur(),alsoCur:alsoCur()})}
+  catch(err){$('#ntSave').disabled=false;bad(navigator.onLine?'Couldn’t set up the trip. Try again in a moment.':'You need a connection to start a new trip.')}});
+// ---------- add a trip from a link ----------
+function openAddTrip(){$('#alIn').value='';$('#alMsg').textContent='';$('#alMsg').classList.remove('bad');$('#alSave').disabled=false;$('#ald').hidden=false;$('#alScrim').hidden=false;setTimeout(()=>$('#alIn').focus(),50)}
+function closeAddTrip(){$('#ald').hidden=true;$('#alScrim').hidden=true}
+$('#alCancel').onclick=closeAddTrip;$('#alScrim').onclick=closeAddTrip;
+$('#ald').addEventListener('submit',async e=>{e.preventDefault();$('#alSave').disabled=true;$('#alMsg').classList.remove('bad');$('#alMsg').textContent='Checking…';
+  const err=await addTripFromLink($('#alIn').value.trim());if(err){$('#alSave').disabled=false;$('#alMsg').textContent=err;$('#alMsg').classList.add('bad')}});
+
 // ---------- Profile ----------
 const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 const tripLink=()=>KEY?`${location.origin}${location.pathname}#k=${KEY}`:'';
+const TRIPI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 6.500 9.500 4.500l5 2 5-2v13l-5 2-5-2-5 2z"/><path d="M9.500 4.500v13M14.500 6.500v13"/></svg>';
 function renderMe(){
-  const el=$('#meBody');if(!el)return;const T=TRIP,B=DATA.budget,has=B&&B.daily>0;
+  const el=$('#meBody');if(!el)return;try{tripSync()}catch(e){}const T=TRIP,B=DATA.budget,has=B&&B.daily>0;
   const sync=!KEY?'Not connected':status||(lastSync?`Synced${since().replace(' from ',' · ')}`:'Synced');
   el.innerHTML=`<section class="metrip hero" style="--c:var(--lamp)"><div class="hk"><span>${T.state==='during'?'On this trip now':T.state==='before'?'Coming up':T.state==='after'?'Finished':'New trip'}</span>${T.state==='during'?`<span>Day ${T.day} of ${T.days}</span>`:''}</div><h2>${esc(T.title)}</h2>${T.range?`<p class="merange">${esc(T.range)}</p>`:''}
       ${T.days?`<div class="tstat"><span><b>${T.days}</b>days</span><span><b>${T.nights}</b>nights</span><span><b>${T.countries}</b>${T.countries===1?'country':'countries'}</span><span><b>${T.stops}</b>stops</span></div>`:''}${T.state==='during'?`<div class="hprog"><i style="width:${(T.prog*100).toFixed(1)}%"></i></div>`:''}</section>
-    <h3 class="meh">Trip</h3>
+    <h3 class="meh">Your trips</h3>
+    <div class="melist">${[...TRIPS].sort((a,b)=>(b.k===KEY)-(a.k===KEY)||b.at-a.at).map(t=>{const cur=t.k===KEY,wait=!cur&&LS.get(`t:${t.id}:tripDirty`)==='1',nm=cur?(T.title||t.title):t.title,rg=cur?T.range:t.range;
+      return `<div class="merow trow"><button type="button" class="trgo" data-trip="${esc(t.id)}"${cur?' aria-current="true"':''}><span class="mei">${TRIPI}</span><span class="trx"><b>${esc(nm||'Untitled trip')}</b><span class="small">${esc(rg||'No dates yet')}${wait?' · changes waiting to sync':''}</span></span>${cur?'<span class="trnow">Open now</span>':CHEV}</button>${cur?'':`<button type="button" class="edit ico del" data-triprm="${esc(t.id)}" aria-label="Remove ${esc(nm||'this trip')} from this phone">${TRASH}</button>`}</div>`}).join('')}
+      <button type="button" class="merow" data-me="newtrip"><span class="mei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="mel">New trip</span><span class="mev"></span>${CHEV}</button>
+      <button type="button" class="merow" data-me="addtrip"><span class="mei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg></span><span class="mel">Add a trip from a link</span><span class="mev"></span>${CHEV}</button></div>
+    <h3 class="meh">This trip</h3>
     <div class="melist"><button type="button" class="merow" data-me="edit"><span class="mei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span><span class="mel">Trip name</span><span class="mev">${esc(T.title)}</span>${CHEV}</button>
       <button type="button" class="merow" data-me="edit"><span class="mei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span class="mel">Home city</span><span class="mev">${esc((DATA.home&&DATA.home.name)||'Not set')}</span>${CHEV}</button>
       <button type="button" class="merow" data-me="edit"><span class="mei"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15 9.2c-.5-1-1.600-1.700-3-1.700-1.800 0-3 1-3 2.300 0 3 6 1.400 6 4.400 0 1.300-1.300 2.300-3 2.300-1.500 0-2.700-.7-3.200-1.800M12 6v1.500M12 16.500V18"/></svg></span><span class="mel">Home currency</span><span class="mev">${esc([homeCur(),...alsoCur()].join(', also '))}</span>${CHEV}</button>
@@ -3198,7 +3412,11 @@ function renderMe(){
       <button type="button" class="merow" data-me="update"><span class="mei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 19.500h14"/></svg></span><span class="mel">Check for app update</span><span class="mev" id="meUpd"></span>${CHEV}</button></div>`;
 }
 $('#meBody').addEventListener('click',async e=>{const th=e.target.closest('[data-th]');if(th){setTheme(th.dataset.th);th.parentNode.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-checked',x===th));return}
+  const rm=e.target.closest('[data-triprm]');if(rm){armConfirm(rm,()=>{tripRemove(rm.dataset.triprm);renderMe()});return}
+  const tg=e.target.closest('[data-trip]');if(tg){const t=TRIPS.find(x=>x.id===tg.dataset.trip);if(t&&t.k!==KEY){tg.disabled=true;switchTrip(t.k)}return}
   const b=e.target.closest('[data-me]');if(!b)return;const k=b.dataset.me,msg=t=>{const m=$('#meShareMsg');if(m)m.textContent=t};
+  if(k==='newtrip'){openNewTrip();return}
+  if(k==='addtrip'){openAddTrip();return}
   if(k==='edit')openTripForm();
   if(k==='budget'){setTab('pay');setPay('over');budgetForm()}
   if(k==='share'){const url=tripLink();try{if(navigator.share){await navigator.share({title:TRIP.title,url});return}}catch(x){if(x&&x.name==='AbortError')return}
@@ -3216,6 +3434,7 @@ window.addEventListener('unhandledrejection',e=>{try{setStatus('Error: '+((e.rea
 (function(){
   const h=new URLSearchParams(location.hash.slice(1));KEY=h.get('k')||LS.get('tripKey');
   if(h.get('k'))LS.set('tripKey',h.get('k'));
+  if(KEY)tripAdd(KEY);
   const cached=LS.get('tripPlan');if(cached){try{DATA=JSON.parse(cached)}catch(e){}}
   draw();
   $('#dayBtn').onclick=()=>{if(!MV.length)return;const t=nowAbs();showDay(dateOf(t<MV[0].t?MV[0].t:t>=MV[MV.length-1].arr?MV[MV.length-1].arr-1:t))};$('#nearBtn').onclick=openNear;setTab(TAB,true);
