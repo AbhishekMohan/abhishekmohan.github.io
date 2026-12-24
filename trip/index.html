@@ -557,7 +557,6 @@ body.locked{position:fixed;left:0;right:0;overflow:hidden}
 .bform .pcur{align-self:flex-start}
 .hrs{font-size:13px;line-height:1.35;margin-top:6px;padding:6px 8px;border-radius:4px;border-left:3px solid var(--h);background:color-mix(in srgb,var(--h) 10%,transparent)}
 .hrs b{color:var(--ink)}
-.ev .hdot{width:6px;height:6px;border-radius:50%;flex:none}
 .wxnow{display:flex;align-items:center;gap:8px;margin-top:8px;color:#dfe7f2;font-size:14px}.wxnow:empty{display:none}.wxnow b{font-size:18px;color:#fff}.wxnow span{color:#a9b7cc}
 .paybox{max-width:1240px;margin:12px auto 0;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 6%,transparent);margin-left:max(4vw,16px);margin-right:max(4vw,16px)}
 @media(min-width:1320px){.paybox{margin-left:auto;margin-right:auto}}
@@ -1821,7 +1820,7 @@ function draw(){
     const eh='';void MV.map(m=>dateOf(m.t)===date?`<div class="edge${drag&&drag.k===m.k?' on':''}" data-k="${m.k}" style="top:${(m.t-d0)/14.4}%" title="${esc(`${modeName(m.mode)} ${hm(m.t)} → ${m.to}${m.name?' · '+m.name:''} · ${fmtDur(m.minutes)}. Drag to move, hold 1 s to edit.`)}"><span>${icon(m.mode,12)}${esc(hm(m.t))}</span></div>`:'').join('');
     const names=[...new Set(bands.filter(b=>b.kind==='c').map(b=>legName(b.li)))];
     const acts=isOut?[]:DATA.activities.filter(a=>a.date===date).sort((a,b)=>toMin(a.start)-toMin(b.start));
-    const MAX=VIEW==='week'?12:6,ev=acts.slice(0,MAX).map(a=>`<div class="ev${a.priority==='low'?' lo':''}" data-a="${esc(a.id)}" data-m="${toMin(a.start)}" data-e="${toMin(a.start)+actDur(a)}" style="--c:${esc(colorAt(date,toMin(a.start)))}${VIEW==='week'?`;top:${toMin(a.start)/14.4}%;height:${Math.min(actDur(a),1440-toMin(a.start))/14.4}%`:''}">${a.hours&&HS[a.hours.s]&&a.hours.s!=='open'&&a.hours.s!=='unknown'?`<i class="hdot" style="background:${HS[a.hours.s][1]}"></i>`:''}${ticon(a.type)}<b>${esc(apC(a.start))}</b><span>${esc(a.title)}</span></div>`).join('');
+    const MAX=VIEW==='week'?12:6,ev=acts.slice(0,MAX).map(a=>`<div class="ev${a.priority==='low'?' lo':''}" data-a="${esc(a.id)}" data-m="${toMin(a.start)}" data-e="${toMin(a.start)+actDur(a)}" style="--c:${esc(colorAt(date,toMin(a.start)))}${VIEW==='week'?`;top:${toMin(a.start)/14.4}%;height:${Math.min(actDur(a),1440-toMin(a.start))/14.4}%`:''}">${ticon(a.type)}<b>${esc(apC(a.start))}</b><span>${esc(a.title)}</span></div>`).join('');
     if(isOut&&allOff)return `<div class="day out" aria-hidden="true"><div class="inner"><span class="num">${label}</span></div></div>`;
     return `<div role="button" tabindex="0" class="day${allOff?' offd':''}${date===todayS?' today':''}" data-d="${date}" aria-label="${esc(shortD(date))}${names.length?', '+esc(names.join(' then ')):''}${acts.length?', '+acts.length+' activities':''}">
       <div class="bands">${bh}</div>${hrs}${nowl}
